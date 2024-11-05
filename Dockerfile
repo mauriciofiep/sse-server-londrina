@@ -37,3 +37,4 @@ EXPOSE 5000
 
 # Comando para iniciar o servidor Next.js no ambiente de produção
 CMD ["npm", "start"]
+
