@@ -1,0 +1,18 @@
+services:
+  frontend-next:
+    env_file:
+      - .env
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder # Usa a etapa de desenvolvimento
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "5000:5000"
+    restart: always
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+    command: "npm run dev"
