@@ -1,18 +1,13 @@
-import { parseCookies } from 'nookies';
+// src/services/api.ts
+import { cookies } from "next/headers";
 import { redirect } from 'next/navigation';
+import { ApiOptions, ApiResponse } from "~/types/api";
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL as string;
-const publicRoutes = ['/login'];
+const publicRoutes = ['/login', '/forgot-password', '/password-reset', '/email/verification-notification', '/email/verify'];
 
-interface ApiOptions extends RequestInit {
-  headers?: Record<string, string>;
-  method?: string;
-  body?: BodyInit | null;
-}
-
-const api = async <T>(url: string, options: ApiOptions = {}): Promise<T> => {
-  const cookies = parseCookies();
-  const token = cookies.access_token;
+const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
+  const token = cookies().get('token');
 
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
@@ -24,9 +19,7 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<T> => {
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     } else {
-      console.log(
-        'Token não encontrado. Para rotas protegidas, é necessário um token de autenticação.',
-      );
+      console.log('Token não encontrado. Para rotas protegidas, é necessário um token de autenticação.');
     }
   }
 
@@ -36,19 +29,23 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<T> => {
       headers,
     });
 
-    // Verifique se o token está expirado ou inválido
+    const data = await response.json();
+
+    // Verifica se o token está expirado ou inválido
     if (response.status === 401) {
-      throw new Error('Token expirado ou inválido. Redirecionando para o login.');
+      redirect('/login');
+      return { status: response.status, error: 'Não autorizado', data };
     }
 
-    // Retorna a resposta em formato JSON, se a requisição for bem-sucedida
-    return response.ok ? await response.json() : Promise.reject(response);
-  } catch (error) {
-    if ((error as Error).message.includes('Token expirado')) {
-      redirect('/login');
+    if (response.ok) {
+      return { status: response.status, data };
+    } else {
+      const error = data.message || 'Ocorreu um erro';
+      return { status: response.status, error, data };
     }
+  } catch (error) {
     console.error('Erro na requisição:', error);
-    throw error;
+    return { status: 500, error: 'Erro interno do servidor' };
   }
 };
 
