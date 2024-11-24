@@ -26,5 +26,4 @@ export default function VerifyEmailPage({ searchParams }: VerifyEmailPageProps) 
       <VerifyEmailForm email={email} />;
     </div>
   );
-
 }

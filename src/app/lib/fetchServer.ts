@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation';
 
 export const fetchServer = async (
   input: RequestInfo | URL,
-  init?: RequestInit | undefined
+  init?: RequestInit | undefined,
 ): Promise<Response> => {
   const token = cookies().get('token')?.value;
 

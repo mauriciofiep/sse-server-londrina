@@ -1,20 +1,24 @@
-"use client";
+'use client';
 
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
-import { sendEmailVerificationLink } from '~/app/actions/auth'
+import { sendEmailVerificationLink } from '~/app/actions/auth';
 
 import {
-  Card, CardHeader, CardContent, CardTitle, CardDescription,
-  Input, Button
-} from "@/components/ui";
+  Card,
+  CardHeader,
+  CardContent,
+  CardTitle,
+  CardDescription,
+  Input,
+  Button,
+} from '@/components/ui';
 
 interface VerifyEmailFormProps {
   email: string;
 }
 
 export default function VerifyEmailForm({ email }: VerifyEmailFormProps) {
-
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -41,12 +45,14 @@ export default function VerifyEmailForm({ email }: VerifyEmailFormProps) {
       const result = await sendEmailVerificationLink(email);
 
       if (result.success) {
-        setSuccessMessage(result.message ?? 'Um novo link de verificação foi enviado para seu e-mail.');
+        setSuccessMessage(
+          result.message ?? 'Um novo link de verificação foi enviado para seu e-mail.',
+        );
         setCooldown(10); // Inicia o cooldown de 10 segundos
       } else {
         setErrorMessage(result.error ?? 'Ocorreu um erro ao reenviar o e-mail de verificação.');
       }
-    } catch (error) {
+    } catch {
       setErrorMessage('Erro no servidor. Tente novamente mais tarde.');
     } finally {
       setLoading(false);
@@ -56,33 +62,23 @@ export default function VerifyEmailForm({ email }: VerifyEmailFormProps) {
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader className="space-y-1">
-        <Image
-          src="/images/logo.png"
-          alt="Logo"
-          height={71}
-          width={384}
-        />
+        <Image src="/images/logo.png" alt="Logo" height={71} width={384} />
         <br />
         <br />
         <CardTitle className="mt-4 block text-center ">Verificação de Email</CardTitle>
-        <CardDescription className="mt-4 block text-center ">Cheque sua caixa de entrada e verifique seu email clicando no link. Caso não tenha recebido tente enviar novamente através do botão abaixo.</CardDescription>
+        <CardDescription className="mt-4 block text-center ">
+          Cheque sua caixa de entrada e verifique seu email clicando no link. Caso não tenha
+          recebido tente enviar novamente através do botão abaixo.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
           <div>
             <Input placeholder="Email" value={email} disabled />
           </div>
-          {errorMessage && (
-            <p className="text-red-500 text-center">{errorMessage}</p>
-          )}
-          {successMessage && (
-            <p className="text-green-500 text-center">{successMessage}</p>
-          )}
-          <Button
-            className="w-full"
-            onClick={handleResendEmail}
-            disabled={loading || cooldown > 0}
-          >
+          {errorMessage && <p className="text-red-500 text-center">{errorMessage}</p>}
+          {successMessage && <p className="text-green-500 text-center">{successMessage}</p>}
+          <Button className="w-full" onClick={handleResendEmail} disabled={loading || cooldown > 0}>
             {loading ? (
               <div className="flex items-center justify-center">
                 <svg

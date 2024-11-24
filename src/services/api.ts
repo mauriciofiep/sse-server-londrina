@@ -1,10 +1,16 @@
 // src/services/api.ts
-import { cookies } from "next/headers";
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { ApiOptions, ApiResponse } from "~/types/api";
+import { ApiOptions, ApiResponse } from '~/types/api';
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL as string;
-const publicRoutes = ['/login', '/forgot-password', '/password-reset', '/email/verification-notification', '/email/verify'];
+const publicRoutes = [
+  '/login',
+  '/forgot-password',
+  '/password-reset',
+  '/email/verification-notification',
+  '/email/verify',
+];
 
 const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
   const token = cookies().get('token');
@@ -19,7 +25,9 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
     if (token) {
       headers.Authorization = `Bearer ${token}`;
     } else {
-      console.log('Token não encontrado. Para rotas protegidas, é necessário um token de autenticação.');
+      console.log(
+        'Token não encontrado. Para rotas protegidas, é necessário um token de autenticação.',
+      );
     }
   }
 

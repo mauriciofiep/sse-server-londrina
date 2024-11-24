@@ -1,17 +1,27 @@
-"use client";
+'use client';
 
 import { resetPassword } from '~/app/actions/auth';
 import Image from 'next/image';
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useState } from "react";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { useState } from 'react';
 
 import {
-  Card, CardHeader, CardContent, CardTitle, CardDescription,
-  Form, FormControl, FormField, FormItem, FormMessage,
-  Button, LoadingSpinner, PasswordInput
-} from "@/components/ui";
+  Card,
+  CardHeader,
+  CardContent,
+  CardTitle,
+  CardDescription,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+  Button,
+  LoadingSpinner,
+  PasswordInput,
+} from '@/components/ui';
 
 interface ResetPasswordFormProps {
   token: string;
@@ -21,7 +31,9 @@ interface ResetPasswordFormProps {
 const formSchema = z
   .object({
     password: z.string().min(6, { message: 'A senha deve ter no mínimo 6 caracteres' }),
-    password_confirmation: z.string().min(6, { message: 'A senha deve ter no mínimo 6 caracteres' }),
+    password_confirmation: z
+      .string()
+      .min(6, { message: 'A senha deve ter no mínimo 6 caracteres' }),
   })
   .refine((data) => data.password === data.password_confirmation, {
     message: 'As senhas não coincidem',
@@ -29,7 +41,6 @@ const formSchema = z
   });
 
 export default function ResetPasswordForm({ token, email }: ResetPasswordFormProps) {
-
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -37,8 +48,8 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      password: "",
-      password_confirmation: "",
+      password: '',
+      password_confirmation: '',
     },
   });
 
@@ -46,17 +57,17 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
     setLoading(true);
     setErrorMessage('');
     setSuccessMessage('');
-  
+
     try {
       const result = await resetPassword(
         email,
         token,
         values.password,
-        values.password_confirmation
+        values.password_confirmation,
       );
-  
+
       setLoading(false);
-  
+
       if (result.success) {
         setSuccessMessage(result.message ?? 'Sua senha foi redefinida!');
         setErrorMessage('');
@@ -64,7 +75,7 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
         setErrorMessage(result.error ?? 'Ocorreu um erro ao redefinir a senha.');
         setSuccessMessage('');
       }
-    } catch (error) {
+    } catch {
       setErrorMessage('Erro no servidor. Tente novamente mais tarde.');
       setSuccessMessage('');
       setLoading(false);
@@ -74,16 +85,13 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader className="space-y-1">
-        <Image
-          src="/images/logo.png"
-          alt="Logo"
-          height={71}
-          width={384}
-        />
+        <Image src="/images/logo.png" alt="Logo" height={71} width={384} />
         <br />
         <br />
         <CardTitle className="mt-4 block text-center ">Recuperação de Senha</CardTitle>
-        <CardDescription className="mt-4 block text-center ">Digite sua nova senha abaixo</CardDescription>
+        <CardDescription className="mt-4 block text-center ">
+          Digite sua nova senha abaixo
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
@@ -107,7 +115,11 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
                 render={({ field }) => (
                   <FormItem>
                     <FormControl>
-                      <PasswordInput type="password" placeholder="Confirme a Nova Senha" {...field} />
+                      <PasswordInput
+                        type="password"
+                        placeholder="Confirme a Nova Senha"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -115,8 +127,10 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
               />
               {errorMessage && <p className="text-red-500 text-center">{errorMessage}</p>}
               {successMessage && <p className="text-green-500 text-center">{successMessage}</p>}
-              <Button type="submit" className="w-full">Redefinir Senha</Button>
-              {loading && (<LoadingSpinner className="mx-auto" />)}
+              <Button type="submit" className="w-full">
+                Redefinir Senha
+              </Button>
+              {loading && <LoadingSpinner className="mx-auto" />}
               <a href="/auth/login" className="mt-4 block text-center text-primary">
                 Ir para o login
               </a>

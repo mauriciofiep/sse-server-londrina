@@ -2,7 +2,7 @@
 
 'use client';
 
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import { logout } from '~/app/actions/auth';
 import { useRouter } from 'next/navigation';
 
@@ -10,9 +10,7 @@ export default function LogoutButton() {
   const router = useRouter();
 
   const handleLogout = async () => {
-
     const result = await logout();
-
 
     if (result.success) {
       // Redirecionar para a página de login
@@ -25,7 +23,5 @@ export default function LogoutButton() {
     }
   };
 
-  return (
-    <Button onClick={handleLogout}>Sair</Button>
-  );
+  return <Button onClick={handleLogout}>Sair</Button>;
 }

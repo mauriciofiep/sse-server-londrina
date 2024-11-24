@@ -1,31 +1,36 @@
-"use client";
+'use client';
 
-import { login } from '~/app/actions/auth'
+import { login } from '~/app/actions/auth';
 import Image from 'next/image';
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useState } from "react";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import {
-  Card, CardHeader, CardContent, CardTitle, CardDescription,
-  Form, FormControl, FormField, FormItem, FormMessage,
-  Input, Button, LoadingSpinner, PasswordInput
-} from "@/components/ui";
+  Card,
+  CardHeader,
+  CardContent,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+  Input,
+  Button,
+  LoadingSpinner,
+  PasswordInput,
+} from '@/components/ui';
 
 const formSchema = z.object({
   email: z
     .string()
-    .min(1, { message: "Este campo precisa ser preenchido." })
-    .email("Este campo precisa ser um email válido.")
+    .min(1, { message: 'Este campo precisa ser preenchido.' })
+    .email('Este campo precisa ser um email válido.')
     .trim(),
-  password: z
-    .string()
-    .min(6, { message: "A senha deve ter no mínimo 6 caracteres" })
-    .trim(),
+  password: z.string().min(6, { message: 'A senha deve ter no mínimo 6 caracteres' }).trim(),
 });
-
 
 export default function LoginForm() {
   const router = useRouter();
@@ -35,8 +40,8 @@ export default function LoginForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: "",
-      password: "",
+      email: '',
+      password: '',
     },
   });
 
@@ -64,12 +69,7 @@ export default function LoginForm() {
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader className="space-y-1">
-        <Image
-          src="/images/logo.png"
-          alt="Logo"
-          height={71}
-          width={384}
-        />
+        <Image src="/images/logo.png" alt="Logo" height={71} width={384} />
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
@@ -99,11 +99,11 @@ export default function LoginForm() {
                   </FormItem>
                 )}
               />
-              {errorMessage && (
-                <p className="text-red-500 text-center">{errorMessage}</p>
-              )}
-              <Button type="submit" className="w-full">Entrar</Button>
-              {loading && (<LoadingSpinner className="mx-auto" />)}
+              {errorMessage && <p className="text-red-500 text-center">{errorMessage}</p>}
+              <Button type="submit" className="w-full">
+                Entrar
+              </Button>
+              {loading && <LoadingSpinner className="mx-auto" />}
               <a href="/auth/forgot-password" className="mt-4 block text-center text-primary">
                 Esqueceu a senha?
               </a>

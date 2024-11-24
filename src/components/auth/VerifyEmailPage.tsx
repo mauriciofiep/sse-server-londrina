@@ -2,14 +2,12 @@
 
 'use client';
 
-import { verifyEmail } from '~/app/actions/auth'
+import { verifyEmail } from '~/app/actions/auth';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
-import {
-  Card, CardHeader, CardContent, Button
-} from "@/components/ui";
+import { Card, CardHeader, CardContent, Button } from '@/components/ui';
 
 interface VerifyEmailPageProps {
   token: string;
@@ -40,7 +38,6 @@ export default function VerifyEmailPage({ token, email }: VerifyEmailPageProps) 
     verifyUserEmail();
   }, [token, email]);
 
-
   const handleGoToLogin = () => {
     router.push('/auth/login');
   };
@@ -68,19 +65,12 @@ export default function VerifyEmailPage({ token, email }: VerifyEmailPageProps) 
                   stroke="currentColor"
                   strokeWidth="4"
                 ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8v8H4z"
-                ></path>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
               </svg>
             </div>
           ) : (
             <>
-              <p
-                className={`text-center ${isSuccess ? 'text-green-500' : 'text-red-500'
-                  }`}
-              >
+              <p className={`text-center ${isSuccess ? 'text-green-500' : 'text-red-500'}`}>
                 {message}
               </p>
               <Button className="w-full mt-4" onClick={handleGoToLogin}>

@@ -29,5 +29,4 @@ export default function ResetPasswordPage({ searchParams }: ResetPasswordPagePro
       <ResetPasswordForm token={token} email={email} />
     </div>
   );
-
 }

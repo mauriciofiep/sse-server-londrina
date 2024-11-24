@@ -1,23 +1,33 @@
-"use client";
+'use client';
 
-import { forgotPassword } from '~/app/actions/auth'
+import { forgotPassword } from '~/app/actions/auth';
 import Image from 'next/image';
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { useState } from "react";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { useState } from 'react';
 
 import {
-  Card, CardHeader, CardContent, CardTitle, CardDescription,
-  Form, FormControl, FormField, FormItem, FormMessage,
-  Input, Button, LoadingSpinner
-} from "@/components/ui";
+  Card,
+  CardHeader,
+  CardContent,
+  CardTitle,
+  CardDescription,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+  Input,
+  Button,
+  LoadingSpinner,
+} from '@/components/ui';
 
 const formSchema = z.object({
   email: z
     .string()
-    .min(1, { message: "Este campo precisa ser preenchido." })
-    .email("Este campo precisa ser um email válido."),
+    .min(1, { message: 'Este campo precisa ser preenchido.' })
+    .email('Este campo precisa ser um email válido.'),
 });
 
 export default function ForgotPasswordForm() {
@@ -28,10 +38,9 @@ export default function ForgotPasswordForm() {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      email: "",
+      email: '',
     },
   });
-
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setLoading(true);
@@ -52,16 +61,13 @@ export default function ForgotPasswordForm() {
   return (
     <Card className="mx-auto max-w-sm">
       <CardHeader className="space-y-1">
-        <Image
-          src="/images/logo.png"
-          alt="Logo"
-          height={71}
-          width={384}
-        />
+        <Image src="/images/logo.png" alt="Logo" height={71} width={384} />
         <br />
         <br />
         <CardTitle className="mt-4 block text-center ">Recuperação de Senha</CardTitle>
-        <CardDescription className="mt-4 block text-center ">Digite seu email abaixo e vamos te enviar um link de redefinição de senha.</CardDescription>
+        <CardDescription className="mt-4 block text-center ">
+          Digite seu email abaixo e vamos te enviar um link de redefinição de senha.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
@@ -79,14 +85,12 @@ export default function ForgotPasswordForm() {
                   </FormItem>
                 )}
               />
-              {errorMessage && (
-                <p className="text-red-500 text-center">{errorMessage}</p>
-              )}
-              {successMessage && (
-                <p className="text-green-500 text-center">{successMessage}</p>
-              )}
-              <Button type="submit" className="w-full">Enviar</Button>
-              {loading && (<LoadingSpinner className="mx-auto" />)}
+              {errorMessage && <p className="text-red-500 text-center">{errorMessage}</p>}
+              {successMessage && <p className="text-green-500 text-center">{successMessage}</p>}
+              <Button type="submit" className="w-full">
+                Enviar
+              </Button>
+              {loading && <LoadingSpinner className="mx-auto" />}
               <a href="/auth/login" className="mt-4 block text-center text-primary">
                 Voltar para o login
               </a>
