@@ -14,7 +14,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'CML',
+  title: 'CML - Londrina Iluminação',
   description: 'Londrina Iluminação',
 };
 

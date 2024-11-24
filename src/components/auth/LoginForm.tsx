@@ -50,8 +50,6 @@ export default function LoginForm() {
 
     const result = await login(values.email, values.password);
 
-    setLoading(false);
-
     if (result.success) {
       // Login bem-sucedido
       router.push('/admin');
@@ -64,6 +62,8 @@ export default function LoginForm() {
         setErrorMessage(result.error ?? 'Ocorreu um erro');
       }
     }
+
+    setLoading(false);
   }
 
   return (
@@ -100,7 +100,7 @@ export default function LoginForm() {
                 )}
               />
               {errorMessage && <p className="text-red-500 text-center">{errorMessage}</p>}
-              <Button type="submit" className="w-full">
+              <Button disabled={loading} type="submit" className="w-full">
                 Entrar
               </Button>
               {loading && <LoadingSpinner className="mx-auto" />}
