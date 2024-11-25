@@ -20,5 +20,5 @@
     "*.jsx": "javascriptreact"
   },
   "eslint.format.enable": true,
-  "prettier.requireConfig": true,
+  "prettier.requireConfig": true
 }

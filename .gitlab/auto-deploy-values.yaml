@@ -1,14 +1,14 @@
 deploymentApiVersion: apps/v1
 
 livenessProbe:
-  path: "/"
+  path: '/'
   initialDelaySeconds: 15
   timeoutSeconds: 15
-  scheme: "HTTP"
-  probeType: "httpGet"
+  scheme: 'HTTP'
+  probeType: 'httpGet'
 readinessProbe:
-  path: "/"
+  path: '/'
   initialDelaySeconds: 5
   timeoutSeconds: 3
-  scheme: "HTTP"
-  probeType: "httpGet"
+  scheme: 'HTTP'
+  probeType: 'httpGet'
