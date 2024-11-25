@@ -16,7 +16,7 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
   const token = cookies().get('token');
 
   const headers: HeadersInit = {
-    'Accept': 'application/json',
+    Accept: 'application/json',
     'Content-Type': 'application/json',
     ...options.headers,
   };
@@ -64,6 +64,15 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
       };
     }
 
+    if (response.status === 401) {
+      // Redirecionar para a página de login se o token expirou ou é inválido
+      redirect('/login');
+      return {
+        status: response.status,
+        error: 'Token de autenticação inválido ou expirado',
+      };
+    }
+
     if (!response.ok) {
       // Verificar se a resposta contém erros de validação
       const errorData = responseData as unknown as {
@@ -99,4 +108,3 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
 };
 
 export default api;
-
