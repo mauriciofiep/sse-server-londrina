@@ -21,8 +21,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
     `/reset-password?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`,
-  VERIFY_EMAIL: (token: string) =>
-    `/verify-email?token=${encodeURIComponent(token)}`,
+  VERIFY_EMAIL: (token: string) => `/verify-email?token=${encodeURIComponent(token)}`,
   SEND_VERIFICATION_EMAIL: (email: string) =>
     `/send-verification-email?email=${encodeURIComponent(email)}`,
 };

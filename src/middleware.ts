@@ -5,7 +5,6 @@ import { NextResponse } from 'next/server';
 import { ROUTES } from '~/configs/routes';
 
 export function middleware(request: NextRequest) {
-
   // Rotas protegidas
   const protectedRoutes = [
     ROUTES.HOME,
@@ -45,7 +44,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!api|favicon.ico|_next/static|_next/image|.*\\.png$).*)',
-  ],
+  matcher: ['/((?!api|favicon.ico|_next/static|_next/image|.*\\.png$).*)'],
 };
