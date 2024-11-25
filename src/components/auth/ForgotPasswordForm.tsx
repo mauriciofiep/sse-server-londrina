@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '~/configs/routes';
 import { forgotPassword } from '~/app/actions/auth';
 import Image from 'next/image';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -91,7 +92,7 @@ export default function ForgotPasswordForm() {
                 Enviar
               </Button>
               {loading && <LoadingSpinner className="mx-auto" />}
-              <a href="/auth/login" className="mt-4 block text-center text-primary">
+              <a href={ROUTES.LOGIN} className="mt-4 block text-center text-primary">
                 Voltar para o login
               </a>
             </form>

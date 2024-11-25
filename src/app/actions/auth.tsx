@@ -2,14 +2,14 @@
 
 import { cookies } from 'next/headers';
 import api from '~/services/api';
-import { ActionResult } from '~/types/api';
+import { ActionResult } from '~/interfaces/api';
 import {
   LoginResponseData,
   ForgotPasswordResponseData,
   VerifyEmailResponseData,
   ResetPasswordResponseData,
   SendEmailVerificationNotificationResponseData,
-} from '~/types/auth';
+} from '~/interfaces/auth';
 
 export async function login(email: string, password: string): Promise<ActionResult> {
   try {
@@ -53,13 +53,13 @@ export async function logout(): Promise<ActionResult> {
     });
 
     // Remover o token de autenticação dos cookies
-    cookies().set('token', '');
+    cookies().delete('token');
 
     return { success: true, message: 'Logout bem-sucedido', status: 200 };
   } catch (error: unknown) {
     console.error('Erro no logout:', error);
     // Remover o token de autenticação dos cookies
-    cookies().set('token', '');
+    cookies().delete('token');
     const errorMessage = error instanceof Error ? error.message : 'Erro ao fazer logout';
     return {
       success: false,

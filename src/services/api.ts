@@ -1,7 +1,7 @@
 // src/services/api.ts
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { ApiOptions, ApiResponse } from '~/types/api';
+import { ApiOptions, ApiResponse } from '~/interfaces/api';
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL as string;
 const publicRoutes = [

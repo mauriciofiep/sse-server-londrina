@@ -1,31 +1,26 @@
+import { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import localFont from 'next/font/local';
+import { config } from '~/configs/config';
+
 import '~/assets/styles/main.scss';
 
-const geistSans = localFont({
-  src: '../assets/fonts/GeistVF.woff',
-  variable: '--font-geist-sans',
-  weight: '100 900',
-});
-const geistMono = localFont({
-  src: '../assets/fonts/GeistMonoVF.woff',
-  variable: '--font-geist-mono',
-  weight: '100 900',
-});
-
 export const metadata: Metadata = {
-  title: 'CML - Londrina Iluminação',
-  description: 'Londrina Iluminação',
+  title: {
+    template: `%s | ${config.project.name}`,
+    default: config.project.name,
+  },
+
+  description: config.project.description,
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
-    <html lang="pt-br">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>{children}</body>
+    <html lang="pt-BR">
+      <body>{children}</body>
     </html>
   );
 }

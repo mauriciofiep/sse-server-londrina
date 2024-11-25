@@ -1,4 +1,4 @@
-// src/types/auth.ts
+// src/interfaces/auth.ts
 
 export interface LoginResponseData {
   data: {

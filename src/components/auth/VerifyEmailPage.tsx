@@ -2,6 +2,7 @@
 
 'use client';
 
+import { ROUTES } from '~/configs/routes';
 import { verifyEmail } from '~/app/actions/auth';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -39,7 +40,7 @@ export default function VerifyEmailPage({ token, email }: VerifyEmailPageProps) 
   }, [token, email]);
 
   const handleGoToLogin = () => {
-    router.push('/auth/login');
+    router.push(ROUTES.LOGIN);
   };
 
   return (

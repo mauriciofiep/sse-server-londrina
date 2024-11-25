@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '~/configs/routes';
 import { resetPassword } from '~/app/actions/auth';
 import Image from 'next/image';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -131,7 +132,7 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
                 Redefinir Senha
               </Button>
               {loading && <LoadingSpinner className="mx-auto" />}
-              <a href="/auth/login" className="mt-4 block text-center text-primary">
+              <a href={ROUTES.LOGIN} className="mt-4 block text-center text-primary">
                 Ir para o login
               </a>
             </form>

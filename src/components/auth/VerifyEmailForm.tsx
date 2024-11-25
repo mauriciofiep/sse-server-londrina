@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '~/configs/routes';
 import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { sendEmailVerificationLink } from '~/app/actions/auth';
@@ -108,7 +109,7 @@ export default function VerifyEmailForm({ email }: VerifyEmailFormProps) {
               'Reenviar E-mail'
             )}
           </Button>
-          <a href="/auth/login" className="mt-4 block text-center text-primary">
+          <a href={ROUTES.LOGIN} className="mt-4 block text-center text-primary">
             Voltar ao Login
           </a>
         </div>

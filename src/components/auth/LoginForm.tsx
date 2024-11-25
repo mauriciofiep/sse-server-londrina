@@ -1,5 +1,6 @@
 'use client';
 
+import { ROUTES } from '~/configs/routes';
 import { login } from '~/app/actions/auth';
 import Image from 'next/image';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -52,18 +53,18 @@ export default function LoginForm() {
 
     if (result.success) {
       // Login bem-sucedido
-      router.push('/admin');
+      router.push(ROUTES.HOME);
     } else {
       if (result.status === 422) {
         // Email não verificado
-        router.push(`/auth/send-email-verification?email=${encodeURIComponent(values.email)}`);
+        router.push(`${ROUTES.SEND_VERIFICATION_EMAIL(values.email)}`);
       } else {
         // Outros erros
         setErrorMessage(result.error ?? 'Ocorreu um erro');
+        setLoading(false);
       }
     }
 
-    setLoading(false);
   }
 
   return (
@@ -104,7 +105,7 @@ export default function LoginForm() {
                 Entrar
               </Button>
               {loading && <LoadingSpinner className="mx-auto" />}
-              <a href="/auth/forgot-password" className="mt-4 block text-center text-primary">
+              <a href={ROUTES.FORGOT_PASSWORD} className="mt-4 block text-center text-primary">
                 Esqueceu a senha?
               </a>
             </form>
