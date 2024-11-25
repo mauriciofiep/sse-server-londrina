@@ -16,6 +16,7 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
   const token = cookies().get('token');
 
   const headers: HeadersInit = {
+    'Accept': 'application/json',
     'Content-Type': 'application/json',
     ...options.headers,
   };
@@ -37,24 +38,65 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
       headers,
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get('content-type') || '';
 
-    // Verifica se o token está expirado ou inválido
-    if (response.status === 401) {
-      redirect('/login');
-      return { status: response.status, error: 'Não autorizado', data };
-    }
+    let responseData: T | null = null;
 
-    if (response.ok) {
-      return { status: response.status, data };
+    // Tentar analisar a resposta como JSON se o Content-Type for adequado
+    if (contentType.includes('application/json')) {
+      try {
+        responseData = await response.json();
+      } catch (jsonError) {
+        // Erro ao analisar JSON
+        console.error('Erro ao analisar JSON:', jsonError);
+        return {
+          status: response.status,
+          error: 'Resposta não está no formato JSON válido',
+        };
+      }
     } else {
-      const error = data.message || 'Ocorreu um erro';
-      return { status: response.status, error, data };
+      // Se a resposta não for JSON, obter o texto para possíveis mensagens de erro
+      const responseText = await response.text();
+      console.error('Resposta não JSON recebida:', responseText);
+      return {
+        status: response.status,
+        error: 'Resposta não está no formato JSON esperado',
+      };
     }
+
+    if (!response.ok) {
+      // Verificar se a resposta contém erros de validação
+      const errorData = responseData as unknown as {
+        message?: string;
+        errors?: Record<string, string[]>;
+      };
+
+      if (errorData && errorData.errors) {
+        return {
+          status: response.status,
+          error: errorData.message || 'Erro na requisição',
+          validationErrors: errorData.errors,
+        };
+      }
+
+      return {
+        status: response.status,
+        error: errorData.message || `Erro ${response.status}: ${response.statusText}`,
+      };
+    }
+
+    return {
+      status: response.status,
+      data: responseData as T,
+    };
   } catch (error) {
     console.error('Erro na requisição:', error);
-    return { status: 500, error: 'Erro interno do servidor' };
+    return {
+      status: 500,
+      error: 'Erro na requisição ao servidor',
+    };
   }
 };
 
 export default api;
+
