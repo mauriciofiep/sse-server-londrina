@@ -12,6 +12,7 @@ RUN npm cache clean --force && npm install
 
 # Copiando o restante dos arquivos para o diretório de trabalho
 COPY . .
+RUN mv .env.example .env
 
 # Build do Next.js para o ambiente de produção
 RUN npm run build
