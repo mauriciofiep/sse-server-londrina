@@ -15,6 +15,8 @@ const publicRoutes = [
 const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
   const token = cookies().get('token');
 
+  const endpoint = url.split('?')[0];
+
   const headers: HeadersInit = {
     Accept: 'application/json',
     'Content-Type': 'application/json',
@@ -65,12 +67,13 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
     }
 
     if (response.status === 401) {
-      // Redirecionar para a página de login se o token expirou ou é inválido
-      redirect('/login');
-      return {
-        status: response.status,
-        error: 'Token de autenticação inválido ou expirado',
-      };
+      // Verificar se o endpoint não é a API de login
+      const isLoginApi = endpoint.includes('/login'); // Ajuste conforme sua rota de login
+      if (!isLoginApi) {
+        // Lançar o erro UnauthorizedError
+        redirect('/login');
+      }
+      // Se for a API de login, continuar e retornar o erro normalmente
     }
 
     if (!response.ok) {
