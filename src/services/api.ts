@@ -13,7 +13,6 @@ const publicRoutes = [
 ];
 
 const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
-
   const token = cookies().get('token');
 
   const endpoint = url.split('?')[0];
@@ -48,9 +47,7 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
     // Tentar analisar a resposta como JSON se o Content-Type for adequado
     if (contentType.includes('application/json')) {
       try {
-
         responseData = await response.json();
-
       } catch (jsonError) {
         // Erro ao analisar JSON
         console.error('Erro ao analisar JSON:', jsonError);
@@ -78,7 +75,6 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
       }
       // Se for a API de login, continuar e retornar o erro normalmente
     }
-
 
     if (!response.ok) {
       // Verificar se a resposta contém erros de validação
