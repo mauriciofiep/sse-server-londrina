@@ -30,7 +30,6 @@ interface ResetPasswordFormProps {
   email: string;
 }
 
-
 export default function ResetPasswordForm({ token, email }: ResetPasswordFormProps) {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');

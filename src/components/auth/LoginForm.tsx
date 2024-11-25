@@ -25,7 +25,6 @@ import {
   PasswordInput,
 } from '@/components/ui';
 
-
 export default function LoginForm() {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState('');
