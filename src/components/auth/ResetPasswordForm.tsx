@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useState } from 'react';
+import { resetPasswordFormSchema } from '~/validations/auth';
 
 import {
   Card,
@@ -29,32 +30,21 @@ interface ResetPasswordFormProps {
   email: string;
 }
 
-const formSchema = z
-  .object({
-    password: z.string().min(6, { message: 'A senha deve ter no mínimo 6 caracteres' }),
-    password_confirmation: z
-      .string()
-      .min(6, { message: 'A senha deve ter no mínimo 6 caracteres' }),
-  })
-  .refine((data) => data.password === data.password_confirmation, {
-    message: 'As senhas não coincidem',
-    path: ['password_confirmation'],
-  });
 
 export default function ResetPasswordForm({ token, email }: ResetPasswordFormProps) {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof resetPasswordFormSchema>>({
+    resolver: zodResolver(resetPasswordFormSchema),
     defaultValues: {
       password: '',
       password_confirmation: '',
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof resetPasswordFormSchema>) {
     setLoading(true);
     setErrorMessage('');
     setSuccessMessage('');

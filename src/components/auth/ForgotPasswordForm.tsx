@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useState } from 'react';
+import { forgotPasswordFormSchema } from '~/validations/auth';
 
 import {
   Card,
@@ -24,26 +25,19 @@ import {
   LoadingSpinner,
 } from '@/components/ui';
 
-const formSchema = z.object({
-  email: z
-    .string()
-    .min(1, { message: 'Este campo precisa ser preenchido.' })
-    .email('Este campo precisa ser um email válido.'),
-});
-
 export default function ForgotPasswordForm() {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof forgotPasswordFormSchema>>({
+    resolver: zodResolver(forgotPasswordFormSchema),
     defaultValues: {
       email: '',
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof forgotPasswordFormSchema>) {
     setLoading(true);
 
     const result = await forgotPassword(values.email);

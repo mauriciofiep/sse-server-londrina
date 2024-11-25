@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { loginFormSchema } from '~/validations/auth';
 
 import {
   Card,
@@ -24,29 +25,21 @@ import {
   PasswordInput,
 } from '@/components/ui';
 
-const formSchema = z.object({
-  email: z
-    .string()
-    .min(1, { message: 'Este campo precisa ser preenchido.' })
-    .email('Este campo precisa ser um email válido.')
-    .trim(),
-  password: z.string().min(6, { message: 'A senha deve ter no mínimo 6 caracteres' }).trim(),
-});
 
 export default function LoginForm() {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<z.infer<typeof loginFormSchema>>({
+    resolver: zodResolver(loginFormSchema),
     defaultValues: {
       email: '',
       password: '',
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: z.infer<typeof loginFormSchema>) {
     setLoading(true);
 
     const result = await login(values.email, values.password);
