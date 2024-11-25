@@ -13,7 +13,10 @@ const publicRoutes = [
 ];
 
 const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
+
   const token = cookies().get('token');
+
+  const endpoint = url.split('?')[0];
 
   const headers: HeadersInit = {
     Accept: 'application/json',
@@ -45,7 +48,9 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
     // Tentar analisar a resposta como JSON se o Content-Type for adequado
     if (contentType.includes('application/json')) {
       try {
+
         responseData = await response.json();
+
       } catch (jsonError) {
         // Erro ao analisar JSON
         console.error('Erro ao analisar JSON:', jsonError);
@@ -65,13 +70,15 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
     }
 
     if (response.status === 401) {
-      // Redirecionar para a página de login se o token expirou ou é inválido
-      redirect('/login');
-      return {
-        status: response.status,
-        error: 'Token de autenticação inválido ou expirado',
-      };
+      // Verificar se o endpoint não é a API de login
+      const isLoginApi = endpoint.includes('/login'); // Ajuste conforme sua rota de login
+      if (!isLoginApi) {
+        // Lançar o erro UnauthorizedError
+        redirect('/login');
+      }
+      // Se for a API de login, continuar e retornar o erro normalmente
     }
+
 
     if (!response.ok) {
       // Verificar se a resposta contém erros de validação
