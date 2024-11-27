@@ -1,11 +1,19 @@
 import LogoutButton from '~/components/auth/LogoutButton';
+import { SidebarProvider, SidebarTrigger } from "@/components/ui"
+import { AppSidebar } from "@/components/app-sidebar"
+import MapWrapper from "@/components/map/map-wrapper"
 
-export default async function AdminPage() {
+export default function AdminPage({ children }: { children: React.ReactNode }) {
   return (
-    <div>
-      <h1>Admin Panel</h1>
-      <div> Olá</div>
+    <SidebarProvider>
+      <AppSidebar />
+      <main>
+        <SidebarTrigger />
+        {children}
+      </main>
+      <MapWrapper />
       <LogoutButton />
-    </div>
-  );
+    </SidebarProvider>
+
+  )
 }
