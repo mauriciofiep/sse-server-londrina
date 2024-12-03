@@ -4,6 +4,7 @@ export type StaticRoutes = {
   HOME: string;
   LOGIN: string;
   FORGOT_PASSWORD: string;
+  MAP: string;
 };
 
 export type DynamicRoutes = {
@@ -17,6 +18,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   HOME: '/',
   LOGIN: '/login',
   FORGOT_PASSWORD: '/forgot-password',
+  MAP: '/map',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>

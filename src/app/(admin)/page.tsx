@@ -1,11 +1,8 @@
-import LogoutButton from '~/components/auth/LogoutButton';
-
-export default async function AdminPage() {
+export default function AdminPage() {
   return (
     <div>
-      <h1>Admin Panel</h1>
-      <div> Olá</div>
-      <LogoutButton />
+      <h1>Admin Page</h1>
+      <p>This page is only visible to admin users.</p>
     </div>
   );
 }
