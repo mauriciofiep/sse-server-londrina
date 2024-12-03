@@ -1,7 +1,7 @@
 // app/(admin)/layout.tsx
 
 import { ReactNode } from 'react';
-import { SidebarProvider, SidebarTrigger } from '@/components/ui';
+import { SidebarProvider } from '@/components/ui';
 import { AppSidebar } from '@/components/app-sidebar';
 import { Header } from '@/components/header';
 import { cookies } from 'next/headers';
@@ -20,9 +20,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <Header />
 
             {/* Conteúdo principal */}
-            <main className="flex-1 overflow-hidden">
-              {children}
-            </main>
+            <main className="flex-1 overflow-hidden">{children}</main>
           </div>
         </SidebarProvider>
       </body>

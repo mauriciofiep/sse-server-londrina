@@ -1,14 +1,5 @@
 // components/header.tsx
 import { SidebarTrigger } from '@/components/ui';
-import LogoutButton from '~/components/auth/LogoutButton';
-
-import {
-  SidebarMenuButton,
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui"
 
 export function Header() {
   return (
@@ -22,9 +13,7 @@ export function Header() {
       </div>
 
       {/* Lado direito do header */}
-      <div className="flex items-center space-x-2">
-        {/* Outros botões ou itens */}
-      </div>
+      <div className="flex items-center space-x-2">{/* Outros botões ou itens */}</div>
     </header>
   );
 }
