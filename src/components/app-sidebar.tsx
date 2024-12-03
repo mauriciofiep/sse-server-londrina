@@ -1,4 +1,5 @@
-import { Calendar, Home, Inbox, Search, Settings } from "lucide-react"
+import { Calendar, Home, Inbox, Search, Settings, Map } from "lucide-react"
+import LogoutButton from '~/components/auth/LogoutButton';
 
 import {
   Sidebar,
@@ -15,18 +16,19 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui"
+import { ROUTES } from "~/configs/routes";
 
 // Menu items.
 const items = [
   {
     title: "Home",
-    url: "#",
+    url: ROUTES.HOME,
     icon: Home,
   },
   {
-    title: "Inbox",
-    url: "#",
-    icon: Inbox,
+    title: "Mapa",
+    url: ROUTES.MAP,
+    icon: Map,
   },
   {
     title: "Calendar",
@@ -54,15 +56,15 @@ export function AppSidebar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton>
-                  Select Workspace
+                  Perfil
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
                 <DropdownMenuItem>
-                  <span>Acme Inc</span>
+                  <span>Username</span>
                 </DropdownMenuItem>
                 <DropdownMenuItem>
-                  <span>Acme Corp.</span>
+                  <LogoutButton />
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -71,7 +73,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Application</SidebarGroupLabel>
+          <SidebarGroupLabel>Aplicação</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => (
