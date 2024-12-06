@@ -24,3 +24,4 @@ export {
   SidebarMenuItem,
   SidebarHeader,
 } from './sidebar';
+export { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, TableFooter } from './table';

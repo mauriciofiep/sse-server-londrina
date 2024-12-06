@@ -1,5 +1,6 @@
 // components/header.tsx
 import { SidebarTrigger } from '@/components/ui';
+import Image from 'next/image';
 
 export function Header() {
   return (
@@ -7,10 +8,15 @@ export function Header() {
       {/* Lado esquerdo do header */}
       <div className="flex items-center space-x-2">
         <SidebarTrigger />
-
-        <h1 className="text-xl font-semibold">Título do Painel</h1>
         {/* Outros itens à esquerda, se necessário */}
       </div>
+
+      {/* Centro do header */}
+      <div className="flex items-center space-x-2">
+        <Image src="/images/logo.png" alt="Logo" height={50} width={250} />
+        {/* Outros itens no centro */}
+      </div>
+
 
       {/* Lado direito do header */}
       <div className="flex items-center space-x-2">{/* Outros botões ou itens */}</div>
