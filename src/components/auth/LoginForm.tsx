@@ -47,7 +47,7 @@ export default function LoginForm() {
       // Login bem-sucedido
       router.push(ROUTES.HOME);
     } else {
-      if (result.status === 422) {
+      if (result.statusCode === 422) {
         // Email não verificado
         router.push(`${ROUTES.SEND_VERIFICATION_EMAIL(values.email)}`);
       } else {

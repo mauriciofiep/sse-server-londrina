@@ -5,15 +5,16 @@ export interface ApiOptions extends RequestInit {
 }
 
 export interface ApiResponse<T> {
-  status: number;
+  statusCode: number;
   data?: T;
   error?: string;
   validationErrors?: Record<string, string[]>;
 }
 
-export interface ActionResult {
+export interface ActionResult<T> {
   success: boolean;
   message?: string;
   error?: string;
-  status?: number;
+  statusCode?: number;
+  data?: T;
 }

@@ -24,3 +24,29 @@ export {
   SidebarMenuItem,
   SidebarHeader,
 } from './sidebar';
+export {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  TableFooter,
+} from './table';
+export {
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectValue,
+  SelectItem,
+  SelectLabel,
+  SelectGroup,
+} from './select';
+export { Pagination } from './pagination';
+
+export { Dialog, DialogHeader, DialogTitle, DialogContent, DialogFooter } from './dialog';
+export { Checkbox } from './checkbox';
+export { Label } from './label';
+export { Separator } from './separator';
+export { Toggle } from './toggle';
