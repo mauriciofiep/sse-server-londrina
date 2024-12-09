@@ -35,6 +35,7 @@ const SidebarContext = React.createContext<SidebarContext | null>(null);
 
 function useSidebar() {
   const context = React.useContext(SidebarContext);
+
   if (!context) {
     throw new Error('useSidebar must be used within a SidebarProvider.');
   }
@@ -47,6 +48,7 @@ const SidebarProvider = React.forwardRef<
   React.ComponentProps<'div'> & {
     defaultOpen?: boolean;
     open?: boolean;
+    activeButton?: string;
     onOpenChange?: (open: boolean) => void;
   }
 >(

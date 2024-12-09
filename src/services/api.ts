@@ -1,6 +1,5 @@
 // src/services/api.ts
 import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
 import { ApiOptions, ApiResponse } from '~/interfaces/api';
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL as string;
@@ -13,9 +12,8 @@ const publicRoutes = [
 ];
 
 const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
-  const token = cookies().get('token');
-
-  const endpoint = url.split('?')[0];
+  const storedToken = cookies().get('token')?.value || '';
+  const token = decodeURIComponent(storedToken);
 
   const headers: HeadersInit = {
     Accept: 'application/json',
@@ -48,11 +46,10 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
     if (contentType.includes('application/json')) {
       try {
         responseData = await response.json();
-      } catch (jsonError) {
+      } catch {
         // Erro ao analisar JSON
-        console.error('Erro ao analisar JSON:', jsonError);
         return {
-          status: response.status,
+          statusCode: response.status,
           error: 'Resposta não está no formato JSON válido',
         };
       }
@@ -61,19 +58,9 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
       const responseText = await response.text();
       console.error('Resposta não JSON recebida:', responseText);
       return {
-        status: response.status,
+        statusCode: response.status,
         error: 'Resposta não está no formato JSON esperado',
       };
-    }
-
-    if (response.status === 401) {
-      // Verificar se o endpoint não é a API de login
-      const isLoginApi = endpoint.includes('/login'); // Ajuste conforme sua rota de login
-      if (!isLoginApi) {
-        // Lançar o erro UnauthorizedError
-        redirect('/login');
-      }
-      // Se for a API de login, continuar e retornar o erro normalmente
     }
 
     if (!response.ok) {
@@ -85,26 +72,25 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
 
       if (errorData && errorData.errors) {
         return {
-          status: response.status,
+          statusCode: response.status,
           error: errorData.message || 'Erro na requisição',
           validationErrors: errorData.errors,
         };
       }
 
       return {
-        status: response.status,
+        statusCode: response.status,
         error: errorData.message || `Erro ${response.status}: ${response.statusText}`,
       };
     }
 
     return {
-      status: response.status,
+      statusCode: response.status,
       data: responseData as T,
     };
-  } catch (error) {
-    console.error('Erro na requisição:', error);
+  } catch {
     return {
-      status: 500,
+      statusCode: 500,
       error: 'Erro na requisição ao servidor',
     };
   }

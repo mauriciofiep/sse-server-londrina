@@ -1,6 +1,7 @@
 // components/header.tsx
 import { SidebarTrigger } from '@/components/ui';
 import Image from 'next/image';
+import LogoutButton from '../auth/LogoutButton';
 
 export function Header() {
   return (
@@ -17,9 +18,12 @@ export function Header() {
         {/* Outros itens no centro */}
       </div>
 
-
       {/* Lado direito do header */}
-      <div className="flex items-center space-x-2">{/* Outros botões ou itens */}</div>
+      <div className="flex items-center space-x-2">
+        <LogoutButton />
+
+        {/* Outros botões ou itens */}
+      </div>
     </header>
   );
 }

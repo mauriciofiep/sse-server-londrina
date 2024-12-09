@@ -8,6 +8,8 @@ export function middleware(request: NextRequest) {
   // Rotas protegidas
   const protectedRoutes = [
     ROUTES.HOME,
+    ROUTES.PROFILES,
+    ROUTES.USERS,
     // Adicione outras rotas protegidas se necessário
   ];
 

@@ -1,5 +1,5 @@
-import { Calendar, Home, Search, Settings, Map, UserPen, Users } from 'lucide-react';
-import LogoutButton from '~/components/auth/LogoutButton';
+'use client';
+
 import Image from 'next/image';
 import './app-sidebar.css';
 
@@ -13,33 +13,20 @@ import {
   SidebarMenuItem,
   SidebarHeader,
 } from '@/components/ui';
-import { ROUTES } from '~/configs/routes';
 
-// Menu items.
-const items = [
-  {
-    title: 'Home',
-    url: ROUTES.HOME,
-    icon: Home,
-  },
-  {
-    title: 'Perfis',
-    url: ROUTES.PERFIS,
-    icon: UserPen,
-  },
-  {
-    title: 'Usuários',
-    url: ROUTES.USERS,
-    icon: Users,
-  },
-  {
-    title: 'Mapa',
-    url: ROUTES.MAP,
-    icon: Map,
-  },
-];
+import { items } from '~/configs/menu-items';
 
-export function AppSidebar() {
+interface AppSidebarProps {
+  activeButton?: string;
+}
+
+export function AppSidebar({ activeButton }: AppSidebarProps) {
+  const onClick = (title: string) => () => {
+    // Definir cookie no cliente
+    document.cookie = `sidebar:activeButton=${encodeURIComponent(title)}; path=/; max-age=31536000`;
+    // Atualizar a página ou o estado se necessário
+  };
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -51,16 +38,23 @@ export function AppSidebar() {
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <a href={item.url}>
-                      <item.icon color='white' />
-                      <span className="white-text">{item.title}</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+              {items.map((item) => {
+                const isActive = activeButton === item.title;
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      onClick={onClick(item.title)}
+                      className={isActive ? 'bg-green-600 text-white' : ''}
+                    >
+                      <a href={item.url} className="inline-flex items-center gap-2">
+                        <item.icon color="white" />
+                        <span className="white-text">{item.title}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
