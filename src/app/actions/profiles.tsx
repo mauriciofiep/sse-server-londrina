@@ -12,7 +12,7 @@ import {
 } from '~/interfaces/profiles';
 import api from '~/services/api';
 
-export async function getProfiles(
+export async function getProfilesAction(
   params: GetProfilesParams = {},
 ): Promise<ActionResult<ListProfilesResponseData>> {
   const { name = '', status = '', page = 1, per_page = 10 } = params;

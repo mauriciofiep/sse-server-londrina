@@ -8,14 +8,18 @@ export type StaticRoutes = {
   PROFILES: string;
   PROFILES_NEW: string;
   USERS: string;
+  USERS_NEW: string;
+  USERS_ME: string;
 };
 
 export type DynamicRoutes = {
   RESET_PASSWORD: (token: string, email: string) => string;
   VERIFY_EMAIL: (token: string) => string;
   SEND_VERIFICATION_EMAIL: (email: string) => string;
-  PROFILE_EDIT: (id: number | string) => string;
-  PROFILE_SHOW: (id: number | string) => string;
+  PROFILES_EDIT: (id: number | string) => string;
+  PROFILES_SHOW: (id: number | string) => string;
+  USERS_EDIT: (id: number | string) => string;
+  USERS_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -27,6 +31,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PROFILES: '/profiles',
   PROFILES_NEW: '/profiles/new',
   USERS: '/users',
+  USERS_NEW: '/users/new',
+  USERS_ME: '/users/me',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -34,6 +40,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   VERIFY_EMAIL: (token: string) => `/verify-email?token=${encodeURIComponent(token)}`,
   SEND_VERIFICATION_EMAIL: (email: string) =>
     `/send-verification-email?email=${encodeURIComponent(email)}`,
-  PROFILE_EDIT: (id: number | string) => `/profiles/${encodeURIComponent(id)}/edit`,
-  PROFILE_SHOW: (id: number | string) => `/profiles/${encodeURIComponent(id)}`,
+  PROFILES_EDIT: (id: number | string) => `/profiles/${encodeURIComponent(id)}/edit`,
+  PROFILES_SHOW: (id: number | string) => `/profiles/${encodeURIComponent(id)}`,
+  USERS_EDIT: (id: number | string) => `/users/${encodeURIComponent(id)}/edit`,
+  USERS_SHOW: (id: number | string) => `/users/${encodeURIComponent(id)}`,
 };

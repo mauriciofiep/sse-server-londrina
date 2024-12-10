@@ -1,128 +1,151 @@
 'use client';
 
-import { useState } from 'react';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { createProfileAction } from '~/app/actions/profiles';
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { createProfileSchema } from '~/validations/profiles';
+import { useForm } from 'react-hook-form';
 import {
   Button,
-  Input,
-  Label,
-  Checkbox,
+  Card,
   Dialog,
-  DialogHeader,
-  DialogTitle,
   DialogContent,
   DialogFooter,
-  Card,
+  DialogHeader,
+  DialogTitle,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormMessage,
+  Input,
+  Label,
   Separator,
+  Checkbox,
+  LoadingSpinner,
 } from '@/components/ui';
-import { useTransition } from 'react';
-
-import { createProfileSchema } from '~/validations/profiles';
-
-import { NewProfileFormProps } from '~/interfaces/profiles';
-
 import { ROUTES } from '~/configs/routes';
+import { createProfileAction } from '~/app/actions/profiles';
+import { NewProfileFormProps } from '~/interfaces/profiles';
+import { useState } from 'react';
+
+type FormValues = z.infer<typeof createProfileSchema>;
 
 export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
-  const [name, setName] = useState('');
-  const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
+  const router = useRouter();
   const [errorMessage, setErrorMessage] = useState('');
   const [isPending, startTransition] = useTransition();
 
-  const router = useRouter();
+  const form = useForm<FormValues>({
+    resolver: zodResolver(createProfileSchema),
+    defaultValues: {
+      name: '',
+      permissions: [],
+    },
+  });
 
-  const handleTogglePermission = (permName: string) => {
-    setSelectedPermissions((prev) =>
-      prev.includes(permName) ? prev.filter((p) => p !== permName) : [...prev, permName],
-    );
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage('');
-
-    const validation = createProfileSchema.safeParse({ name, permissions: selectedPermissions });
-    if (!validation.success) {
-      const firstError = validation.error.issues[0]?.message || 'Erro de validação';
-      setErrorMessage(firstError);
-      return;
-    }
-
+  async function onSubmit(values: FormValues) {
     startTransition(async () => {
-      const result = await createProfileAction({ name, permissions: selectedPermissions });
+      const result = await createProfileAction({
+        name: values.name,
+        permissions: values.permissions,
+      });
       if (!result.success) {
         setErrorMessage(result.error || 'Erro ao criar perfil');
         return;
       }
       router.push(ROUTES.PROFILES);
     });
-  };
+  }
 
   return (
     <Card className="p-4">
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <Label htmlFor="profileName">Nome do Perfil*</Label>
-          <Input
-            id="profileName"
-            placeholder="Digite o Nome do Perfil"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-2 w-full"
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <Label htmlFor="profileName">Nome do Perfil*</Label>
+                <FormControl>
+                  <Input id="profileName" placeholder="Digite o Nome do Perfil" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
           />
-        </div>
 
-        <Separator />
+          <Separator />
 
-        <div>
-          <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
-          <p className="text-sm text-gray-600 mb-4">Funcionalidades Acessíveis*</p>
+          <div>
+            <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
+            <p className="text-sm text-gray-600 mb-4">Funcionalidades Acessíveis*</p>
 
-          {/* Container com scrollbar */}
-          <div className="overflow-auto max-h-[50vh] pr-2">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
-              {groupedPermissions.map((group) => (
-                <div key={group.group_identifier}>
-                  <h3 className="font-bold mb-2">{group.group}</h3>
-                  {/* Aumentando o espaço vertical entre permissões */}
-                  <div className="space-y-3">
-                    {group.permissions.map((perm) => (
-                      <div key={perm.name} className="flex items-center space-x-2">
-                        {/* Ajustando tamanho do checkbox */}
-                        <Checkbox
-                          checked={selectedPermissions.includes(perm.name)}
-                          onCheckedChange={() => handleTogglePermission(perm.name)}
-                          id={perm.name}
-                          className="h-5 w-5" // torna o checkbox um pouco maior
-                        />
-                        {/* Reduzindo o tamanho da fonte do label */}
-                        <Label htmlFor={perm.name} className="text-sm">
-                          {perm.label}
-                        </Label>
-                      </div>
-                    ))}
+            <FormField
+              control={form.control}
+              name="permissions"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="overflow-auto max-h-[50vh] pr-2">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
+                      {groupedPermissions.map((group) => (
+                        <div key={group.group_identifier}>
+                          <h3 className="font-bold mb-2">{group.group}</h3>
+                          <div className="space-y-3">
+                            {group.permissions.map((perm) => {
+                              const checked = field.value.includes(perm.name);
+                              return (
+                                <div key={perm.name} className="flex items-center space-x-2">
+                                  <Checkbox
+                                    checked={checked}
+                                    onCheckedChange={(checked) => {
+                                      if (checked) {
+                                        field.onChange([...field.value, perm.name]);
+                                      } else {
+                                        field.onChange(field.value.filter((p) => p !== perm.name));
+                                      }
+                                    }}
+                                    id={perm.name}
+                                    className="h-5 w-5"
+                                  />
+                                  <Label htmlFor={perm.name} className="text-sm">
+                                    {perm.label}
+                                  </Label>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
-        </div>
 
-        <div className="flex justify-end space-x-4">
-          <Button
-            variant="outline"
-            type="button"
-            onClick={() => router.push(ROUTES.PROFILES)}
-            disabled={isPending}
-          >
-            Cancelar
-          </Button>
-          <Button type="submit" disabled={isPending}>
-            Salvar
-          </Button>
-        </div>
-      </form>
+          {errorMessage && <p className="text-red-500">{errorMessage}</p>}
+
+          <div className="flex justify-end space-x-4">
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => router.push(ROUTES.PROFILES)}
+              disabled={isPending}
+            >
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={isPending}>
+              Salvar
+            </Button>
+          </div>
+
+          {isPending && <LoadingSpinner className="mx-auto" />}
+        </form>
+      </Form>
 
       <Dialog open={!!errorMessage} onOpenChange={(open) => !open && setErrorMessage('')}>
         <DialogContent>

@@ -23,11 +23,13 @@ import {
 import { Pagination } from '@/components/pagination';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import Link from 'next/link';
-import { getProfiles } from '~/app/actions/profiles';
+import { getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Profile } from '~/interfaces/profiles';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
+import { getStatusLabel } from '~/misc/status-label';
+import { deleteAllCookies } from '~/misc/cookies';
 
 export default function ProfilesPage() {
   const [name, setName] = useState('');
@@ -44,40 +46,38 @@ export default function ProfilesPage() {
 
   const router = useRouter();
 
-  const fetchData = async () => {
-    startTransition(async () => {
-      try {
-        const response = await getProfiles({ name, status, page, per_page: perPage });
-
-        if (response.success) {
-          setProfiles(response.data?.data ?? []);
-          setMeta(response.data?.meta ?? null);
-          setLinks(response.data?.links ?? null);
-        } else {
-          if (response.statusCode === 401) {
-            // Redirecionar para a página de login
-            router.push(ROUTES.LOGIN);
-          }
-          setErrorMessage(response.error ?? '');
-        }
-      } catch (error) {
-        console.error(error);
-      }
-    });
-  };
-
   useEffect(() => {
-    fetchData();
-  }, [name, status, page, perPage]);
+    const fetchData = async () => {
+      startTransition(async () => {
+        try {
+          if (status === '2') {
+            setStatus('');
+          }
 
-  // Converter status da API para label
-  function getStatusLabel(st: number) {
-    if (st === 1) {
-      return 'Ativo';
-    } else {
-      return 'Inativo';
-    }
-  }
+          const response = await getProfilesAction({ name, status, page, per_page: perPage });
+
+          if (response.success) {
+            setProfiles(response.data?.data ?? []);
+            setMeta(response.data?.meta ?? null);
+            setLinks(response.data?.links ?? null);
+          } else {
+            if (response.statusCode === 401) {
+              // limpar todos os cookies
+              deleteAllCookies();
+
+              // Redirecionar para a página de login
+              router.push(ROUTES.LOGIN);
+            }
+            setErrorMessage(response.error ?? '');
+          }
+        } catch (error) {
+          console.error(error);
+        }
+      });
+    };
+
+    fetchData();
+  }, [name, status, page, perPage, router]);
 
   return (
     <div className="mx-8 h-full flex flex-col">
@@ -129,6 +129,7 @@ export default function ProfilesPage() {
               <SelectContent>
                 <SelectGroup>
                   <SelectLabel>Status</SelectLabel>
+                  <SelectItem value="2">Todos</SelectItem>
                   <SelectItem value="1">Ativo</SelectItem>
                   <SelectItem value="0">Inativo</SelectItem>
                 </SelectGroup>
@@ -159,13 +160,13 @@ export default function ProfilesPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center space-x-2">
-                      <Link href={ROUTES.PROFILE_SHOW(profile.id)}>
+                      <Link href={ROUTES.PROFILES_SHOW(profile.id)}>
                         <Eye
                           className="cursor-pointer text-gray-600 hover:text-gray-800"
                           name="Visualizar"
                         />
                       </Link>
-                      <Link href={ROUTES.PROFILE_EDIT(profile.id)}>
+                      <Link href={ROUTES.PROFILES_EDIT(profile.id)}>
                         <Pencil
                           className="cursor-pointer text-gray-600 hover:text-gray-800"
                           name="Editar"

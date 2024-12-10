@@ -4,12 +4,15 @@ import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/u
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
+import { deleteAllCookies } from '~/misc/cookies';
 
 export default async function NewProfilePage() {
   const result = await getPermissionsAction();
 
   if (!result.success) {
     if (result.statusCode === 401) {
+      // limpar todos os cookies
+      deleteAllCookies();
       redirect(ROUTES.LOGIN);
     }
     // Em caso de erro na busca pelas permissões, exibimos o erro

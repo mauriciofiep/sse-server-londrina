@@ -25,12 +25,14 @@ import {
   PasswordInput,
 } from '@/components/ui';
 
+type FormValues = z.infer<typeof loginFormSchema>;
+
 export default function LoginForm() {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const form = useForm<z.infer<typeof loginFormSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(loginFormSchema),
     defaultValues: {
       email: '',
@@ -38,7 +40,7 @@ export default function LoginForm() {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof loginFormSchema>) {
+  async function onSubmit(values: FormValues) {
     setLoading(true);
 
     const result = await login(values.email, values.password);
