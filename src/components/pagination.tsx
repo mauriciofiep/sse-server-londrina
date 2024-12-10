@@ -39,6 +39,7 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
             <SelectValue placeholder={perPage.toString()} />
           </SelectTrigger>
           <SelectContent>
+            <SelectItem value="1">1</SelectItem>
             <SelectItem value="5">5</SelectItem>
             <SelectItem value="10">10</SelectItem>
             <SelectItem value="20">20</SelectItem>

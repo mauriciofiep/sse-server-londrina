@@ -4,6 +4,7 @@ import { EditProfileForm } from '@/components/profiles/EditProfileForm';
 import { EditProfilePageProps } from '~/interfaces/profiles';
 import { ROUTES } from '~/configs/routes';
 import { redirect } from 'next/navigation';
+import { deleteAllCookies } from '~/misc/cookies';
 
 export default async function ViewProfilePage({ params }: EditProfilePageProps) {
   const profileId = Number(params.id);
@@ -12,6 +13,8 @@ export default async function ViewProfilePage({ params }: EditProfilePageProps) 
 
   if (!permissionsResult.success || !profileResult.success) {
     if (permissionsResult.statusCode === 401) {
+      // limpar todos os cookies
+      deleteAllCookies();
       redirect(ROUTES.LOGIN);
     }
 

@@ -29,6 +29,11 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
       console.log(
         'Token não encontrado. Para rotas protegidas, é necessário um token de autenticação.',
       );
+
+      return {
+        statusCode: 401,
+        error: 'Token de autenticação não encontrado',
+      };
     }
   }
 
