@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui';
 import { StatusSelect } from '@/components/StatusSelect';
-import { Pagination } from '~/components/pagination';
+import { Pagination } from '@/components/Pagination';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { getProfilesAction } from '~/app/actions/profiles';
