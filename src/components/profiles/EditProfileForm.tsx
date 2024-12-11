@@ -105,7 +105,7 @@ export function EditProfileForm({
                   <div className="mt-2 flex items-center space-x-2">
                     <Toggle
                       pressed={field.value === 1}
-                      onPressedChange={(pressed) => pressed && field.onChange(1)}
+                      onPressedChange={(pressed: boolean) => pressed && field.onChange(1)}
                       className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
                       disabled={readOnly}
                     >
@@ -113,7 +113,7 @@ export function EditProfileForm({
                     </Toggle>
                     <Toggle
                       pressed={field.value === 0}
-                      onPressedChange={(pressed) => pressed && field.onChange(0)}
+                      onPressedChange={(pressed: boolean) => pressed && field.onChange(0)}
                       className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
                       disabled={readOnly}
                     >
@@ -148,7 +148,7 @@ export function EditProfileForm({
                               <div key={perm.name} className="flex items-center space-x-2">
                                 <Checkbox
                                   checked={checked}
-                                  onCheckedChange={(checked) => {
+                                  onCheckedChange={(checked: boolean) => {
                                     if (checked) {
                                       field.onChange([...field.value, perm.name]);
                                     } else {
@@ -218,7 +218,7 @@ export function EditProfileForm({
         </form>
       </Form>
 
-      <Dialog open={!!errorMessage} onOpenChange={(open) => !open && setErrorMessage('')}>
+      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Erro</DialogTitle>

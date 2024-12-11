@@ -12,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  Separator,
 } from '@/components/ui';
 
 import { items } from '~/configs/menu-items';
@@ -34,6 +35,8 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
           <Image src="/images/icon.png" alt="Logo" height={50} width={50} />
         </div>
       </SidebarHeader>
+      <Separator className="t-4 bg-green-600" />
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>

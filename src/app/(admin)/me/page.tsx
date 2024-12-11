@@ -1,29 +1,19 @@
 // em desenvolvimento
 
-import { getUserAction } from '~/app/actions/users';
-import { deleteAllCookies } from '~/misc/cookies';
+import { getUserMeAction } from '~/app/actions/users';
 import { ROUTES } from '~/configs/routes';
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import { EditUserMeForm } from '@/components/users/EditUserMeForm';
-import { EditUserPageProps } from '~/interfaces/users';
 
-export default async function EditUserPage({ params }: EditUserPageProps) {
-  const userId = Number(params.id);
-
-  const userResult = await getUserAction(userId);
+export default async function EditUserPage() {
+  const response = await getUserMeAction();
 
   // Verificação de erros do usuário
-  if (!userResult.success) {
-    if (userResult.statusCode === 401) {
-      deleteAllCookies();
-      redirect(ROUTES.LOGIN);
-    }
-
+  if (!response.success) {
     return (
       <div className="mx-8 h-full flex flex-col">
-        <h1 className="font-bold text-lg mt-4">Visualizar Usuário</h1>
+        <h1 className="font-bold text-lg mt-4">Editar Meu Usuário</h1>
         <p className="text-sm text-gray-600 mt-2">Não foi possível carregar os dados do usuário.</p>
 
         <div className="mt-4">
@@ -33,7 +23,7 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-red-500">
-                {userResult.error || 'Ocorreu um erro desconhecido.'}
+                {response.error || 'Ocorreu um erro desconhecido.'}
               </p>
               <div className="flex justify-end mt-4">
                 <Link href={ROUTES.USERS}>
@@ -47,12 +37,12 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
     );
   }
 
-  const userData = userResult.data!; // dados do usuário obtidos
+  const userData = response.data!; // dados do usuário obtidos
 
   return (
     <div className="mx-8 h-full flex flex-col">
-      <h1 className="font-bold text-lg mt-4">Visualizar Usuário</h1>
-      <p className="text-sm text-gray-600 mt-2">Visualize os dados do usuário abaixo.</p>
+      <h1 className="font-bold text-lg mt-4">Editar Meu Usuário</h1>
+      <p className="text-sm text-gray-600 mt-2">Edite os seus dados abaixo.</p>
 
       <div className="mt-4">
         <EditUserMeForm userData={userData.data!} />

@@ -1,9 +1,22 @@
 // components/header.tsx
-import { SidebarTrigger } from '@/components/ui';
+import {
+  SidebarTrigger,
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuItem,
+  DropdownMenuContent,
+  SidebarMenuButton,
+} from '@/components/ui';
 import Image from 'next/image';
 import LogoutButton from '../auth/LogoutButton';
+import { ChevronDown, User } from 'lucide-react';
+import { ROUTES } from '~/configs/routes';
+import { HeaderProps } from '~/interfaces/header';
 
-export function Header() {
+export function Header({ user }: HeaderProps) {
+  const userName = user?.name || 'Usuário';
+  const profileName = user?.profile || 'Perfil';
+
   return (
     <header className="flex items-center justify-between p-1 bg-white border-b border-gray-200">
       {/* Lado esquerdo do header */}
@@ -20,8 +33,23 @@ export function Header() {
 
       {/* Lado direito do header */}
       <div className="flex items-center space-x-2">
-        <LogoutButton />
-
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <SidebarMenuButton>
+              {userName} ({profileName})
+              <ChevronDown className="ml-auto" />
+            </SidebarMenuButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
+            <DropdownMenuItem>
+              <a href={ROUTES.USERS_ME} className="inline-flex items-center gap-2">
+                <User />
+                <span>Perfil</span>
+              </a>
+            </DropdownMenuItem>
+            <LogoutButton />
+          </DropdownMenuContent>
+        </DropdownMenu>
         {/* Outros botões ou itens */}
       </div>
     </header>

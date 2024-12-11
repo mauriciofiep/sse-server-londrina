@@ -1,9 +1,7 @@
 // app/(admin)/users/new/page.tsx
 
 import { getProfilesAction } from '~/app/actions/profiles';
-import { deleteAllCookies } from '~/misc/cookies';
 import { ROUTES } from '~/configs/routes';
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import { NewUserForm } from '@/components/users/NewUserForm';
@@ -12,11 +10,6 @@ export default async function NewUserPage() {
   const result = await getProfilesAction({ per_page: 100, page: 1 });
 
   if (!result.success) {
-    if (result.statusCode === 401) {
-      deleteAllCookies();
-      redirect(ROUTES.LOGIN);
-    }
-
     return (
       <div className="mx-8 h-full flex flex-col">
         <h1 className="font-bold text-lg mt-4">Cadastro de Usuário</h1>

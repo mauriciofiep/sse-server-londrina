@@ -1,4 +1,4 @@
-// src/components/pagination.tsx
+// src/components/Pagination.tsx
 'use client';
 
 import { useState } from 'react';
@@ -34,7 +34,10 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
     <div className="flex items-center justify-between mt-4">
       <div className="flex items-center space-x-2">
         <span>Linhas por página</span>
-        <Select value={perPage.toString()} onValueChange={(val) => onPerPageChange(Number(val))}>
+        <Select
+          value={perPage.toString()}
+          onValueChange={(val: string) => onPerPageChange(Number(val))}
+        >
           <SelectTrigger className="w-20">
             <SelectValue placeholder={perPage.toString()} />
           </SelectTrigger>
@@ -74,7 +77,7 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
           <span>Ir para a página</span>
           <Select
             value={goToPage}
-            onValueChange={(val) => {
+            onValueChange={(val: string) => {
               setGoToPage(val);
               handleGoToPage(val);
             }}

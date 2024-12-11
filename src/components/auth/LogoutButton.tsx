@@ -1,11 +1,10 @@
-// components/LogoutButton.tsx
-
 'use client';
 
-import { Button } from '@/components/ui/button';
+import { DropdownMenuItem } from '@/components/ui';
 import { logout } from '~/app/actions/auth';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
+import { LogOut } from 'lucide-react';
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -14,15 +13,25 @@ export default function LogoutButton() {
     const result = await logout();
 
     if (result.success) {
-      // Redirecionar para a página de login
-      router.push(ROUTES.LOGIN);
+      // Caso o logout seja bem-sucedido, redireciona o usuário para a página de login
+      // utilizando `replace` para não permitir voltar ao histórico.
+      router.replace(ROUTES.LOGIN);
     } else {
-      // Opcional: exibir mensagem de erro ou lidar com o erro de outra forma
+      // Caso haja erro no logout, opcionalmente exiba uma mensagem ao usuário:
+      // Se tiver um sistema de notificação/toast, você poderia chamar aqui.
       console.error('Falha ao fazer logout:', result.error);
-      // Ainda assim, podemos redirecionar o usuário
-      router.push(ROUTES.LOGIN);
+
+      // Ainda assim, redireciona para a página de login:
+      router.replace(ROUTES.LOGIN);
     }
   };
 
-  return <Button onClick={handleLogout}>Sair</Button>;
+  return (
+    <DropdownMenuItem onClick={handleLogout}>
+      <div className="inline-flex items-center gap-2">
+        <LogOut />
+        <span>Logout</span>
+      </div>
+    </DropdownMenuItem>
+  );
 }

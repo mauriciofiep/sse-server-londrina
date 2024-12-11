@@ -12,15 +12,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectItem,
-  SelectContent,
-  SelectLabel,
-  SelectGroup,
 } from '@/components/ui';
-import { Pagination } from '@/components/pagination';
+import { StatusSelect } from '@/components/StatusSelect';
+import { Pagination } from '~/components/pagination';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { getProfilesAction } from '~/app/actions/profiles';
@@ -29,7 +23,6 @@ import { Profile } from '~/interfaces/profiles';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
-import { deleteAllCookies } from '~/misc/cookies';
 
 export default function ProfilesPage() {
   const [name, setName] = useState('');
@@ -50,9 +43,12 @@ export default function ProfilesPage() {
     const fetchData = async () => {
       startTransition(async () => {
         try {
+          console.log('status', status);
           if (status === '2') {
             setStatus('');
           }
+
+          console.log('status', status);
 
           const response = await getProfilesAction({ name, status, page, per_page: perPage });
 
@@ -61,13 +57,6 @@ export default function ProfilesPage() {
             setMeta(response.data?.meta ?? null);
             setLinks(response.data?.links ?? null);
           } else {
-            if (response.statusCode === 401) {
-              // limpar todos os cookies
-              deleteAllCookies();
-
-              // Redirecionar para a página de login
-              router.push(ROUTES.LOGIN);
-            }
             setErrorMessage(response.error ?? '');
           }
         } catch (error) {
@@ -112,30 +101,13 @@ export default function ProfilesPage() {
             </div>
           </div>
 
-          <div className="w-48">
-            <label className="block text-sm font-medium mb-1" htmlFor="statusSelect">
-              Status
-            </label>
-            <Select
-              onValueChange={(val) => {
-                setStatus(val);
-                setPage(1);
-              }}
-              value={status}
-            >
-              <SelectTrigger id="statusSelect">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Status</SelectLabel>
-                  <SelectItem value="2">Todos</SelectItem>
-                  <SelectItem value="1">Ativo</SelectItem>
-                  <SelectItem value="0">Inativo</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <StatusSelect
+            value={status}
+            onChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          />
         </div>
 
         <div className="overflow-auto">

@@ -32,7 +32,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PROFILES_NEW: '/profiles/new',
   USERS: '/users',
   USERS_NEW: '/users/new',
-  USERS_ME: '/users/me',
+  USERS_ME: '/me',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>

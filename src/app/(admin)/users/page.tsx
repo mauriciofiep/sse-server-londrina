@@ -20,7 +20,8 @@ import {
   SelectLabel,
   SelectGroup,
 } from '@/components/ui';
-import { Pagination } from '@/components/pagination';
+import { StatusSelect } from '@/components/StatusSelect';
+import { Pagination } from '~/components/pagination';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import Link from 'next/link';
 import { getUsersAction } from '~/app/actions/users';
@@ -31,7 +32,6 @@ import { Profile } from '~/interfaces/profiles';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
-import { deleteAllCookies } from '~/misc/cookies';
 
 export default function UsersPage() {
   const [name, setNameEmail] = useState('');
@@ -59,15 +59,7 @@ export default function UsersPage() {
         // response.data.data é a lista de perfis
         setProfiles(response.data.data!);
       } else {
-        if (response.statusCode === 401) {
-          // limpar todos os cookies
-          deleteAllCookies();
-
-          // Redirecionar para a página de login
-          router.push(ROUTES.LOGIN);
-        }
-
-        console.error(response.statusCode);
+        setErrorMessage(response.error ?? 'Erro ao carregar perfis');
       }
     }
 
@@ -78,10 +70,6 @@ export default function UsersPage() {
     const fetchData = async () => {
       startTransition(async () => {
         try {
-          if (status === '2') {
-            setStatus('');
-          }
-
           if (profile_id === '0') {
             setProfileId('');
           }
@@ -166,7 +154,7 @@ export default function UsersPage() {
               Perfil
             </label>
             <Select
-              onValueChange={(val) => {
+              onValueChange={(val: string) => {
                 const selectedId = val;
                 setProfileId(selectedId);
                 setPage(1);
@@ -190,32 +178,14 @@ export default function UsersPage() {
             </Select>
           </div>
 
-          <div className="w-48">
-            <label className="block text-sm font-medium mb-1" htmlFor="statusSelect">
-              Status
-            </label>
-            <Select
-              onValueChange={(val) => {
-                setStatus(val);
-                setPage(1);
-              }}
-              value={status}
-            >
-              <SelectTrigger id="statusSelect">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Status</SelectLabel>
-                  <SelectItem value="2">Todos</SelectItem>
-                  <SelectItem value="1">Ativo</SelectItem>
-                  <SelectItem value="0">Inativo</SelectItem>
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <StatusSelect
+            value={status}
+            onChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          />
         </div>
-
         <div className="overflow-auto">
           <Table>
             <TableHeader>

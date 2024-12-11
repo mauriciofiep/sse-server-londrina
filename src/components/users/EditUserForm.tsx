@@ -126,7 +126,7 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
                   <Label htmlFor="profile">Perfil*</Label>
                   <FormControl>
                     <Select
-                      onValueChange={(val) => field.onChange(Number(val))}
+                      onValueChange={(val: string) => field.onChange(Number(val))}
                       value={field.value === 0 ? '' : field.value.toString()}
                       disabled={readOnly || isPending}
                     >
@@ -160,7 +160,9 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
                   <div className="mt-2 flex items-center space-x-2">
                     <Toggle
                       pressed={field.value === 1}
-                      onPressedChange={(pressed) => !readOnly && pressed && field.onChange(1)}
+                      onPressedChange={(pressed: boolean) =>
+                        !readOnly && pressed && field.onChange(1)
+                      }
                       className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
                       disabled={readOnly || isPending}
                     >
@@ -168,7 +170,9 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
                     </Toggle>
                     <Toggle
                       pressed={field.value === 0}
-                      onPressedChange={(pressed) => !readOnly && pressed && field.onChange(0)}
+                      onPressedChange={(pressed: boolean) =>
+                        !readOnly && pressed && field.onChange(0)
+                      }
                       className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
                       disabled={readOnly || isPending}
                     >
@@ -224,7 +228,7 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
         </form>
       </Form>
 
-      <Dialog open={!!errorMessage} onOpenChange={(open) => !open && setErrorMessage('')}>
+      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Erro</DialogTitle>

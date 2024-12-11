@@ -107,7 +107,7 @@ export function NewUserForm({ profiles }: NewUserFormProps) {
                   <Label htmlFor="profile">Perfil*</Label>
                   <FormControl>
                     <Select
-                      onValueChange={(val) => field.onChange(Number(val))}
+                      onValueChange={(val: string) => field.onChange(Number(val))}
                       value={field.value === 0 ? '' : field.value.toString()}
                     >
                       <SelectTrigger id="profile" className="mt-2 w-full">
@@ -151,7 +151,7 @@ export function NewUserForm({ profiles }: NewUserFormProps) {
         </form>
       </Form>
 
-      <Dialog open={!!errorMessage} onOpenChange={(open) => !open && setErrorMessage('')}>
+      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Erro</DialogTitle>
