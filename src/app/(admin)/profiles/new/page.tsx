@@ -2,19 +2,12 @@ import { NewProfileForm } from '@/components/profiles/NewProfileForm';
 import { getPermissionsAction } from '~/app/actions/profiles';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import Link from 'next/link';
-import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
-import { deleteAllCookies } from '~/misc/cookies';
 
 export default async function NewProfilePage() {
-  const result = await getPermissionsAction();
+  const response = await getPermissionsAction();
 
-  if (!result.success) {
-    if (result.statusCode === 401) {
-      // limpar todos os cookies
-      deleteAllCookies();
-      redirect(ROUTES.LOGIN);
-    }
+  if (!response.success) {
     // Em caso de erro na busca pelas permissões, exibimos o erro
     return (
       <div className="mx-8 h-full flex flex-col">
@@ -30,7 +23,7 @@ export default async function NewProfilePage() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-red-500">
-                {result.error || 'Ocorreu um erro desconhecido.'}
+                {response.error || 'Ocorreu um erro desconhecido.'}
               </p>
               <div className="flex justify-end mt-4">
                 <Link href={ROUTES.PROFILES}>
@@ -45,7 +38,7 @@ export default async function NewProfilePage() {
   }
 
   // Caso sucesso, renderiza o formulário normalmente
-  const groupedPermissions = result.data; // resultado agrupado de permissões
+  const groupedPermissions = response.data; // resultado agrupado de permissões
   return (
     <div className="mx-8 h-full flex flex-col">
       <h1 className="font-bold text-lg mt-4">Novo Perfil</h1>

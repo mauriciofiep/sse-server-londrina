@@ -1,8 +1,6 @@
 import { getUserAction } from '~/app/actions/users';
 import { getProfilesAction } from '~/app/actions/profiles';
-import { deleteAllCookies } from '~/misc/cookies';
 import { ROUTES } from '~/configs/routes';
-import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import { EditUserForm } from '@/components/users/EditUserForm';
@@ -16,11 +14,6 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
 
   // Verificação de erros de perfis
   if (!profilesResult.success) {
-    if (profilesResult.statusCode === 401) {
-      deleteAllCookies();
-      redirect(ROUTES.LOGIN);
-    }
-
     return (
       <div className="mx-8 h-full flex flex-col">
         <h1 className="font-bold text-lg mt-4">Editar Usuário</h1>
@@ -51,11 +44,6 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
 
   // Verificação de erros do usuário
   if (!userResult.success) {
-    if (userResult.statusCode === 401) {
-      deleteAllCookies();
-      redirect(ROUTES.LOGIN);
-    }
-
     return (
       <div className="mx-8 h-full flex flex-col">
         <h1 className="font-bold text-lg mt-4">Editar Usuário</h1>

@@ -16,6 +16,10 @@ export const updateUserSchema = z.object({
 export const updateUserMeSchema = z.object({
   name: z.string().min(1, 'Nome do usuário é obrigatório'),
   email: z.string().email('E-mail inválido'),
-  password: z.string().min(8, 'Senha deve ter no mínimo 6 caracteres'),
-  password_confirmation: z.string().min(8, 'Confirmação de senha deve ter no mínimo 6 caracteres'),
+  password: z.string().min(8, 'Senha deve ter no mínimo 6 caracteres').optional().or(z.literal('')),
+  password_confirmation: z
+    .string()
+    .min(8, 'Confirmação de senha deve ter no mínimo 6 caracteres')
+    .optional()
+    .or(z.literal('')),
 });

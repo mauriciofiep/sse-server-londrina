@@ -100,7 +100,7 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
                                 <div key={perm.name} className="flex items-center space-x-2">
                                   <Checkbox
                                     checked={checked}
-                                    onCheckedChange={(checked) => {
+                                    onCheckedChange={(checked: boolean) => {
                                       if (checked) {
                                         field.onChange([...field.value, perm.name]);
                                       } else {
@@ -147,7 +147,7 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
         </form>
       </Form>
 
-      <Dialog open={!!errorMessage} onOpenChange={(open) => !open && setErrorMessage('')}>
+      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Erro</DialogTitle>

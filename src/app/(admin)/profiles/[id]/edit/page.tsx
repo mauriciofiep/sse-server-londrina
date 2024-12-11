@@ -2,9 +2,6 @@ import { getPermissionsAction } from '~/app/actions/profiles';
 import { getProfileAction } from '~/app/actions/profiles';
 import { EditProfileForm } from '@/components/profiles/EditProfileForm';
 import { EditProfilePageProps } from '~/interfaces/profiles';
-import { ROUTES } from '~/configs/routes';
-import { redirect } from 'next/navigation';
-import { deleteAllCookies } from '~/misc/cookies';
 
 export default async function EditProfilePage({ params }: EditProfilePageProps) {
   const profileId = Number(params.id);
@@ -12,12 +9,6 @@ export default async function EditProfilePage({ params }: EditProfilePageProps) 
   const profileResult = await getProfileAction(profileId);
 
   if (!permissionsResult.success || !profileResult.success) {
-    if (permissionsResult.statusCode === 401) {
-      // limpar todos os cookies
-      deleteAllCookies();
-      redirect(ROUTES.LOGIN);
-    }
-
     const errorMessage = permissionsResult.error || profileResult.error || 'Erro ao carregar dados';
     return (
       <div className="mx-8 h-full flex flex-col">

@@ -22,7 +22,7 @@ import {
   Input,
   Label,
   LoadingSpinner,
-  PasswordInput,
+  Separator,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
@@ -35,6 +35,8 @@ type FormValues = z.infer<typeof updateUserMeSchema>;
 export function EditUserMeForm({ userData }: EditUserMeFormProps) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
@@ -52,15 +54,17 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
       const result = await updateUserMeAction({
         name: values.name,
         email: values.email,
-        password: values.password,
-        password_confirmation: values.password_confirmation,
+        password: values.password === undefined ? '' : values.password,
+        password_confirmation:
+          values.password_confirmation === undefined ? '' : values.password_confirmation,
       });
 
       if (!result.success) {
         setErrorMessage(result.error || 'Erro ao atualizar usuário');
         return;
       }
-      router.push(ROUTES.USERS);
+
+      setSuccessMessage('Usuário atualizado com sucesso');
     });
   }
 
@@ -68,12 +72,12 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
     <Card className="p-4">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="flex items-start justify-between space-x-4">
             <FormField
               control={form.control}
               name="name"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex-1">
                   <Label htmlFor="name">Nome*</Label>
                   <FormControl>
                     <Input id="name" placeholder="Digite o nome" {...field} />
@@ -87,23 +91,40 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
               control={form.control}
               name="email"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex-1">
                   <Label htmlFor="email">Email*</Label>
                   <FormControl>
-                    <Input id="email" placeholder="Digite o email" {...field} />
+                    <Input id="email" placeholder="Digite o email" {...field} autoComplete="off" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
+          </div>
 
+          <div>
+            <Separator className="my-4 bg-green-600" />
+            <Label>
+              <Label className="font-bold text-red-600">ATENÇÃO: </Label>
+              Caso
+              <Label className="font-bold text-red-600"> NÃO </Label>
+              queira alterar sua senha, deixe os campos <Label className="font-bold">
+                Senha{' '}
+              </Label>{' '}
+              e <Label className="font-bold">Confirmação de Senha </Label> em branco.
+            </Label>
+          </div>
+
+          <div className="flex items-start justify-between space-x-4">
             <FormField
               control={form.control}
               name="password"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex-1">
+                  <Label htmlFor="name">Senha</Label>
+
                   <FormControl>
-                    <PasswordInput type="password" placeholder="Nova Senha" {...field} />
+                    <Input placeholder="Nova Senha" {...field} autoComplete="off" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -113,16 +134,17 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
               control={form.control}
               name="password_confirmation"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex-1">
+                  <Label htmlFor="name">Confirmação de Senha</Label>
+
                   <FormControl>
-                    <PasswordInput type="password" placeholder="Confirme a Nova Senha" {...field} />
+                    <Input placeholder="Confirme a Nova Senha" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
           </div>
-
           {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
           <div className="flex justify-end space-x-4">
@@ -142,8 +164,7 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>
       </Form>
-
-      <Dialog open={!!errorMessage} onOpenChange={(open) => !open && setErrorMessage('')}>
+      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Erro</DialogTitle>
@@ -151,6 +172,21 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
           <p>{errorMessage}</p>
           <DialogFooter>
             <Button onClick={() => setErrorMessage('')}>Fechar</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={!!successMessage}
+        onOpenChange={(open: boolean) => !open && setSuccessMessage('')}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Sucesso</DialogTitle>
+          </DialogHeader>
+          <p>{successMessage}</p>
+          <DialogFooter>
+            <Button onClick={() => setSuccessMessage('')}>Fechar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

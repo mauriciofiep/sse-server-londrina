@@ -17,6 +17,6 @@ export const ROUTE_DEFINITIONS: Record<string, { path: string; label: string; pa
   '/users/new': { path: '/users/new', label: 'Novo Usuário', parent: '/users' },
   '/users/:id/edit': { path: '/users/:id/edit', label: 'Editar Usuário', parent: '/users' },
   '/users/:id': { path: '/users/:id', label: 'Visualizar Usuário', parent: '/users' },
-  '/users/me': { path: '/users/me', label: 'Meu Perfil', parent: '/users' },
+  '/me': { path: '/me', label: 'Meu Perfil', parent: '/' },
   '/map': { path: '/map', label: 'Mapa', parent: '/' },
 };
