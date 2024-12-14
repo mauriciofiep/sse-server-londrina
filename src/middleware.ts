@@ -1,18 +1,9 @@
 // middleware.ts
-
-import type { NextRequest } from 'next/server';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { checkAuthorizationForRoute } from '~/misc/permissions';
 import { ROUTES } from '~/configs/routes';
 
-export function middleware(request: NextRequest) {
-  // Rotas protegidas
-  const protectedRoutes = [
-    ROUTES.HOME,
-    ROUTES.PROFILES,
-    ROUTES.USERS,
-    // Adicione outras rotas protegidas se necessário
-  ];
-
+export async function middleware(request: NextRequest) {
   // Redirecionar de HTTP para HTTPS em produção
   if (process.env.NODE_ENV === 'production') {
     if (request.headers.get('x-forwarded-proto') === 'http') {
@@ -22,26 +13,33 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // Verificações de token existentes
-  const token = request.cookies.get('token')?.value;
+  const result = await checkAuthorizationForRoute(request);
 
-  // Obter o pathname da URL solicitada
-  const pathname = request.nextUrl.pathname;
+  if (!result.authorized) {
+    let hostUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    if (process.env.NODE_ENV === 'development') {
+      hostUrl = 'http://localhost:3000';
+    }
 
-  // Se não houver token e a rota for protegida, redirecionar para a página de login
-  if (!token && protectedRoutes.includes(pathname)) {
-    console.log('Token não encontrado. Redirecionando para a página de login...');
+    if (result.reason === 'No token found' || result.reason === 'Failed to fetch user') {
+      // Logout e redirecionar para login
+      await fetch(`${hostUrl}/api/logout`, {
+        method: 'POST',
+      });
+      const loginUrl = new URL(ROUTES.LOGIN, request.url);
+      loginUrl.searchParams.set('redirect', request.nextUrl.href);
+      return NextResponse.redirect(loginUrl);
+    } else if (result.reason === 'No permission') {
+      // Sem permissão, redireciona para HOME
+      const homeUrl = new URL(ROUTES.HOME, request.url);
 
-    // Clonar a URL de origem
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = ROUTES.LOGIN;
-    loginUrl.search = ''; // Limpar parâmetros de consulta existentes
-    loginUrl.searchParams.set('redirect', request.nextUrl.href);
-
-    return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(homeUrl);
+    } else {
+      // Outro erro, redireciona para login
+      return NextResponse.redirect(ROUTES.LOGIN);
+    }
   }
 
-  // Prosseguir com a requisição normalmente
   return NextResponse.next();
 }
 

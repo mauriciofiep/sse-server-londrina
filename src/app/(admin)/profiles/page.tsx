@@ -5,7 +5,6 @@ import { useEffect, useState, useTransition } from 'react';
 import {
   Input,
   Card,
-  Button,
   Table,
   TableBody,
   TableCell,
@@ -15,8 +14,7 @@ import {
 } from '@/components/ui';
 import { StatusSelect } from '@/components/StatusSelect';
 import { Pagination } from '@/components/Pagination';
-import { CirclePlus, Eye, Pencil } from 'lucide-react';
-import Link from 'next/link';
+import { CreateButton, ShowButton, EditButton } from '@/components/actions';
 import { getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Profile } from '~/interfaces/profiles';
@@ -72,12 +70,10 @@ export default function ProfilesPage() {
     <div className="mx-8 h-full flex flex-col">
       <div className="flex items-center justify-between p-1 bg-white mt-4">
         <h1 className="font-bold text-lg">Listagem de Perfis</h1>
-        <Button className="w-32">
-          <Link href={ROUTES.PROFILES_NEW} className="inline-flex items-center gap-2">
-            <CirclePlus color="white" />
-            <span>Novo Perfil</span>
-          </Link>
-        </Button>
+        <CreateButton
+          href={ROUTES.PROFILES_NEW}
+          permission="create_profile" // Ajuste a permissão de acordo com sua lógica
+        />
       </div>
 
       {/* Campos de pesquisa */}
@@ -132,18 +128,14 @@ export default function ProfilesPage() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="inline-flex items-center space-x-2">
-                      <Link href={ROUTES.PROFILES_SHOW(profile.id)}>
-                        <Eye
-                          className="cursor-pointer text-gray-600 hover:text-gray-800"
-                          name="Visualizar"
-                        />
-                      </Link>
-                      <Link href={ROUTES.PROFILES_EDIT(profile.id)}>
-                        <Pencil
-                          className="cursor-pointer text-gray-600 hover:text-gray-800"
-                          name="Editar"
-                        />
-                      </Link>
+                      <ShowButton
+                        href={ROUTES.PROFILES_SHOW(profile.id)}
+                        permission="view_profile" // Ajuste a permissão de acordo com sua lógica
+                      />
+                      <EditButton
+                        href={ROUTES.PROFILES_EDIT(profile.id)}
+                        permission="edit_profile" // Ajuste a permissão de acordo com sua lógica
+                      />
                     </div>
                   </TableCell>
                 </TableRow>
