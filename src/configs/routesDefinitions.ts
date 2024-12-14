@@ -1,4 +1,7 @@
-export const ROUTE_DEFINITIONS: Record<string, { path: string; label: string; parent?: string }> = {
+export const ROUTE_DEFINITIONS: Record<
+  string,
+  { path: string; label: string; parent?: string; permission?: string }
+> = {
   '/': { path: '/', label: 'Home' },
   '/login': { path: '/login', label: 'Login' },
   '/forgot-password': { path: '/forgot-password', label: 'Esqueceu a Senha' },
@@ -9,14 +12,44 @@ export const ROUTE_DEFINITIONS: Record<string, { path: string; label: string; pa
     label: 'Enviar Verificação de E-mail',
     parent: '/',
   },
-  '/profiles': { path: '/profiles', label: 'Perfis', parent: '/' },
-  '/profiles/new': { path: '/profiles/new', label: 'Novo Perfil', parent: '/profiles' },
-  '/profiles/:id/edit': { path: '/profiles/:id/edit', label: 'Editar Perfil', parent: '/profiles' },
-  '/profiles/:id': { path: '/profiles/:id', label: 'Visualizar Perfil', parent: '/profiles' },
-  '/users': { path: '/users', label: 'Usuários', parent: '/' },
-  '/users/new': { path: '/users/new', label: 'Novo Usuário', parent: '/users' },
-  '/users/:id/edit': { path: '/users/:id/edit', label: 'Editar Usuário', parent: '/users' },
-  '/users/:id': { path: '/users/:id', label: 'Visualizar Usuário', parent: '/users' },
+  '/profiles': { path: '/profiles', label: 'Perfis', parent: '/', permission: 'list_profile' },
+  '/profiles/new': {
+    path: '/profiles/new',
+    label: 'Novo Perfil',
+    parent: '/profiles',
+    permission: 'create_profile',
+  },
+  '/profiles/:id/edit': {
+    path: '/profiles/:id/edit',
+    label: 'Editar Perfil',
+    parent: '/profiles',
+    permission: 'edit_profile',
+  },
+  '/profiles/:id': {
+    path: '/profiles/:id',
+    label: 'Visualizar Perfil',
+    parent: '/profiles',
+    permission: 'view_profile',
+  },
+  '/users': { path: '/users', label: 'Usuários', parent: '/', permission: 'list_user' },
+  '/users/new': {
+    path: '/users/new',
+    label: 'Novo Usuário',
+    parent: '/users',
+    permission: 'create_user',
+  },
+  '/users/:id/edit': {
+    path: '/users/:id/edit',
+    label: 'Editar Usuário',
+    parent: '/users',
+    permission: 'edit_user',
+  },
+  '/users/:id': {
+    path: '/users/:id',
+    label: 'Visualizar Usuário',
+    parent: '/users',
+    permission: 'view_user',
+  },
   '/me': { path: '/me', label: 'Meu Perfil', parent: '/' },
   '/map': { path: '/map', label: 'Mapa', parent: '/' },
 };

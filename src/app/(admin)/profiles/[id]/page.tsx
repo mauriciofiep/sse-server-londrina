@@ -5,6 +5,7 @@ import { EditProfilePageProps } from '~/interfaces/profiles';
 
 export default async function ViewProfilePage({ params }: EditProfilePageProps) {
   const profileId = Number(params.id);
+
   const permissionsResult = await getPermissionsAction();
   const profileResult = await getProfileAction(profileId);
 
