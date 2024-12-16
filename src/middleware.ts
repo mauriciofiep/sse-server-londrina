@@ -2,7 +2,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAuthorizationForRoute } from '~/misc/permissions';
 import { ROUTES } from '~/configs/routes';
-import { cookies } from 'next/headers';
 
 export async function middleware(request: NextRequest) {
   // Rotas protegidas
@@ -17,7 +16,6 @@ export async function middleware(request: NextRequest) {
   if (process.env.NODE_ENV === 'development') {
     hostUrl = 'http://localhost:3000';
   }
-
 
   // Redirecionar de HTTP para HTTPS em produção
   if (process.env.NODE_ENV === 'production') {
@@ -52,11 +50,9 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-
   const result = await checkAuthorizationForRoute(request);
 
   if (!result.authorized) {
-
     if (result.reason === 'No permission') {
       // Sem permissão, redireciona para HOME
       const homeUrl = new URL(ROUTES.HOME, request.url);

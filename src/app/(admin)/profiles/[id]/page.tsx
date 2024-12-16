@@ -34,10 +34,12 @@ export default async function ViewProfilePage({ params }: EditProfilePageProps) 
 
       <div className="flex-1 overflow-hidden mt-4">
         {/* O formulário ajusta seu layout internamente */}
-        <EditProfileForm groupedPermissions={groupedPermissions} profileData={profileData} readOnly />
+        <EditProfileForm
+          groupedPermissions={groupedPermissions}
+          profileData={profileData}
+          readOnly
+        />
       </div>
     </div>
-
-
   );
 }

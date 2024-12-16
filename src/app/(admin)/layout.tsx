@@ -46,9 +46,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 <DynamicBreadcrumb />
               </div>{' '}
               {/* Conteúdo principal */}
-              <main className="flex-1 flex flex-col overflow-hidden">
-                {children}
-              </main>
+              <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
             </PermissionsProvider>
           </div>
         </SidebarProvider>

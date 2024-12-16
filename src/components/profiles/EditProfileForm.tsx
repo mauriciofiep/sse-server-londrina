@@ -75,8 +75,8 @@ export function EditProfileForm({
   return (
     <Card className="p-4 flex flex-col h-full">
       <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full">
-      <div className="flex items-start justify-between space-x-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full">
+          <div className="flex items-start justify-between space-x-4">
             <FormField
               control={form.control}
               name="name"
@@ -177,11 +177,10 @@ export function EditProfileForm({
             />
           </div>
 
-
           {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
           {readOnly && (
-          <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
+            <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
               <Button
                 variant="outline"
                 type="button"
@@ -201,9 +200,9 @@ export function EditProfileForm({
               </Button>
             </div>
           )}
-          
+
           {!readOnly && (
-          <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
+            <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
               <Button
                 variant="outline"
                 type="button"

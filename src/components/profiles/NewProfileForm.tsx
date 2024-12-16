@@ -78,7 +78,6 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
                 </FormItem>
               )}
             />
-
           </div>
 
           <Separator className="my-4" />
