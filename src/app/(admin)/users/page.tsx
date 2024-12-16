@@ -22,8 +22,8 @@ import {
 import { StatusSelect } from '@/components/StatusSelect';
 import { Pagination } from '~/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
-import { getUsersAction } from '~/app/actions/users';
-import { getProfilesAction } from '~/app/actions/profiles';
+import { listAction as getUsersAction } from '~/app/actions/users';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { User } from '~/interfaces/users';
 import { Profile } from '~/interfaces/profiles';

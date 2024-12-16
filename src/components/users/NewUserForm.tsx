@@ -31,7 +31,7 @@ import {
   SelectItem,
 } from '@/components/ui';
 import { ROUTES } from '~/configs/routes';
-import { createUserAction } from '~/app/actions/users';
+import { storeAction as createUserAction } from '~/app/actions/users';
 import { NewUserFormProps } from '~/interfaces/users';
 
 type FormValues = z.infer<typeof createUserSchema>;

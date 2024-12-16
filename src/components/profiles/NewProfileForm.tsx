@@ -26,7 +26,7 @@ import {
   LoadingSpinner,
 } from '@/components/ui';
 import { ROUTES } from '~/configs/routes';
-import { createProfileAction } from '~/app/actions/profiles';
+import { storeAction as createProfileAction } from '~/app/actions/profiles';
 import { NewProfileFormProps } from '~/interfaces/profiles';
 import { useState } from 'react';
 

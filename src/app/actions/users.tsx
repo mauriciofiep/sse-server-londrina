@@ -7,11 +7,10 @@ import {
   CreateUserPayload,
   UserResponse,
   UpdateUserPayload,
-  UpdateUserMePayload,
 } from '~/interfaces/users';
 import api from '~/services/api';
 
-export async function getUsersAction(
+export async function listAction(
   params: GetUsersParams = {},
 ): Promise<ActionResult<ListUsersResponseData>> {
   const { name = '', email = '', status = '', profile_id = 0, page = 1, per_page = 10 } = params;
@@ -47,9 +46,7 @@ export async function getUsersAction(
   }
 }
 
-export async function createUserAction(
-  payload: CreateUserPayload,
-): Promise<ActionResult<UserResponse>> {
+export async function storeAction(payload: CreateUserPayload): Promise<ActionResult<UserResponse>> {
   const { name, email, profile_id } = payload;
   const { statusCode, data, error } = await api<UserResponse>('/users/store', {
     method: 'POST',
@@ -72,7 +69,7 @@ export async function createUserAction(
   }
 }
 
-export async function updateUserAction(
+export async function updateAction(
   id: number,
   payload: UpdateUserPayload,
 ): Promise<ActionResult<UserResponse>> {
@@ -98,7 +95,7 @@ export async function updateUserAction(
   }
 }
 
-export async function getUserAction(id: number): Promise<ActionResult<UserResponse>> {
+export async function showAction(id: number): Promise<ActionResult<UserResponse>> {
   const { statusCode, data, error } = await api<UserResponse>(`/users/${id}`, {
     method: 'GET',
     headers: {
@@ -114,51 +111,6 @@ export async function getUserAction(id: number): Promise<ActionResult<UserRespon
     return { success: true, message: 'Usuário encontrado', statusCode, data: data };
   } else {
     const errorMessage = data?.message || error || 'Falha ao buscar usuário';
-    return { success: false, error: errorMessage, statusCode };
-  }
-}
-
-export async function getUserMeAction(): Promise<ActionResult<UserResponse>> {
-  const { statusCode, data, error } = await api<UserResponse>('/users/me', {
-    method: 'GET',
-    headers: {
-      Accept: 'application/json',
-    },
-  });
-
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Usuário encontrado', statusCode, data: data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao buscar usuário';
-    return { success: false, error: errorMessage, statusCode };
-  }
-}
-
-export async function updateUserMeAction(
-  payload: UpdateUserMePayload,
-): Promise<ActionResult<UserResponse>> {
-  const { name, email, password, password_confirmation } = payload;
-  const { statusCode, data, error } = await api<UserResponse>('/users/me', {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({ name, email, password, password_confirmation }),
-  });
-
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Usuário atualizado com sucesso', statusCode, data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao atualizar usuário';
     return { success: false, error: errorMessage, statusCode };
   }
 }

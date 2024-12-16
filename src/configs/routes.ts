@@ -10,6 +10,10 @@ export type StaticRoutes = {
   USERS: string;
   USERS_NEW: string;
   USERS_ME: string;
+  COMPONENTS: string;
+  COMPONENTS_NEW: string;
+  PARAMETERS_PLATFORMA: string;
+  PARAMETERS_TELEGESTAO: string;
 };
 
 export type DynamicRoutes = {
@@ -20,6 +24,8 @@ export type DynamicRoutes = {
   PROFILES_SHOW: (id: number | string) => string;
   USERS_EDIT: (id: number | string) => string;
   USERS_SHOW: (id: number | string) => string;
+  COMPONENTS_EDIT: (id: number | string) => string;
+  COMPONENTS_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -33,6 +39,10 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   USERS: '/users',
   USERS_NEW: '/users/new',
   USERS_ME: '/me',
+  COMPONENTS: '/components',
+  COMPONENTS_NEW: '/components/new',
+  PARAMETERS_PLATFORMA: '/parameters/platforma',
+  PARAMETERS_TELEGESTAO: '/parameters/telegestao',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -44,4 +54,6 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PROFILES_SHOW: (id: number | string) => `/profiles/${encodeURIComponent(id)}`,
   USERS_EDIT: (id: number | string) => `/users/${encodeURIComponent(id)}/edit`,
   USERS_SHOW: (id: number | string) => `/users/${encodeURIComponent(id)}`,
+  COMPONENTS_EDIT: (id: number | string) => `/components/${encodeURIComponent(id)}/edit`,
+  COMPONENTS_SHOW: (id: number | string) => `/components/${encodeURIComponent(id)}`,
 };

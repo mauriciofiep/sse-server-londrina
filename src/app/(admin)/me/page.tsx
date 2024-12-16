@@ -1,13 +1,13 @@
 // em desenvolvimento
 
-import { getUserMeAction } from '~/app/actions/users';
+import { showAction } from '~/app/actions/user-me';
 import { ROUTES } from '~/configs/routes';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import { EditUserMeForm } from '@/components/users/EditUserMeForm';
 
 export default async function EditUserPage() {
-  const response = await getUserMeAction();
+  const response = await showAction();
 
   // Verificação de erros do usuário
   if (!response.success) {

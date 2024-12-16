@@ -6,8 +6,8 @@ import { AppSidebar } from '~/components/layout/app-sidebar';
 import { DynamicBreadcrumb } from '~/components/layout/breadcrumb-dynamic';
 import { Header } from '~/components/layout/header';
 import { cookies } from 'next/headers';
-import { getUserMeAction } from '~/app/actions/users';
-import { getProfileAction } from '~/app/actions/profiles';
+import { showAction as getUserMeAction } from '~/app/actions/user-me';
+import { showAction as getProfileAction } from '~/app/actions/profiles';
 import { PermissionsProvider } from '~/contexts/PermissionsContext';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -37,9 +37,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <html lang="pt-BR">
       <body className="flex h-screen overflow-hidden">
         <SidebarProvider defaultOpen={defaultOpen}>
-          <AppSidebar activeButton={activeButton} />
-          <div className="flex flex-1 flex-col">
-            <PermissionsProvider permissions={permissions}>
+          <PermissionsProvider permissions={permissions}>
+            <AppSidebar activeButton={activeButton} />
+            <div className="flex flex-1 flex-col">
               {/* Cabeçalho */}
               <Header user={user} />
               <div className="m-4">
@@ -47,8 +47,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               </div>{' '}
               {/* Conteúdo principal */}
               <main className="flex-1 overflow-hidden">{children}</main>
-            </PermissionsProvider>
-          </div>
+            </div>
+          </PermissionsProvider>
         </SidebarProvider>
       </body>
     </html>

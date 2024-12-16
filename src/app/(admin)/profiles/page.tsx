@@ -15,7 +15,7 @@ import {
 import { StatusSelect } from '@/components/StatusSelect';
 import { Pagination } from '@/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
-import { getProfilesAction } from '~/app/actions/profiles';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Profile } from '~/interfaces/profiles';
 import { useRouter } from 'next/navigation';

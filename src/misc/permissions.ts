@@ -3,8 +3,8 @@ import { Permission } from '~/interfaces/profiles';
 import { ROUTE_DEFINITIONS } from '~/configs/routesDefinitions';
 import { NextRequest } from 'next/server';
 import { User } from '~/interfaces/users';
-import { getUserMeAction } from '~/app/actions/users';
-import { getProfileAction } from '~/app/actions/profiles';
+import { showAction } from '~/app/actions/user-me';
+import { showAction as showProfileAction } from '~/app/actions/profiles';
 
 interface AuthCheckResult {
   authorized: boolean;
@@ -59,7 +59,7 @@ export async function checkAuthorizationForRoute(request: NextRequest): Promise<
   }
 
   // Obter usuário
-  const responseUser = await getUserMeAction();
+  const responseUser = await showAction();
   if (!responseUser.success) {
     if (responseUser.statusCode === 401) {
       return { authorized: false, permissionNeeded, reason: 'Failed to fetch user' };
@@ -70,7 +70,7 @@ export async function checkAuthorizationForRoute(request: NextRequest): Promise<
   const user = responseUser.data!.data!;
 
   // Obter perfil
-  const responseProfile = await getProfileAction(user.profile_id);
+  const responseProfile = await showProfileAction(user.profile_id);
   if (!responseProfile.success) {
     return { authorized: false, permissionNeeded, reason: 'Failed to fetch profile' };
   }

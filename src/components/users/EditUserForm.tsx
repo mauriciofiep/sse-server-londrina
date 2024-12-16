@@ -33,7 +33,7 @@ import {
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { updateUserAction } from '~/app/actions/users';
+import { updateAction as updateUserAction } from '~/app/actions/users';
 import { updateUserSchema } from '~/validations/users';
 import { EditUserFormProps } from '~/interfaces/users';
 
