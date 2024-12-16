@@ -9,6 +9,8 @@ import { cookies } from 'next/headers';
 import { getUserMeAction } from '~/app/actions/users';
 import { getProfileAction } from '~/app/actions/profiles';
 import { PermissionsProvider } from '~/contexts/PermissionsContext';
+import { redirect } from 'next/navigation';
+import { ROUTES } from '~/configs/routes';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const cookieStore = cookies();
@@ -19,6 +21,24 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const responseUser = await getUserMeAction(); // Obter o usuário logado
 
   if (!responseUser.success) {
+    if (responseUser.statusCode === 401) {
+      if (responseUser.statusCode === 401) {
+        let hostUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+
+        if (process.env.NODE_ENV === 'development') {
+          hostUrl = 'http://localhost:3000';
+        }
+
+        // Chamamos a rota /api/logout no servidor
+        await fetch(`${hostUrl}/api/logout`, {
+          method: 'POST',
+        });
+
+        // Agora redirecionar server-side sem window
+        redirect(ROUTES.LOGIN);
+      }
+    }
+
     return <div> Erro: {responseUser.error}</div>;
   }
 
