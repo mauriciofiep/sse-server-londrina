@@ -55,6 +55,7 @@ export async function checkAuthorizationForRoute(request: NextRequest): Promise<
 
   const token = request.cookies.get('token')?.value;
   if (!token) {
+    console.error('No token found');
     return { authorized: false, permissionNeeded, reason: 'No token found' };
   }
 
