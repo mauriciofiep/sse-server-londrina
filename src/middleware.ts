@@ -53,6 +53,8 @@ export async function middleware(request: NextRequest) {
   const result = await checkAuthorizationForRoute(request);
 
   if (!result.authorized) {
+    console.log('Sem permissão para acessar a rota. Redirecionando...');
+
     if (result.reason === 'No permission') {
       // Sem permissão, redireciona para HOME
       const homeUrl = new URL(ROUTES.HOME, request.url);

@@ -75,7 +75,7 @@ export function EditProfileForm({
   return (
     <Card className="p-4 flex flex-col h-full">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full min-h-0">
           <div className="flex items-start justify-between space-x-4">
             <FormField
               control={form.control}
@@ -126,18 +126,23 @@ export function EditProfileForm({
             />
           </div>
 
-          <Separator className="my-4" />
+          <Separator className="my-4 flex-shrink-0" />
 
-          {/* Área com as permissões, rolagem nesta região */}
-          <div className="flex-grow overflow-auto">
-            <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
-            <p className="text-sm text-gray-600 mb-4">Funcionalidades Acessíveis*</p>
+          {/* FormField das permissões com título e mensagem fixos acima e lista rolável abaixo */}
+          <FormField
+            control={form.control}
+            name="permissions"
+            render={({ field }) => (
+              <FormItem className="flex flex-col flex-grow min-h-0">
+                {/* Parte fixa (sem scroll): Título, Descrição e Mensagem de Erro */}
+                <div className="flex-shrink-0">
+                  <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
+                  <p className="text-sm text-gray-600 mb-2">Funcionalidades Acessíveis*</p>
+                  <FormMessage />
+                </div>
 
-            <FormField
-              control={form.control}
-              name="permissions"
-              render={({ field }) => (
-                <FormItem>
+                {/* Parte Rolável: Lista de permissões */}
+                <div className="flex-grow overflow-auto mt-4 min-h-0">
                   <div className="pr-2">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
                       {groupedPermissions.map((group) => (
@@ -159,6 +164,7 @@ export function EditProfileForm({
                                     }}
                                     id={perm.name}
                                     className="h-5 w-5"
+                                    disabled={readOnly}
                                   />
                                   <Label htmlFor={perm.name} className="text-sm">
                                     {perm.label}
@@ -171,12 +177,12 @@ export function EditProfileForm({
                       ))}
                     </div>
                   </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+                </div>
+              </FormItem>
+            )}
+          />
 
+          {/* Seção Inferior: Botões */}
           {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
           {readOnly && (
