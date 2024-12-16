@@ -73,9 +73,9 @@ export function EditProfileForm({
   }
 
   return (
-    <Card className="p-4">
+    <Card className="p-4 flex flex-col h-full">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full">
           <div className="flex items-start justify-between space-x-4">
             <FormField
               control={form.control}
@@ -126,59 +126,61 @@ export function EditProfileForm({
             />
           </div>
 
-          <Separator />
+          <Separator className="my-4" />
 
-          <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
-          <p className="text-sm text-gray-600 mb-4">Funcionalidades Acessíveis*</p>
+          {/* Área com as permissões, rolagem nesta região */}
+          <div className="flex-grow overflow-auto">
+            <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
+            <p className="text-sm text-gray-600 mb-4">Funcionalidades Acessíveis*</p>
 
-          <FormField
-            control={form.control}
-            name="permissions"
-            render={({ field }) => (
-              <FormItem>
-                <div className="overflow-auto max-h-[45vh] pr-2">
-                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
-                    {groupedPermissions.map((group) => (
-                      <div key={group.group_identifier}>
-                        <h3 className="font-bold mb-2">{group.group}</h3>
-                        <div className="space-y-3">
-                          {group.permissions.map((perm) => {
-                            const checked = field.value.includes(perm.name);
-                            return (
-                              <div key={perm.name} className="flex items-center space-x-2">
-                                <Checkbox
-                                  checked={checked}
-                                  onCheckedChange={(checked: boolean) => {
-                                    if (checked) {
-                                      field.onChange([...field.value, perm.name]);
-                                    } else {
-                                      field.onChange(field.value.filter((p) => p !== perm.name));
-                                    }
-                                  }}
-                                  id={perm.name}
-                                  className="h-5 w-5"
-                                  disabled={readOnly}
-                                />
-                                <Label htmlFor={perm.name} className="text-sm">
-                                  {perm.label}
-                                </Label>
-                              </div>
-                            );
-                          })}
+            <FormField
+              control={form.control}
+              name="permissions"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="pr-2">
+                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
+                      {groupedPermissions.map((group) => (
+                        <div key={group.group_identifier}>
+                          <h3 className="font-bold mb-2">{group.group}</h3>
+                          <div className="space-y-3">
+                            {group.permissions.map((perm) => {
+                              const checked = field.value.includes(perm.name);
+                              return (
+                                <div key={perm.name} className="flex items-center space-x-2">
+                                  <Checkbox
+                                    checked={checked}
+                                    onCheckedChange={(checked: boolean) => {
+                                      if (checked) {
+                                        field.onChange([...field.value, perm.name]);
+                                      } else {
+                                        field.onChange(field.value.filter((p) => p !== perm.name));
+                                      }
+                                    }}
+                                    id={perm.name}
+                                    className="h-5 w-5"
+                                  />
+                                  <Label htmlFor={perm.name} className="text-sm">
+                                    {perm.label}
+                                  </Label>
+                                </div>
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
 
           {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
           {readOnly && (
-            <div className="flex justify-end space-x-4">
+            <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
               <Button
                 variant="outline"
                 type="button"
@@ -198,8 +200,9 @@ export function EditProfileForm({
               </Button>
             </div>
           )}
+
           {!readOnly && (
-            <div className="flex justify-end space-x-4">
+            <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
               <Button
                 variant="outline"
                 type="button"

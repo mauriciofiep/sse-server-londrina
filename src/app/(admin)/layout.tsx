@@ -19,7 +19,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const responseUser = await getUserMeAction(); // Obter o usuário logado
 
   if (!responseUser.success) {
-    return <div>{responseUser.error}</div>;
+    return <div> Erro: {responseUser.error}</div>;
   }
 
   const user = responseUser.data!.data!; // Garantir que user existe
@@ -46,7 +46,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 <DynamicBreadcrumb />
               </div>{' '}
               {/* Conteúdo principal */}
-              <main className="flex-1 overflow-hidden">{children}</main>
+              <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
             </PermissionsProvider>
           </div>
         </SidebarProvider>

@@ -26,13 +26,14 @@ export default async function ViewProfilePage({ params }: EditProfilePageProps) 
   const profileData = profileResult.data!;
 
   return (
-    <div className="mx-8 h-full flex flex-col">
+    <div className="flex-1 flex flex-col overflow-hidden mx-8">
       <h1 className="font-bold text-lg mt-4">Visualizar Perfil</h1>
       <p className="text-sm text-gray-600 mt-2">
         Aqui você pode visualizar os dados do perfil e suas permissões.
       </p>
 
-      <div className="mt-4">
+      <div className="flex-1 overflow-hidden mt-4">
+        {/* O formulário ajusta seu layout internamente */}
         <EditProfileForm
           groupedPermissions={groupedPermissions}
           profileData={profileData}
