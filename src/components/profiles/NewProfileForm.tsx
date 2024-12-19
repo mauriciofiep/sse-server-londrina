@@ -60,35 +60,44 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
   }
 
   return (
-    <Card className="p-4">
+    <Card className="p-4 flex flex-col h-full">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <FormField
-            control={form.control}
-            name="name"
-            render={({ field }) => (
-              <FormItem>
-                <Label htmlFor="profileName">Nome do Perfil*</Label>
-                <FormControl>
-                  <Input id="profileName" placeholder="Digite o Nome do Perfil" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <Separator />
-
-          <div>
-            <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
-            <p className="text-sm text-gray-600 mb-4">Funcionalidades Acessíveis*</p>
-
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full min-h-0">
+          {/* Seção Superior: Nome do Perfil */}
+          <div className="flex-shrink-0">
             <FormField
               control={form.control}
-              name="permissions"
+              name="name"
               render={({ field }) => (
                 <FormItem>
-                  <div className="overflow-auto max-h-[50vh] pr-2">
+                  <Label htmlFor="profileName">Nome do Perfil*</Label>
+                  <FormControl>
+                    <Input id="profileName" placeholder="Digite o Nome do Perfil" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <Separator className="my-4 flex-shrink-0" />
+
+          {/* FormField das permissões com título e mensagem fixos acima e lista rolável abaixo */}
+          <FormField
+            control={form.control}
+            name="permissions"
+            render={({ field }) => (
+              <FormItem className="flex flex-col flex-grow min-h-0">
+                {/* Parte fixa (sem scroll): Título, Descrição e Mensagem de Erro */}
+                <div className="flex-shrink-0">
+                  <h2 className="text-lg font-bold mb-2">PERMISSÕES DE ACESSO</h2>
+                  <p className="text-sm text-gray-600 mb-2">Funcionalidades Acessíveis*</p>
+                  <FormMessage />
+                </div>
+
+                {/* Parte Rolável: Lista de permissões */}
+                <div className="flex-grow overflow-auto mt-4 min-h-0">
+                  <div className="pr-2">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
                       {groupedPermissions.map((group) => (
                         <div key={group.group_identifier}>
@@ -121,15 +130,15 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
                       ))}
                     </div>
                   </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
+                </div>
+              </FormItem>
+            )}
+          />
 
+          {/* Seção Inferior: Botões */}
           {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
-          <div className="flex justify-end space-x-4">
+          <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
             <Button
               variant="outline"
               type="button"
