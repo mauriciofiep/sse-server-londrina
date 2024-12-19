@@ -1,5 +1,5 @@
-import { getPermissionsAction } from '~/app/actions/profiles';
-import { getProfileAction } from '~/app/actions/profiles';
+import { listAction as getPermissionsAction } from '~/app/actions/permissions';
+import { showAction as getProfileAction } from '~/app/actions/profiles';
 import { EditProfileForm } from '@/components/profiles/EditProfileForm';
 import { EditProfilePageProps } from '~/interfaces/profiles';
 

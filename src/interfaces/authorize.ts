@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 
 export interface AuthorizeProps {
-  permission: string;
+  permission?: string;
   children: ReactNode;
 }

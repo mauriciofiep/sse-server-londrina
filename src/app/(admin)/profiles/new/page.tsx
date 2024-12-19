@@ -1,5 +1,5 @@
 import { NewProfileForm } from '@/components/profiles/NewProfileForm';
-import { getPermissionsAction } from '~/app/actions/profiles';
+import { listAction as getPermissionsAction } from '~/app/actions/permissions';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import Link from 'next/link';
 import { ROUTES } from '~/configs/routes';

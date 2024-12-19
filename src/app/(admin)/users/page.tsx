@@ -22,8 +22,8 @@ import {
 import { StatusSelect } from '@/components/StatusSelect';
 import { Pagination } from '~/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
-import { getUsersAction } from '~/app/actions/users';
-import { getProfilesAction } from '~/app/actions/profiles';
+import { listAction as getUsersAction } from '~/app/actions/users';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { User } from '~/interfaces/users';
 import { Profile } from '~/interfaces/profiles';
@@ -68,10 +68,6 @@ export default function UsersPage() {
     const fetchData = async () => {
       startTransition(async () => {
         try {
-          if (profile_id === '0') {
-            setProfileId('');
-          }
-
           const response = await getUsersAction({
             name,
             status,
@@ -152,7 +148,12 @@ export default function UsersPage() {
             <Select
               onValueChange={(val: string) => {
                 const selectedId = val;
-                setProfileId(selectedId);
+
+                if (profile_id === '0') {
+                  setProfileId('');
+                } else {
+                  setProfileId(selectedId);
+                }
                 setPage(1);
               }}
               value={profile_id === '0' ? '' : profile_id.toString()}

@@ -26,7 +26,7 @@ import {
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { updateUserMeAction } from '~/app/actions/users';
+import { updateAction as updateUserMeAction } from '~/app/actions/user-me';
 import { updateUserMeSchema } from '~/validations/users';
 import { EditUserMeFormProps } from '~/interfaces/users';
 

@@ -1,6 +1,6 @@
 // app/(admin)/users/new/page.tsx
 
-import { getProfilesAction } from '~/app/actions/profiles';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { ROUTES } from '~/configs/routes';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';

@@ -28,7 +28,7 @@ import {
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { updateProfileAction } from '~/app/actions/profiles';
+import { updateAction as updateProfileAction } from '~/app/actions/profiles';
 
 import { EditProfileFormProps } from '~/interfaces/profiles';
 import { updateProfileSchema } from '~/validations/profiles';

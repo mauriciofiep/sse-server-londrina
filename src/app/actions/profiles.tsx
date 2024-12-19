@@ -6,13 +6,11 @@ import {
   GetProfilesParams,
   CreateProfilePayload,
   UpsertProfileResponse,
-  GroupedPermission,
-  PermissionsResponse,
   UpdateProfilePayload,
 } from '~/interfaces/profiles';
 import api from '~/services/api';
 
-export async function getProfilesAction(
+export async function listAction(
   params: GetProfilesParams = {},
 ): Promise<ActionResult<ListProfilesResponseData>> {
   const { name = '', status = '', page = 1, per_page = 10 } = params;
@@ -46,47 +44,7 @@ export async function getProfilesAction(
   }
 }
 
-export async function getPermissionsAction(): Promise<ActionResult<GroupedPermission[]>> {
-  const { statusCode, data, error } = await api<PermissionsResponse>(
-    `/permissions?name=&per_page=100`,
-    {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-    },
-  );
-
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    // Agrupar permissões por "group_identifier"
-    const grouped: Record<string, GroupedPermission> = {};
-
-    for (const perm of data.data!) {
-      if (!grouped[perm.group_identifier]) {
-        grouped[perm.group_identifier] = {
-          group: perm.group,
-          group_identifier: perm.group_identifier,
-          permissions: [],
-        };
-      }
-      grouped[perm.group_identifier].permissions.push({ name: perm.name, label: perm.label });
-    }
-
-    const groupedPermissions = Object.values(grouped);
-
-    return { success: true, message: 'Busca bem-sucedida', statusCode, data: groupedPermissions };
-  } else {
-    // Captura a mensagem de erro da API
-    const errorMessage = data?.message || error || 'Falha ao buscar permissões';
-    return { success: false, error: errorMessage, statusCode };
-  }
-}
-
-export async function createProfileAction(
+export async function storeAction(
   payload: CreateProfilePayload,
 ): Promise<ActionResult<UpsertProfileResponse>> {
   const { name, permissions } = payload;
@@ -103,7 +61,7 @@ export async function createProfileAction(
   return { success: true, data: response.data, message: 'Cadastrado com sucesso', statusCode: 200 };
 }
 
-export async function updateProfileAction(
+export async function updateAction(
   payload: UpdateProfilePayload,
 ): Promise<ActionResult<UpsertProfileResponse>> {
   const { id, name, status, permissions } = payload;
@@ -133,9 +91,7 @@ export async function updateProfileAction(
 }
 
 // Buscar perfil pelo id
-export async function getProfileAction(
-  id: number,
-): Promise<ActionResult<UpsertProfileResponse['data']>> {
+export async function showAction(id: number): Promise<ActionResult<UpsertProfileResponse['data']>> {
   const { statusCode, data, error } = await api<UpsertProfileResponse>(`/profiles/${id}`, {
     method: 'GET',
     headers: {

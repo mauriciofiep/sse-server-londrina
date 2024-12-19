@@ -51,5 +51,30 @@ export const ROUTE_DEFINITIONS: Record<
     permission: 'view_user',
   },
   '/me': { path: '/me', label: 'Meu Perfil', parent: '/' },
+  '/components': {
+    path: '/components',
+    label: 'Componentes',
+    parent: '/',
+    permission: 'list_component',
+  },
+  '/components/new': {
+    path: '/components/new',
+    label: 'Novo Componente',
+    parent: '/components',
+    permission: 'create_component',
+  },
+  '/components/:id/edit': {
+    path: '/components/:id/edit',
+    label: 'Editar Componente',
+    parent: '/components',
+    permission: 'edit_component',
+  },
+  '/components/:id': {
+    path: '/components/:id',
+    label: 'Visualizar Componente',
+    parent: '/components',
+    permission: 'view_component',
+  },
+
   '/map': { path: '/map', label: 'Mapa', parent: '/' },
 };

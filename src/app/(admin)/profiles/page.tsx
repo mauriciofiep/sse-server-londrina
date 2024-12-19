@@ -15,7 +15,7 @@ import {
 import { StatusSelect } from '@/components/StatusSelect';
 import { Pagination } from '@/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
-import { getProfilesAction } from '~/app/actions/profiles';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Profile } from '~/interfaces/profiles';
 import { useRouter } from 'next/navigation';
@@ -41,13 +41,6 @@ export default function ProfilesPage() {
     const fetchData = async () => {
       startTransition(async () => {
         try {
-          console.log('status', status);
-          if (status === '2') {
-            setStatus('');
-          }
-
-          console.log('status', status);
-
           const response = await getProfilesAction({ name, status, page, per_page: perPage });
 
           if (response.success) {
@@ -100,7 +93,12 @@ export default function ProfilesPage() {
           <StatusSelect
             value={status}
             onChange={(val) => {
-              setStatus(val);
+              if (val === '2') {
+                setStatus('');
+              } else {
+                setStatus(val);
+              }
+
               setPage(1);
             }}
           />

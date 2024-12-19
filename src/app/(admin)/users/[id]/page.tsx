@@ -1,5 +1,5 @@
-import { getUserAction } from '~/app/actions/users';
-import { getProfilesAction } from '~/app/actions/profiles';
+import { showAction as getUserAction } from '~/app/actions/users';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { ROUTES } from '~/configs/routes';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';

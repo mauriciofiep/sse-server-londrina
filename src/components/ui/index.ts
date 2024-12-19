@@ -23,6 +23,8 @@ export {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
 } from './sidebar';
 export {
   Table,
@@ -50,3 +52,5 @@ export { Checkbox } from './checkbox';
 export { Label } from './label';
 export { Separator } from './separator';
 export { Toggle } from './toggle';
+export { Textarea } from './textarea';
+export { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
