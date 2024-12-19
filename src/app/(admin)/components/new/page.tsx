@@ -1,13 +1,13 @@
 // app/(admin)/components/new/page.tsx
 
-import { listAction as getProfilesAction } from '~/app/actions/components';
+import { listTypes } from '~/app/actions/components';
 import { ROUTES } from '~/configs/routes';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import { NewComponentForm } from '@/components/components/NewComponentForm';
 
 export default async function NewComponentPage() {
-  const result = await getProfilesAction({ per_page: 100, page: 1 });
+  const result = await listTypes();
 
   if (!result.success) {
     return (

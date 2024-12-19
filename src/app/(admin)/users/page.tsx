@@ -68,10 +68,6 @@ export default function UsersPage() {
     const fetchData = async () => {
       startTransition(async () => {
         try {
-          if (profile_id === '0') {
-            setProfileId('');
-          }
-
           const response = await getUsersAction({
             name,
             status,
@@ -152,7 +148,12 @@ export default function UsersPage() {
             <Select
               onValueChange={(val: string) => {
                 const selectedId = val;
-                setProfileId(selectedId);
+
+                if (profile_id === '0') {
+                  setProfileId('');
+                } else {
+                  setProfileId(selectedId);
+                }
                 setPage(1);
               }}
               value={profile_id === '0' ? '' : profile_id.toString()}

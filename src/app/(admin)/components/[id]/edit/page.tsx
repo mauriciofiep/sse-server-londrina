@@ -1,5 +1,4 @@
-import { showAction as getComponentAction } from '~/app/actions/components';
-import { listAction as getProfilesAction } from '~/app/actions/components';
+import { showAction as getComponentAction, listTypes } from '~/app/actions/components';
 import { ROUTES } from '~/configs/routes';
 import Link from 'next/link';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
@@ -9,7 +8,7 @@ import { EditComponentPageProps } from '~/interfaces/components';
 export default async function EditComponentPage({ params }: EditComponentPageProps) {
   const componentId = Number(params.id);
 
-  const component_typesResult = await getProfilesAction({ per_page: 100, page: 1 });
+  const component_typesResult = await listTypes();
   const componentResult = await getComponentAction(componentId);
 
   // Verificação de erros de tipo
@@ -47,7 +46,9 @@ export default async function EditComponentPage({ params }: EditComponentPagePro
     return (
       <div className="mx-8 h-full flex flex-col">
         <h1 className="font-bold text-lg mt-4">Editar Componente</h1>
-        <p className="text-sm text-gray-600 mt-2">Não foi possível carregar os dados do componente.</p>
+        <p className="text-sm text-gray-600 mt-2">
+          Não foi possível carregar os dados do componente.
+        </p>
 
         <div className="mt-4">
           <Card className="p-4">

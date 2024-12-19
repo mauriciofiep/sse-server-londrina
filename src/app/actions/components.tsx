@@ -47,16 +47,12 @@ export async function listAction(
 }
 
 export async function listTypes(): Promise<ActionResult<ListComponentTypeResponseData>> {
-
-  const { statusCode, data, error } = await api<ListComponentTypeResponseData>(
-    `/components-types`,
-    {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
+  const { statusCode, data, error } = await api<ListComponentTypeResponseData>(`/component-types`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
     },
-  );
+  });
 
   if (error) {
     // Retorne o erro e o statusCode
@@ -72,7 +68,9 @@ export async function listTypes(): Promise<ActionResult<ListComponentTypeRespons
   }
 }
 
-export async function storeAction(payload: CreateComponentPayload): Promise<ActionResult<ComponentResponse>> {
+export async function storeAction(
+  payload: CreateComponentPayload,
+): Promise<ActionResult<ComponentResponse>> {
   const { name, additional_information, component_type_id } = payload;
   const { statusCode, data, error } = await api<ComponentResponse>('/components/store', {
     method: 'POST',

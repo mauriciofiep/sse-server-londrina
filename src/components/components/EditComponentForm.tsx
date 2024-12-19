@@ -40,7 +40,11 @@ import { EditComponentFormProps } from '~/interfaces/components';
 
 type FormValues = z.infer<typeof updateSchema>;
 
-export function EditComponentForm({ component, component_types, read_only = false }: EditComponentFormProps) {
+export function EditComponentForm({
+  component,
+  component_types,
+  read_only = false,
+}: EditComponentFormProps) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState('');
   const [isPending, startTransition] = useTransition();
@@ -131,7 +135,6 @@ export function EditComponentForm({ component, component_types, read_only = fals
                 </FormItem>
               )}
             />
-
           </div>
 
           <FormField
@@ -141,7 +144,9 @@ export function EditComponentForm({ component, component_types, read_only = fals
               <FormItem>
                 <Label htmlFor="additional_information">Informações Complementares</Label>
                 <FormControl>
-                  <Textarea id="additional_information" {...field}
+                  <Textarea
+                    id="additional_information"
+                    {...field}
                     disabled={read_only || isPending}
                   />
                 </FormControl>
@@ -183,7 +188,6 @@ export function EditComponentForm({ component, component_types, read_only = fals
               </FormItem>
             )}
           />
-
 
           {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 

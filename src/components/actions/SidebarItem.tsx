@@ -2,7 +2,15 @@
 'use client';
 
 import { Authorize } from '../Authorize';
-import { SidebarMenuButton, SidebarMenuItem, Collapsible, CollapsibleTrigger, CollapsibleContent, SidebarMenuSub, SidebarMenuSubItem } from '@/components/ui';
+import {
+  SidebarMenuButton,
+  SidebarMenuItem,
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+} from '@/components/ui';
 import { MenuItem } from '~/configs/menu-items';
 
 interface ShowButtonProps {
@@ -20,16 +28,15 @@ export function SidebarItem({ item, isActive }: ShowButtonProps) {
       {item.subItems ? (
         <Collapsible>
           <CollapsibleTrigger>
-            <SidebarMenuButton isActive={isActive} onClick={onClick(item.title)} title={item.title} >
+            <SidebarMenuButton isActive={isActive} onClick={onClick(item.title)} title={item.title}>
               <item.icon color="white" />
               <span className="white-text">{item.title}</span>
             </SidebarMenuButton>
-
           </CollapsibleTrigger>
           <CollapsibleContent>
             <SidebarMenuSub>
               {item.subItems.map((subItem) => (
-                <SidebarMenuSubItem>
+                <SidebarMenuSubItem key={subItem.title}>
                   <SidebarMenuButton
                     asChild
                     onClick={onClick(subItem.title)}
@@ -59,7 +66,6 @@ export function SidebarItem({ item, isActive }: ShowButtonProps) {
           </SidebarMenuButton>
         </SidebarMenuItem>
       )}
-
     </Authorize>
   );
 }

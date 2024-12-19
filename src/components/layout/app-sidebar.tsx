@@ -9,10 +9,11 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarHeader,
   Separator,
 } from '@/components/ui';
-import { SidebarItem } from '@/components/actions/SidebarItem';
 
 import { items } from '~/configs/menu-items';
 
@@ -21,6 +22,12 @@ interface AppSidebarProps {
 }
 
 export function AppSidebar({ activeButton }: AppSidebarProps) {
+  const onClick = (title: string) => () => {
+    // Definir cookie no cliente
+    document.cookie = `sidebar:activeButton=${encodeURIComponent(title)}; path=/; max-age=31536000`;
+    // Atualizar a página ou o estado se necessário
+  };
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -36,18 +43,20 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
             <SidebarMenu>
               {items.map((item) => {
                 const isActive = activeButton === item.title;
-
-                if (item.subItems) {
-                  {
-                    item.subItems.map((item) => {
-                      return <SidebarItem isActive={isActive} item={item} key={item.title} />;
-                    })
-                  }
-                }
-                else {
-                  return <SidebarItem isActive={isActive} item={item} key={item.title} />;
-
-                }
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      onClick={onClick(item.title)}
+                      className={isActive ? 'bg-green-600 text-white' : ''}
+                    >
+                      <a href={item.url} className="inline-flex items-center gap-2">
+                        <item.icon color="white" />
+                        <span className="white-text">{item.title}</span>
+                      </a>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
               })}
             </SidebarMenu>
           </SidebarGroupContent>

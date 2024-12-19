@@ -51,11 +51,9 @@ export default function ComponentsPage() {
     async function loadTypes() {
       const response = await listTypes(); // Ajuste se necessário
       if (response.success && response.data) {
-        // response.data.data é a lista de tipos de components
         setTypes(response.data.data!);
       } else {
-        setTypes([]);
-        // setErrorMessage(response.error ?? 'Erro ao carregar tipos de componentes');
+        setErrorMessage(response.error ?? 'Erro ao carregar tipos de componentes');
       }
     }
 
@@ -66,10 +64,6 @@ export default function ComponentsPage() {
     const fetchData = async () => {
       startTransition(async () => {
         try {
-          if (component_type_id === '0') {
-            setComponentTypeId('');
-          }
-
           const response = await getComponentsAction({
             name,
             component_type_id,
@@ -132,7 +126,11 @@ export default function ComponentsPage() {
             <Select
               onValueChange={(val: string) => {
                 const selectedId = val;
-                setComponentTypeId(selectedId);
+                if (selectedId === '0') {
+                  setComponentTypeId('');
+                } else {
+                  setComponentTypeId(selectedId);
+                }
                 setPage(1);
               }}
               value={component_type_id === '0' ? '' : component_type_id.toString()}

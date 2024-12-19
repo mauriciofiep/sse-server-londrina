@@ -25,7 +25,6 @@ export interface GetComponentsParams {
   per_page?: number;
 }
 
-
 export interface ListComponentTypeResponseData {
   message?: string;
   data?: ComponentType[];
@@ -60,7 +59,6 @@ export interface UpdateComponentPayload {
   component_type_id: number;
   status: number;
 }
-
 
 export interface EditComponentPageProps {
   params: {

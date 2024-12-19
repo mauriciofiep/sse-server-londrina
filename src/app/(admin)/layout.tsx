@@ -57,18 +57,18 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     <html lang="pt-BR">
       <body className="flex h-screen overflow-hidden">
         <SidebarProvider defaultOpen={defaultOpen}>
-          <PermissionsProvider permissions={permissions}>
-            <AppSidebar activeButton={activeButton} />
-            <div className="flex flex-1 flex-col">
+          <AppSidebar activeButton={activeButton} />
+          <div className="flex flex-1 flex-col">
+            <PermissionsProvider permissions={permissions}>
               {/* Cabeçalho */}
               <Header user={user} />
               <div className="m-4">
                 <DynamicBreadcrumb />
               </div>{' '}
               {/* Conteúdo principal */}
-              <main className="flex-1 overflow-hidden">{children}</main>
-            </div>
-          </PermissionsProvider>
+              <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
+            </PermissionsProvider>
+          </div>
         </SidebarProvider>
       </body>
     </html>

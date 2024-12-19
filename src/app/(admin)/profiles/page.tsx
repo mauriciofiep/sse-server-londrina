@@ -41,13 +41,6 @@ export default function ProfilesPage() {
     const fetchData = async () => {
       startTransition(async () => {
         try {
-          console.log('status', status);
-          if (status === '2') {
-            setStatus('');
-          }
-
-          console.log('status', status);
-
           const response = await getProfilesAction({ name, status, page, per_page: perPage });
 
           if (response.success) {
@@ -100,7 +93,12 @@ export default function ProfilesPage() {
           <StatusSelect
             value={status}
             onChange={(val) => {
-              setStatus(val);
+              if (val === '2') {
+                setStatus('');
+              } else {
+                setStatus(val);
+              }
+
               setPage(1);
             }}
           />

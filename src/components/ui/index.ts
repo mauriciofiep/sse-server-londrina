@@ -24,7 +24,7 @@ export {
   SidebarMenuItem,
   SidebarHeader,
   SidebarMenuSub,
-  SidebarMenuSubItem
+  SidebarMenuSubItem,
 } from './sidebar';
 export {
   Table,
