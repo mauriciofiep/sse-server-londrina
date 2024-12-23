@@ -9,6 +9,8 @@ export async function middleware(request: NextRequest) {
     ROUTES.HOME,
     ROUTES.PROFILES,
     ROUTES.USERS,
+    ROUTES.COMPONENTS,
+    ROUTES.PARAMETERS_PLATFORMA,
     // Adicione outras rotas protegidas se necessário
   ];
 

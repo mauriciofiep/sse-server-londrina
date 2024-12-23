@@ -41,7 +41,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   USERS_ME: '/me',
   COMPONENTS: '/components',
   COMPONENTS_NEW: '/components/new',
-  PARAMETERS_PLATFORMA: '/parameters/platforma',
+  PARAMETERS_PLATFORMA: '/parameters/platform',
   PARAMETERS_TELEGESTAO: '/parameters/telegestao',
 
   // Rotas Dinâmicas
