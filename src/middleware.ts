@@ -1,19 +1,30 @@
 // middleware.ts
-
-import type { NextRequest } from 'next/server';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
+import { checkAuthorizationForRoute } from '~/misc/permissions';
 import { ROUTES } from '~/configs/routes';
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   // Rotas protegidas
   const protectedRoutes = [
     ROUTES.HOME,
+    ROUTES.PROFILES,
+    ROUTES.USERS,
     // Adicione outras rotas protegidas se necessário
   ];
+
+  let hostUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+  if (process.env.NODE_ENV === 'development') {
+    hostUrl = 'http://localhost:3000';
+  }
 
   // Redirecionar de HTTP para HTTPS em produção
   if (process.env.NODE_ENV === 'production') {
     if (request.headers.get('x-forwarded-proto') === 'http') {
+      // Logout e redirecionar para login
+      await fetch(`${hostUrl}/api/logout`, {
+        method: 'POST',
+      });
+
       const httpsUrl = new URL(request.url);
       httpsUrl.protocol = 'https:';
       return NextResponse.redirect(httpsUrl.toString(), 308);
@@ -39,12 +50,32 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  // Prosseguir com a requisição normalmente
+  const result = await checkAuthorizationForRoute(request);
+
+  if (!result.authorized) {
+    console.log('Sem permissão para acessar a rota. Redirecionando...');
+
+    if (result.reason === 'No permission') {
+      // Sem permissão, redireciona para HOME
+      const homeUrl = new URL(ROUTES.HOME, request.url);
+
+      return NextResponse.redirect(homeUrl);
+    } else {
+      // Logout e redirecionar para login
+      await fetch(`${hostUrl}/api/logout`, {
+        method: 'POST',
+      });
+      const loginUrl = new URL(ROUTES.LOGIN, request.url);
+      loginUrl.searchParams.set('redirect', request.nextUrl.href);
+      return NextResponse.redirect(loginUrl);
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    '/((?!api|favicon.ico|reset-password|verify-email|_next/static|_next/image|.*\\.png$).*)',
+    '/((?!api|favicon.ico|forgot-password|reset-password|verify-email|_next/static|_next/image|.*\\.png$).*)',
   ],
 };

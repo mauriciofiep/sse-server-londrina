@@ -4,12 +4,28 @@ export type StaticRoutes = {
   HOME: string;
   LOGIN: string;
   FORGOT_PASSWORD: string;
+  MAP: string;
+  PROFILES: string;
+  PROFILES_NEW: string;
+  USERS: string;
+  USERS_NEW: string;
+  USERS_ME: string;
+  COMPONENTS: string;
+  COMPONENTS_NEW: string;
+  PARAMETERS_PLATFORMA: string;
+  PARAMETERS_TELEGESTAO: string;
 };
 
 export type DynamicRoutes = {
   RESET_PASSWORD: (token: string, email: string) => string;
   VERIFY_EMAIL: (token: string) => string;
   SEND_VERIFICATION_EMAIL: (email: string) => string;
+  PROFILES_EDIT: (id: number | string) => string;
+  PROFILES_SHOW: (id: number | string) => string;
+  USERS_EDIT: (id: number | string) => string;
+  USERS_SHOW: (id: number | string) => string;
+  COMPONENTS_EDIT: (id: number | string) => string;
+  COMPONENTS_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -17,6 +33,16 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   HOME: '/',
   LOGIN: '/login',
   FORGOT_PASSWORD: '/forgot-password',
+  MAP: '/map',
+  PROFILES: '/profiles',
+  PROFILES_NEW: '/profiles/new',
+  USERS: '/users',
+  USERS_NEW: '/users/new',
+  USERS_ME: '/me',
+  COMPONENTS: '/components',
+  COMPONENTS_NEW: '/components/new',
+  PARAMETERS_PLATFORMA: '/parameters/platforma',
+  PARAMETERS_TELEGESTAO: '/parameters/telegestao',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -24,4 +50,10 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   VERIFY_EMAIL: (token: string) => `/verify-email?token=${encodeURIComponent(token)}`,
   SEND_VERIFICATION_EMAIL: (email: string) =>
     `/send-verification-email?email=${encodeURIComponent(email)}`,
+  PROFILES_EDIT: (id: number | string) => `/profiles/${encodeURIComponent(id)}/edit`,
+  PROFILES_SHOW: (id: number | string) => `/profiles/${encodeURIComponent(id)}`,
+  USERS_EDIT: (id: number | string) => `/users/${encodeURIComponent(id)}/edit`,
+  USERS_SHOW: (id: number | string) => `/users/${encodeURIComponent(id)}`,
+  COMPONENTS_EDIT: (id: number | string) => `/components/${encodeURIComponent(id)}/edit`,
+  COMPONENTS_SHOW: (id: number | string) => `/components/${encodeURIComponent(id)}`,
 };
