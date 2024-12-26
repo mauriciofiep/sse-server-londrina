@@ -1,4 +1,4 @@
-// app/(admin)/parameters/page.tsx (ou edit.tsx)
+// app/(admin)/parameters/platform/page.tsx (ou edit.tsx)
 import { showAction } from '~/app/actions/parameters';
 import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
 import Link from 'next/link';

@@ -75,6 +75,18 @@ export const ROUTE_DEFINITIONS: Record<
     parent: '/components',
     permission: 'view_component',
   },
+  '/parameters/platform': {
+    path: '/parameters/platform',
+    label: 'Parâmetros da Plataforma',
+    parent: '/',
+    permission: 'config_platform_parameters',
+  },
+  '/parameters/telegestao': {
+    path: '/parameters/telegestao',
+    label: 'Parâmetros de Telegestão',
+    parent: '/',
+    permission: 'view_parameters_telemanagement',
+  },
 
   '/map': { path: '/map', label: 'Mapa', parent: '/' },
 };

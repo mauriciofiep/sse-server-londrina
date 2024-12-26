@@ -2,18 +2,41 @@
 import React from 'react';
 import { Input } from '../ui';
 
-export const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = (props) => {
-  const [value, setValue] = React.useState<string>((props.value as string) || '');
+interface DateInputProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
+  value?: string; // Apenas string ou undefined
+  onChange: (value: string | null) => void; // Função personalizada que aceita string ou null
+}
+
+export const DateInput: React.FC<DateInputProps> = ({ value, onChange, ...props }) => {
+  const [internalValue, setInternalValue] = React.useState<string>(value || '');
+
+  React.useEffect(() => {
+    if (value === null || value === undefined) {
+      setInternalValue('');
+    } else {
+      setInternalValue(value);
+    }
+  }, [value]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const inputValue = e.target.value;
-    // Atualiza o valor do input
-    setValue(inputValue);
+    setInternalValue(inputValue);
+    // Converte para o formato "DD/MM" ou null
+    if (inputValue.trim() === '') {
+      onChange(null);
+    } else {
+      onChange(inputValue);
+    }
   };
 
   return (
-    <div className="flex flex-col">
-      <Input type="text" {...props} value={value} onChange={handleChange} placeholder="DD/MM" />
-    </div>
+    <Input
+      type="text"
+      {...props}
+      value={internalValue}
+      onChange={handleChange}
+      placeholder="DD/MM"
+    />
   );
 };
