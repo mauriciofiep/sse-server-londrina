@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +9,6 @@ import { useForm } from 'react-hook-form';
 import {
   Button,
   Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
   FormItem,
   FormField,
@@ -29,13 +24,13 @@ import { ROUTES } from '~/configs/routes';
 import { updateAction as updateUserMeAction } from '~/app/actions/user-me';
 import { updateUserMeSchema } from '~/validations/users';
 import { EditUserMeFormProps } from '~/interfaces/users';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 type FormValues = z.infer<typeof updateUserMeSchema>;
 
 export function EditUserMeForm({ userData }: EditUserMeFormProps) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const { showError, showSuccess } = useMessageDialog();
 
   const [isPending, startTransition] = useTransition();
 
@@ -60,11 +55,11 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
       });
 
       if (!result.success) {
-        setErrorMessage(result.error || 'Erro ao atualizar usuário');
+        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
         return;
       }
 
-      setSuccessMessage('Usuário atualizado com sucesso');
+      showSuccess('Sucesso', result.message || 'Atualizado com sucesso!');
     });
   }
 
@@ -145,7 +140,6 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
               )}
             />
           </div>
-          {errorMessage && <p className="text-red-500">{errorMessage}</p>}
 
           <div className="flex justify-end space-x-4">
             <Button
@@ -164,32 +158,6 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>
       </Form>
-      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Erro</DialogTitle>
-          </DialogHeader>
-          <p>{errorMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setErrorMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!successMessage}
-        onOpenChange={(open: boolean) => !open && setSuccessMessage('')}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Sucesso</DialogTitle>
-          </DialogHeader>
-          <p>{successMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setSuccessMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }

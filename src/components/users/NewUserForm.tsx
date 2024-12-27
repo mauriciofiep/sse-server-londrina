@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +9,6 @@ import { useForm } from 'react-hook-form';
 import {
   Button,
   Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
   FormItem,
   FormField,
@@ -33,12 +28,13 @@ import {
 import { ROUTES } from '~/configs/routes';
 import { storeAction as createUserAction } from '~/app/actions/users';
 import { NewUserFormProps } from '~/interfaces/users';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 type FormValues = z.infer<typeof createUserSchema>;
 
 export function NewUserForm({ profiles }: NewUserFormProps) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState('');
+  const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
@@ -59,9 +55,11 @@ export function NewUserForm({ profiles }: NewUserFormProps) {
       });
 
       if (!result.success) {
-        setErrorMessage(result.error || 'Erro ao criar usuário');
+        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
         return;
       }
+      showSuccess('Sucesso', result.message || 'Cadastrado com sucesso!');
+
       router.push(ROUTES.USERS);
     });
   }
@@ -131,8 +129,6 @@ export function NewUserForm({ profiles }: NewUserFormProps) {
             />
           </div>
 
-          {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-
           <div className="flex justify-end space-x-4 mt-8">
             <Button
               variant="outline"
@@ -150,18 +146,6 @@ export function NewUserForm({ profiles }: NewUserFormProps) {
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>
       </Form>
-
-      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Erro</DialogTitle>
-          </DialogHeader>
-          <p>{errorMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setErrorMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }

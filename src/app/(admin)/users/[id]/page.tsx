@@ -1,72 +1,32 @@
+// app/(admin)/users/view/page.tsx
+
 import { showAction as getUserAction } from '~/app/actions/users';
 import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { ROUTES } from '~/configs/routes';
-import Link from 'next/link';
-import { Card, CardHeader, CardTitle, CardContent, Button } from '@/components/ui';
-import { EditUserForm } from '@/components/users/EditUserForm';
 import { EditUserPageProps } from '~/interfaces/users';
+import PageLayout from '~/components/layout/PageLayout';
+import ErrorCard from '~/components/ErrorCard';
+import { EditUserForm } from '~/components/users/EditUserForm';
 
-export default async function EditUserPage({ params }: EditUserPageProps) {
+export default async function ViewUserPage({ params }: EditUserPageProps) {
   const userId = Number(params.id);
 
   const profilesResult = await getProfilesAction({ per_page: 100, page: 1 });
   const userResult = await getUserAction(userId);
 
   // Verificação de erros de perfis
-  if (!profilesResult.success) {
+  if (!profilesResult.success || !userResult.success) {
     return (
-      <div className="mx-8 h-full flex flex-col">
-        <h1 className="font-bold text-lg mt-4">Visualizar Usuário</h1>
-        <p className="text-sm text-gray-600 mt-2">
-          Não foi possível carregar os perfis para visualização do usuário.
-        </p>
-
-        <div className="mt-4">
-          <Card className="p-4">
-            <CardHeader>
-              <CardTitle className="text-red-600">Erro ao buscar perfis</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-red-500">
-                {profilesResult.error || 'Ocorreu um erro desconhecido.'}
-              </p>
-              <div className="flex justify-end mt-4">
-                <Link href={ROUTES.USERS}>
-                  <Button variant="outline">Voltar</Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
-  // Verificação de erros do usuário
-  if (!userResult.success) {
-    return (
-      <div className="mx-8 h-full flex flex-col">
-        <h1 className="font-bold text-lg mt-4">Visualizar Usuário</h1>
-        <p className="text-sm text-gray-600 mt-2">Não foi possível carregar os dados do usuário.</p>
-
-        <div className="mt-4">
-          <Card className="p-4">
-            <CardHeader>
-              <CardTitle className="text-red-600">Erro ao buscar usuário</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-red-500">
-                {userResult.error || 'Ocorreu um erro desconhecido.'}
-              </p>
-              <div className="flex justify-end mt-4">
-                <Link href={ROUTES.USERS}>
-                  <Button variant="outline">Voltar</Button>
-                </Link>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
+      <PageLayout
+        title="Visualizar Usuário"
+        description="Não foi possível carregar os dados para visualização do usuário."
+      >
+        <ErrorCard
+          title="Erro ao buscar perfis"
+          errorMessage={profilesResult.error || userResult.error}
+          backRoute={ROUTES.USERS}
+        />
+      </PageLayout>
     );
   }
 
@@ -74,13 +34,8 @@ export default async function EditUserPage({ params }: EditUserPageProps) {
   const userData = userResult.data!; // dados do usuário obtidos
 
   return (
-    <div className="mx-8 h-full flex flex-col">
-      <h1 className="font-bold text-lg mt-4">Visualizar Usuário</h1>
-      <p className="text-sm text-gray-600 mt-2">Visualize os dados do usuário abaixo.</p>
-
-      <div className="mt-4">
-        <EditUserForm userData={userData.data!} profiles={profiles} readOnly />
-      </div>
-    </div>
+    <PageLayout title="Visualizar Usuário" description="Visualize os dados do usuário abaixo.">
+      <EditUserForm userData={userData.data!} profiles={profiles} readOnly />
+    </PageLayout>
   );
 }

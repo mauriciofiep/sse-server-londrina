@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { config } from '~/configs/config';
 import 'leaflet/dist/leaflet.css';
 import '~/assets/styles/main.scss';
+import { MessageDialogProvider } from '~/contexts/MessageDialogContext';
 
 export const metadata: Metadata = {
   title: {
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <MessageDialogProvider>
+        <body>{children}</body>
+      </MessageDialogProvider>
     </html>
   );
 }

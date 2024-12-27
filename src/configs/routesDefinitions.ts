@@ -3,6 +3,7 @@ export const ROUTE_DEFINITIONS: Record<
   { path: string; label: string; parent?: string; permission?: string }
 > = {
   '/': { path: '/', label: 'Home' },
+  '/unauthorized': { path: '/unauthorized', label: '' },
   '/login': { path: '/login', label: 'Login' },
   '/forgot-password': { path: '/forgot-password', label: 'Esqueceu a Senha' },
   '/reset-password': { path: '/reset-password', label: 'Redefinir Senha', parent: '/' },

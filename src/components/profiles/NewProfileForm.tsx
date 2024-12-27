@@ -9,11 +9,6 @@ import { useForm } from 'react-hook-form';
 import {
   Button,
   Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
   FormControl,
   FormField,
@@ -28,14 +23,14 @@ import {
 import { ROUTES } from '~/configs/routes';
 import { storeAction as createProfileAction } from '~/app/actions/profiles';
 import { NewProfileFormProps } from '~/interfaces/profiles';
-import { useState } from 'react';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 type FormValues = z.infer<typeof createProfileSchema>;
 
 export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState('');
   const [isPending, startTransition] = useTransition();
+  const { showError, showSuccess } = useMessageDialog();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(createProfileSchema),
@@ -52,9 +47,11 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
         permissions: values.permissions,
       });
       if (!result.success) {
-        setErrorMessage(result.error || 'Erro ao criar perfil');
+        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
         return;
       }
+      showSuccess('Sucesso', result.message || 'Cadastrado com sucesso!');
+
       router.push(ROUTES.PROFILES);
     });
   }
@@ -136,8 +133,6 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
           />
 
           {/* Seção Inferior: Botões */}
-          {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-
           <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
             <Button
               variant="outline"
@@ -155,18 +150,6 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>
       </Form>
-
-      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Erro</DialogTitle>
-          </DialogHeader>
-          <p>{errorMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setErrorMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }
