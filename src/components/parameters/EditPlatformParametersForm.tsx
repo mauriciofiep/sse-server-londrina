@@ -1,6 +1,8 @@
+// components/parameters/EditPlatformParametersForm.tsx
+
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { updateSchema } from '~/validations/parameters';
@@ -9,36 +11,29 @@ import { z } from 'zod';
 
 import {
   Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Button,
-  Input,
-  Checkbox,
-  Toggle,
+  Separator,
+  DatePicker,
   Form,
   FormField,
   FormItem,
+  FormMessage,
   FormControl,
   Label,
-  FormMessage,
-  Separator,
-  DatePicker,
 } from '@/components/ui';
-
 import { EditPlatformParametersFormProps } from '~/interfaces/parameters';
 import { TimeInput } from './TimeInput';
+import NumericInputField from '@/components/form/NumericInputField';
+import ToggleGroupField from '@/components/form/ToggleGroupField';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 type FormValues = z.infer<typeof updateSchema>;
 
 export function EditPlatformParametersForm({ initialData }: EditPlatformParametersFormProps) {
   const [isPending, startTransition] = useTransition();
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const { showError, showSuccess } = useMessageDialog();
 
-  // Format initialData time fields to 'HH:mm'
+  // Formatação dos campos de tempo
   const formattedInitialData = {
     ...initialData,
     light_on_time: initialData.light_on_time?.slice(0, 5) || '',
@@ -53,7 +48,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
       : null,
   };
 
-  // react-hook-form + zod
+  // Configuração do react-hook-form com zod
   const form = useForm<FormValues>({
     resolver: zodResolver(updateSchema),
     defaultValues: formattedInitialData,
@@ -77,12 +72,12 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
 
       if (!result.success) {
         console.error('Erro ao atualizar parâmetros:', result.error);
-        setErrorMessage(result.error!);
+        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
         return;
       }
 
       console.log('Parâmetros atualizados com sucesso!', result.message);
-      setSuccessMessage(result.message!);
+      showSuccess('Sucesso', result.message || 'Parâmetros atualizados com sucesso!');
     });
   }
 
@@ -92,235 +87,68 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full min-h-0">
           <div className="flex-grow overflow-auto mt-4 min-h-0">
             <div className="pr-2">
-              {/* Primeira linha */}
+              {/* Primeira Linha */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <FormField
+                <NumericInputField
                   control={form.control}
                   name="max_selection_points"
-                  render={({ field }) => (
-                    <FormItem className="w-full sm:w-1/2">
-                      <Label className="font-bold">
-                        Quantidade máxima para seleções múltiplas de pontos IP no mapa
-                      </Label>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          {...field}
-                          className="max-w-24"
-                          disabled={isPending}
-                          onChange={(e) => {
-                            const value = parseInt(e.target.value, 10);
-
-                            if (Number.isNaN(value)) {
-                              field.onChange('');
-                              return;
-                            }
-                            field.onChange(value);
-                          }}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Quantidade máxima para seleções múltiplas de pontos IP no mapa"
+                  disabled={isPending}
                 />
 
-                <FormField
+                <NumericInputField
                   control={form.control}
                   name="min_points_for_theft_alert"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">
-                        Quantidade mínima de pontos IP para considerar alerta de furto de fiação
-                      </Label>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          {...field}
-                          className="max-w-24"
-                          disabled={isPending}
-                          onChange={(e) => {
-                            const value = parseInt(e.target.value, 10);
-
-                            if (Number.isNaN(value)) {
-                              field.onChange('');
-                              return;
-                            }
-                            field.onChange(value);
-                          }}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Quantidade mínima de pontos IP para considerar alerta de furto de fiação"
+                  disabled={isPending}
                 />
               </div>
 
-              {/* Segunda linha */}
+              {/* Segunda Linha */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <FormField
+                <NumericInputField
                   control={form.control}
                   name="max_temp_operation_time"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">
-                        Tempo máximo para o modo de operação temporário
-                      </Label>
-                      <FormControl>
-                        <div className="flex items-center">
-                          <Input
-                            type="number"
-                            {...field}
-                            className="max-w-24"
-                            disabled={isPending}
-                            onChange={(e) => {
-                              const value = parseInt(e.target.value, 10);
-
-                              if (Number.isNaN(value)) {
-                                field.onChange('');
-                                return;
-                              }
-                              field.onChange(value);
-                            }}
-                          />
-                          <span className="ml-2">horas</span>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Tempo máximo para o modo de operação temporário"
+                  unit="horas"
+                  disabled={isPending}
                 />
 
-                <FormField
+                <NumericInputField
                   control={form.control}
                   name="min_points_for_anomaly"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">
-                        Quantidade mínima de pontos IP para considerar anormalidade
-                      </Label>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          {...field}
-                          className="max-w-24"
-                          disabled={isPending}
-                          onChange={(e) => {
-                            const value = parseInt(e.target.value, 10);
-
-                            if (Number.isNaN(value)) {
-                              field.onChange('');
-                              return;
-                            }
-                            field.onChange(value);
-                          }}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Quantidade mínima de pontos IP para considerar anormalidade"
+                  disabled={isPending}
                 />
               </div>
 
-              {/* Terceira linha */}
+              {/* Terceira Linha */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <FormField
+                <NumericInputField
                   control={form.control}
                   name="proximity_radius"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">
-                        Raio para avaliar situação de pontos IP próximos
-                      </Label>
-                      <FormControl>
-                        <div className="flex items-center">
-                          <Input
-                            type="number"
-                            {...field}
-                            className="max-w-24"
-                            disabled={isPending}
-                            onChange={(e) => {
-                              const value = parseInt(e.target.value, 10);
-
-                              if (Number.isNaN(value)) {
-                                field.onChange('');
-                                return;
-                              }
-                              field.onChange(value);
-                            }}
-                          />
-                          <span className="ml-2">metros</span>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Raio para avaliar situação de pontos IP próximos"
+                  unit="metros"
+                  disabled={isPending}
                 />
 
-                <FormField
+                <NumericInputField
                   control={form.control}
                   name="max_command_duration"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">Tempo máximo para a duração de comandos</Label>
-                      <FormControl>
-                        <div className="flex items-center">
-                          <Input
-                            type="number"
-                            {...field}
-                            className="max-w-24"
-                            disabled={isPending}
-                            onChange={(e) => {
-                              const value = parseInt(e.target.value, 10);
-
-                              if (Number.isNaN(value)) {
-                                field.onChange('');
-                                return;
-                              }
-                              field.onChange(value);
-                            }}
-                          />
-                          <span className="ml-2">minutos</span>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Tempo máximo para a duração de comandos"
+                  unit="minutos"
+                  disabled={isPending}
                 />
               </div>
 
-              {/* Quarta linha (apenas um input) */}
+              {/* Quarta Linha */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <FormField
+                <NumericInputField
                   control={form.control}
                   name="max_connection_loss_time"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">
-                        Tempo máximo para determinar a perda de conexão
-                      </Label>
-                      <FormControl>
-                        <div className="flex items-center">
-                          <Input
-                            type="number"
-                            {...field}
-                            className="max-w-24"
-                            disabled={isPending}
-                            onChange={(e) => {
-                              const value = parseInt(e.target.value, 10);
-
-                              if (Number.isNaN(value)) {
-                                field.onChange('');
-                                return;
-                              }
-                              field.onChange(value);
-                            }}
-                          />
-                          <span className="ml-2">segundos</span>
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Tempo máximo para determinar a perda de conexão"
+                  unit="segundos"
+                  disabled={isPending}
                 />
                 {/* Espaço vazio para manter a estrutura de duas colunas */}
                 <div></div>
@@ -371,24 +199,11 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
               </div>
 
               {/* Horário de Verão */}
-              <FormField
+              <ToggleGroupField
                 control={form.control}
                 name="consider_daylight_saving"
-                render={({ field }) => (
-                  <FormItem className="mb-4 flex items-center space-x-2">
-                    <FormControl>
-                      <div className="flex items-center">
-                        <Checkbox
-                          checked={field.value}
-                          disabled={isPending}
-                          onCheckedChange={field.onChange}
-                        />
-                        <span className="ml-2">Considerar Horário de Verão</span>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
+                label="Considerar Horário de Verão"
+                disabled={isPending}
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -428,20 +243,20 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                   )}
                 />
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                 <FormField
                   control={form.control}
                   name="light_on_time_summer"
                   render={({ field }) => (
                     <FormItem>
-                      <Label className="font-bold">Horário para considerar ligada</Label>
+                      <Label className="font-bold">Horário para considerar ligada (Verão)</Label>
                       <FormControl>
                         <TimeInput
                           className="max-w-24"
                           value={field.value ?? undefined}
                           disabled={isPending}
                           onChange={(value) => {
-                            // if value is empty, set to null
                             if (!value) {
                               field.onChange(null);
                               return;
@@ -460,14 +275,13 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                   name="light_off_time_summer"
                   render={({ field }) => (
                     <FormItem>
-                      <Label className="font-bold">Horário para considerar desligada</Label>
+                      <Label className="font-bold">Horário para considerar desligada (Verão)</Label>
                       <FormControl>
                         <TimeInput
                           className="max-w-24"
                           value={field.value ?? undefined}
                           disabled={isPending}
                           onChange={(value) => {
-                            // if value is empty, set to null
                             if (!value) {
                               field.onChange(null);
                               return;
@@ -486,64 +300,18 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
 
               {/* Gerenciamento de Anomalias e Alertas */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                {/* Gerenciamento de Anomalias */}
-                <FormField
+                <ToggleGroupField
                   control={form.control}
                   name="manage_anomalies"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">Gerenciamento de anormalidades ativo?*</Label>
-                      <div className="mt-2 flex items-center space-x-2">
-                        <Toggle
-                          pressed={field.value === true}
-                          onPressedChange={(pressed: boolean) => pressed && field.onChange(1)}
-                          className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                          disabled={isPending}
-                        >
-                          Sim
-                        </Toggle>
-                        <Toggle
-                          pressed={field.value === false}
-                          onPressedChange={(pressed: boolean) => pressed && field.onChange(0)}
-                          className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                          disabled={isPending}
-                        >
-                          Não
-                        </Toggle>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Gerenciamento de anormalidades ativo?*"
+                  disabled={isPending}
                 />
 
-                {/* Gerenciamento de Alertas */}
-                <FormField
+                <ToggleGroupField
                   control={form.control}
                   name="manage_alerts"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">Gerenciamento de alertas ativo?*</Label>
-                      <div className="mt-2 flex items-center space-x-2">
-                        <Toggle
-                          pressed={field.value === true}
-                          onPressedChange={(pressed: boolean) => pressed && field.onChange(1)}
-                          className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                          disabled={isPending}
-                        >
-                          Sim
-                        </Toggle>
-                        <Toggle
-                          pressed={field.value === false}
-                          onPressedChange={(pressed: boolean) => pressed && field.onChange(0)}
-                          className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                          disabled={isPending}
-                        >
-                          Não
-                        </Toggle>
-                      </div>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+                  label="Gerenciamento de alertas ativo?*"
+                  disabled={isPending}
                 />
               </div>
             </div>
@@ -555,32 +323,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
           </div>
         </form>
       </Form>
-      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Erro</DialogTitle>
-          </DialogHeader>
-          <p>{errorMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setErrorMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog
-        open={!!successMessage}
-        onOpenChange={(open: boolean) => !open && setSuccessMessage('')}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Sucesso</DialogTitle>
-          </DialogHeader>
-          <p>{successMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setSuccessMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Diálogo de Mensagem gerenciado pelo contexto */}
     </Card>
   );
 }

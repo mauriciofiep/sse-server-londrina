@@ -22,11 +22,6 @@ export async function middleware(request: NextRequest) {
   // Redirecionar de HTTP para HTTPS em produção
   if (process.env.NODE_ENV === 'production') {
     if (request.headers.get('x-forwarded-proto') === 'http') {
-      // Logout e redirecionar para login
-      await fetch(`${hostUrl}/api/logout`, {
-        method: 'POST',
-      });
-
       const httpsUrl = new URL(request.url);
       httpsUrl.protocol = 'https:';
       return NextResponse.redirect(httpsUrl.toString(), 308);
@@ -59,9 +54,9 @@ export async function middleware(request: NextRequest) {
 
     if (result.reason === 'No permission') {
       // Sem permissão, redireciona para HOME
-      const homeUrl = new URL(ROUTES.HOME, request.url);
+      const unauthorizedUrl = new URL(ROUTES.UNAUTHORIZED, request.url);
 
-      return NextResponse.redirect(homeUrl);
+      return NextResponse.redirect(unauthorizedUrl);
     } else {
       // Logout e redirecionar para login
       await fetch(`${hostUrl}/api/logout`, {

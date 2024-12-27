@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +9,6 @@ import { useForm } from 'react-hook-form';
 import {
   Button,
   Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
   FormItem,
   FormField,
@@ -37,6 +32,7 @@ import { ROUTES } from '~/configs/routes';
 import { updateAction as updateComponentAction } from '~/app/actions/components';
 import { updateSchema } from '~/validations/components';
 import { EditComponentFormProps } from '~/interfaces/components';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -46,7 +42,7 @@ export function EditComponentForm({
   read_only = false,
 }: EditComponentFormProps) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState('');
+  const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
@@ -73,9 +69,11 @@ export function EditComponentForm({
       });
 
       if (!result.success) {
-        setErrorMessage(result.error || 'Erro ao atualizar componente');
+        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
         return;
       }
+      showSuccess('Sucesso', result.message || 'Atualizado com sucesso!');
+
       router.push(ROUTES.COMPONENTS);
     });
   }
@@ -189,8 +187,6 @@ export function EditComponentForm({
             )}
           />
 
-          {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-
           {read_only && (
             <div className="flex justify-end space-x-4">
               <Button
@@ -231,18 +227,6 @@ export function EditComponentForm({
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>
       </Form>
-
-      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Erro</DialogTitle>
-          </DialogHeader>
-          <p>{errorMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setErrorMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }

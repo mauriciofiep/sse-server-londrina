@@ -32,6 +32,7 @@ export function getPermissionForCurrentRoute(pathname: string): string | undefin
     } else {
       // Rota dinâmica: substituir :id por um regex que case com qualquer segmento
       const regexPath = path.replace(/:id/g, '[^/]+');
+
       // criar um regex para testar o pathname completo
       const regex = new RegExp(`^${regexPath}$`);
       if (regex.test(pathname)) {

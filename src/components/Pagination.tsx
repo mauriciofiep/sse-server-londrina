@@ -10,7 +10,7 @@ import {
   SelectValue,
   SelectContent,
   SelectItem,
-} from '@/components/ui'; // ajuste conforme seu path real
+} from '@/components/ui';
 
 export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: PaginationProps) {
   const [goToPage, setGoToPage] = useState(meta.current_page.toString());
@@ -25,10 +25,6 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
       onPageChange(pageNum);
     }
   }
-
-  // links de paginação (meta.links) contém anteriores, próximas e páginas numeradas
-  // ex: label: "&laquo; Anterior", label: "1", "2", ... "Próximo &raquo;"
-  // Podemos filtrar as páginas numéricas, caso queira, ou exibir todos.
 
   return (
     <div className="flex items-center justify-between mt-4">
