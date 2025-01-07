@@ -55,7 +55,11 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
   });
 
   async function onSubmit(values: FormValues) {
+    console.log('Valores a serem enviados:', values);
+
     startTransition(async () => {
+      console.log('Valores a serem enviados:', values);
+
       const newValues = {
         ...values,
         daylight_saving_start: values.daylight_saving_start

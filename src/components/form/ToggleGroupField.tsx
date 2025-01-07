@@ -30,16 +30,16 @@ const ToggleGroupField = <TFormValues extends FieldValues>({
           <FormControl>
             <div className="flex items-center space-x-2 mt-2">
               <Toggle
-                pressed={field.value === 1}
-                onPressedChange={(pressed: boolean) => pressed && field.onChange(1)}
+                pressed={field.value}
+                onPressedChange={(pressed: boolean) => pressed && field.onChange(true)}
                 className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
                 disabled={disabled}
               >
                 Sim
               </Toggle>
               <Toggle
-                pressed={field.value === 0}
-                onPressedChange={(pressed: boolean) => pressed && field.onChange(0)}
+                pressed={!field.value}
+                onPressedChange={(pressed: boolean) => pressed && field.onChange(false)}
                 className="data-[state=on]:bg-red-600 data-[state=on]:text-white transition-colors"
                 disabled={disabled}
               >
