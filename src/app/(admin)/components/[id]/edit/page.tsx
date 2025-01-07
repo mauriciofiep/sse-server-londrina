@@ -32,7 +32,7 @@ export default async function EditComponentPage({ params }: EditComponentPagePro
   return (
     <PageLayout
       title="Editar Componente"
-      description="Edite os dados do componente, altere o perfil e o status conforme necessário."
+      description="Edite os dados do componente, altere o tipo e o status conforme necessário."
     >
       <EditComponentForm component={component.data!} component_types={component_types} />
     </PageLayout>

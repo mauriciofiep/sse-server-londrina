@@ -64,6 +64,7 @@ export default function ProfilesPage() {
       <div className="flex items-center justify-between p-1 bg-white mt-4">
         <h1 className="font-bold text-lg">Listagem de Perfis</h1>
         <CreateButton
+          name="Novo Perfil"
           href={ROUTES.PROFILES_NEW}
           permission="create_profile" // Ajuste a permissão de acordo com sua lógica
         />

@@ -1,19 +1,23 @@
 // src/components/Authorize.tsx
 'use client';
 
-import { usePermissions } from '~/contexts/PermissionsContext';
+import { useProfile } from '~/contexts/ProfileContext';
 import { hasPermission } from '~/misc/permissions';
 import { AuthorizeProps } from '~/interfaces/authorize';
 
 export function Authorize({ permission, children }: AuthorizeProps) {
-  const permissions = usePermissions();
+  const profile = useProfile();
 
   // if permission is not defined, render children
   if (!permission) {
     return <>{children}</>;
   }
 
-  if (!hasPermission(permissions, permission)) {
+  if (!profile) {
+    return null;
+  }
+
+  if (!hasPermission(profile, permission)) {
     return null;
   }
 
