@@ -8,7 +8,7 @@ import { Header } from '~/components/layout/header';
 import { cookies } from 'next/headers';
 import { showAction as getUserMeAction } from '~/app/actions/user-me';
 import { showAction as getProfileAction } from '~/app/actions/profiles';
-import { PermissionsProvider } from '~/contexts/PermissionsContext';
+import { ProfileProvider } from '~/contexts/ProfileContext';
 import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 
@@ -51,7 +51,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     return <div>{responseProfile.error}</div>;
   }
 
-  const permissions = responseProfile.data!.permissions;
+  const profile = responseProfile.data!;
 
   return (
     <html lang="pt-BR">
@@ -59,7 +59,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <SidebarProvider defaultOpen={defaultOpen}>
           <AppSidebar activeButton={activeButton} />
           <div className="flex flex-1 flex-col">
-            <PermissionsProvider permissions={permissions}>
+            <ProfileProvider profile={profile}>
               {/* Cabeçalho */}
               <Header user={user} />
               <div className="m-4">
@@ -67,7 +67,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               </div>{' '}
               {/* Conteúdo principal */}
               <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
-            </PermissionsProvider>
+            </ProfileProvider>
           </div>
         </SidebarProvider>
       </body>

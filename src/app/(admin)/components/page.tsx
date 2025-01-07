@@ -93,6 +93,7 @@ export default function ComponentsPage() {
       <div className="flex items-center justify-between p-1 bg-white mt-4">
         <h1 className="font-bold text-lg">Listagem de Componentes</h1>
         <CreateButton
+          name="Novo Componente"
           href={ROUTES.COMPONENTS_NEW}
           permission="create_component" // Ajuste a permissão de acordo com sua lógica
         />

@@ -29,7 +29,7 @@ export default async function NewComponentPage() {
   return (
     <PageLayout
       title="Cadastro de Componente"
-      description="        Preencha os dados do componente e selecione um perfil."
+      description="Preencha os dados do componente e selecione um tipo."
     >
       <NewComponentForm component_types={component_types} />
     </PageLayout>
