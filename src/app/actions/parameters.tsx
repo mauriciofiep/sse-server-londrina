@@ -16,17 +16,20 @@ export async function updateAction(
   const { ...rest } = payload;
 
   // Chamar a API
-  const { statusCode, data, error } = await api<UpsertPlatformParametersResponse>(`/parameters/1`, {
-    method: 'PUT',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
+  const { statusCode, data, error, errors } = await api<UpsertPlatformParametersResponse>(
+    `/parameters/1`,
+    {
+      method: 'PUT',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(rest),
     },
-    body: JSON.stringify(rest),
-  });
+  );
 
   if (error) {
-    return { success: false, error, statusCode };
+    return { success: false, error, statusCode, errors };
   }
 
   if (statusCode === 200 && data) {

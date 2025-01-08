@@ -23,8 +23,14 @@ export const updateSchema = z
     max_connection_loss_time: positiveInt,
     proximity_radius: positiveInt,
 
-    light_on_time: z.string().regex(timeRegex, 'Formato inválido. Use HH:mm.'),
-    light_off_time: z.string().regex(timeRegex, 'Formato inválido. Use HH:mm.'),
+    light_on_time: z
+      .string()
+      .min(1, 'Este campo é obrigatório')
+      .regex(timeRegex, 'Formato inválido. Use HH:mm.'),
+    light_off_time: z
+      .string()
+      .min(1, 'Este campo é obrigatório')
+      .regex(timeRegex, 'Formato inválido. Use HH:mm.'),
     consider_daylight_saving: z
       .boolean()
       .refine((val) => val === true || val === false, 'Valor inválido'),

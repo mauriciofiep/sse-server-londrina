@@ -79,7 +79,7 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
         return {
           statusCode: response.status,
           error: errorData.message || 'Erro na requisição',
-          validationErrors: errorData.errors,
+          errors: errorData.errors,
         };
       }
 

@@ -5,8 +5,8 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 import MessageDialog from '~/components/MessageDialog';
 
 interface MessageDialogContextProps {
-  showError: (title: string, description: string) => void;
-  showSuccess: (title: string, description: string) => void;
+  showError: (title: string, description: string[]) => void;
+  showSuccess: (title: string, description: string[]) => void;
 }
 
 export const MessageDialogContext = createContext<MessageDialogContextProps | undefined>(undefined);
@@ -16,15 +16,15 @@ export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ child
     open: boolean;
     type: 'error' | 'success';
     title: string;
-    description: string;
+    description: string[];
   }>({
     open: false,
     type: 'success',
     title: '',
-    description: '',
+    description: [],
   });
 
-  const showError = (title: string, description: string) => {
+  const showError = (title: string, description: string[]) => {
     setDialogState({
       open: true,
       type: 'error',
@@ -33,7 +33,7 @@ export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ child
     });
   };
 
-  const showSuccess = (title: string, description: string) => {
+  const showSuccess = (title: string, description: string[]) => {
     setDialogState({
       open: true,
       type: 'success',

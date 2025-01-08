@@ -46,11 +46,18 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
         name: values.name,
         permissions: values.permissions,
       });
+
+      const msg = [] as string[];
+
       if (!result.success) {
-        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
+        msg.push(result.error || 'Ocorreu um erro desconhecido.');
+
+        showError('Erro', msg);
         return;
       }
-      showSuccess('Sucesso', result.message || 'Cadastrado com sucesso!');
+
+      msg.push(result.message || 'Cadastrado com sucesso!');
+      showSuccess('Sucesso', msg);
 
       router.push(ROUTES.PROFILES);
     });
