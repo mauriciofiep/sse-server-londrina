@@ -68,11 +68,17 @@ export function EditComponentForm({
         status: values.status,
       });
 
+      const msg = [] as string[];
+
       if (!result.success) {
-        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
+        msg.push(result.error || 'Ocorreu um erro desconhecido.');
+
+        showError('Erro', msg);
         return;
       }
-      showSuccess('Sucesso', result.message || 'Atualizado com sucesso!');
+
+      msg.push(result.message || 'Atualizados com sucesso!');
+      showSuccess('Sucesso', msg);
 
       router.push(ROUTES.COMPONENTS);
     });

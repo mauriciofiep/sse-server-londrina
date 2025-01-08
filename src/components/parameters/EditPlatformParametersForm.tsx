@@ -55,11 +55,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
   });
 
   async function onSubmit(values: FormValues) {
-    console.log('Valores a serem enviados:', values);
-
     startTransition(async () => {
-      console.log('Valores a serem enviados:', values);
-
       const newValues = {
         ...values,
         daylight_saving_start: values.daylight_saving_start
@@ -74,14 +70,24 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
 
       const result = await updateAction(newValues);
 
+      const msg = [] as string[];
+
       if (!result.success) {
-        console.error('Erro ao atualizar parâmetros:', result.error);
-        showError('Erro', result.error || 'Ocorreu um erro desconhecido.');
+        if (result.errors) {
+          Object.entries(result.errors).forEach(([key, value]) => {
+            form.setError(key as keyof FormValues, { message: value[0] });
+          });
+          return;
+        }
+
+        msg.push(result.error || 'Ocorreu um erro desconhecido.');
+
+        showError('Erro', msg);
         return;
       }
 
-      console.log('Parâmetros atualizados com sucesso!', result.message);
-      showSuccess('Sucesso', result.message || 'Parâmetros atualizados com sucesso!');
+      msg.push(result.message || 'Parâmetros atualizados com sucesso!');
+      showSuccess('Sucesso', msg);
     });
   }
 
@@ -175,6 +181,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                           value={field.value}
                           disabled={isPending}
                           onChange={(value) => field.onChange(value)}
+                          notNull
                         />
                       </FormControl>
                       <FormMessage />
@@ -194,6 +201,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                           value={field.value}
                           disabled={isPending}
                           onChange={(value) => field.onChange(value)}
+                          notNull
                         />
                       </FormControl>
                       <FormMessage />
@@ -260,13 +268,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                           className="max-w-24"
                           value={field.value ?? undefined}
                           disabled={isPending}
-                          onChange={(value) => {
-                            if (!value) {
-                              field.onChange(null);
-                              return;
-                            }
-                            field.onChange(value);
-                          }}
+                          onChange={field.onChange}
                         />
                       </FormControl>
                       <FormMessage />
@@ -285,13 +287,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                           className="max-w-24"
                           value={field.value ?? undefined}
                           disabled={isPending}
-                          onChange={(value) => {
-                            if (!value) {
-                              field.onChange(null);
-                              return;
-                            }
-                            field.onChange(value);
-                          }}
+                          onChange={field.onChange}
                         />
                       </FormControl>
                       <FormMessage />

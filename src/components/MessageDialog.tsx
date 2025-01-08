@@ -14,7 +14,7 @@ interface MessageDialogProps {
   open: boolean;
   type: 'error' | 'success';
   title: string;
-  description: string;
+  description: string[];
   onClose: () => void;
 }
 
@@ -35,7 +35,13 @@ const MessageDialog: React.FC<MessageDialogProps> = ({
         <DialogHeader>
           <DialogTitle className={titleClass}>{title}</DialogTitle>
         </DialogHeader>
-        <p>{description}</p>
+        <div className="p-4">
+          {description.map((desc, index) => (
+            <p key={index} className="mb-2">
+              {desc}
+            </p>
+          ))}
+        </div>
         <DialogFooter>
           <Button onClick={onClose}>Fechar</Button>
         </DialogFooter>
