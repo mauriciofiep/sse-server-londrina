@@ -6,6 +6,7 @@ import {
   UserPen,
   Users,
   ServerCog,
+  Lightbulb,
   LucideProps,
   Settings,
   Tv,
@@ -45,6 +46,12 @@ export const items: MenuItem[] = [
     url: ROUTES.COMPONENTS,
     icon: ServerCog,
     permission: 'view_component',
+  },
+  {
+    title: 'Luminárias',
+    url: ROUTES.LUMINAIRES,
+    icon: Lightbulb,
+    permission: 'view_lighting_model',
   },
   {
     title: 'Parâmetros',

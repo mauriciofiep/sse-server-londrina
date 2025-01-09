@@ -76,6 +76,30 @@ export const ROUTE_DEFINITIONS: Record<
     parent: '/components',
     permission: 'view_component',
   },
+  '/luminaires': {
+    path: '/luminaires',
+    label: 'Luminárias',
+    parent: '/',
+    permission: 'list_lighting_model',
+  },
+  '/luminaires/new': {
+    path: '/luminaires/new',
+    label: 'Nova Luminária',
+    parent: '/luminaires',
+    permission: 'create_lighting_model',
+  },
+  '/luminaires/:id/edit': {
+    path: '/luminaires/:id/edit',
+    label: 'Editar Luminária',
+    parent: '/luminaires',
+    permission: 'edit_lighting_model',
+  },
+  '/luminaires/:id': {
+    path: '/luminaires/:id',
+    label: 'Visualizar Luminária',
+    parent: '/luminaires',
+    permission: 'view_lighting_model',
+  },
   '/parameters/platform': {
     path: '/parameters/platform',
     label: 'Parâmetros da Plataforma',
