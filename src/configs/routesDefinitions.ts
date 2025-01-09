@@ -3,6 +3,7 @@ export const ROUTE_DEFINITIONS: Record<
   { path: string; label: string; parent?: string; permission?: string }
 > = {
   '/': { path: '/', label: 'Home' },
+  '/unauthorized': { path: '/unauthorized', label: '' },
   '/login': { path: '/login', label: 'Login' },
   '/forgot-password': { path: '/forgot-password', label: 'Esqueceu a Senha' },
   '/reset-password': { path: '/reset-password', label: 'Redefinir Senha', parent: '/' },
@@ -74,6 +75,18 @@ export const ROUTE_DEFINITIONS: Record<
     label: 'Visualizar Componente',
     parent: '/components',
     permission: 'view_component',
+  },
+  '/parameters/platform': {
+    path: '/parameters/platform',
+    label: 'Parâmetros da Plataforma',
+    parent: '/',
+    permission: 'config_platform_parameters',
+  },
+  '/parameters/telegestao': {
+    path: '/parameters/telegestao',
+    label: 'Parâmetros de Telegestão',
+    parent: '/',
+    permission: 'view_parameters_telemanagement',
   },
 
   '/map': { path: '/map', label: 'Mapa', parent: '/' },

@@ -2,6 +2,7 @@
 
 export type StaticRoutes = {
   HOME: string;
+  UNAUTHORIZED: string;
   LOGIN: string;
   FORGOT_PASSWORD: string;
   MAP: string;
@@ -31,6 +32,7 @@ export type DynamicRoutes = {
 export const ROUTES: StaticRoutes & DynamicRoutes = {
   // Rotas Estáticas
   HOME: '/',
+  UNAUTHORIZED: '/unauthorized',
   LOGIN: '/login',
   FORGOT_PASSWORD: '/forgot-password',
   MAP: '/map',
@@ -41,7 +43,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   USERS_ME: '/me',
   COMPONENTS: '/components',
   COMPONENTS_NEW: '/components/new',
-  PARAMETERS_PLATFORMA: '/parameters/platforma',
+  PARAMETERS_PLATFORMA: '/parameters/platform',
   PARAMETERS_TELEGESTAO: '/parameters/telegestao',
 
   // Rotas Dinâmicas
