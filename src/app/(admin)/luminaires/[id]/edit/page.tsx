@@ -1,40 +1,35 @@
-import { showAction as getComponentAction, listTypes } from '~/app/actions/components';
+import { showAction as getComponentAction } from '~/app/actions/luminaires';
 import { ROUTES } from '~/configs/routes';
-import { EditComponentForm } from '@/components/components/EditComponentForm';
-import { EditComponentPageProps } from '~/interfaces/components';
+import { EditLuminaireForm } from '@/components/luminaires/EditLuminaireForm';
+import { EditLuminairePageProps } from '~/interfaces/luminaires';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
 
-export default async function EditComponentPage({ params }: EditComponentPageProps) {
-  const componentId = Number(params.id);
+export default async function EditComponentPage({ params }: EditLuminairePageProps) {
+  const id = Number(params.id);
 
-  const component_typesResult = await listTypes();
-  const componentResult = await getComponentAction(componentId);
+  const result = await getComponentAction(id);
 
-  const component_types = component_typesResult.data?.data || [];
-  const component = componentResult.data!; // dados do componente obtidos
+  const luminaire = result.data!; // dados obtidos
 
-  if (!component_typesResult.success || !componentResult.success) {
+  if (!result.success) {
     return (
       <PageLayout
-        title="Editar Componente"
-        description="Não foi possível carregar os dados para editar o componente."
+        title="Editar Luminária"
+        description="Não foi possível carregar os dados para editar a luminária."
       >
         <ErrorCard
           title="Erro ao buscar dados"
-          errorMessage={component_typesResult.error || componentResult.error}
-          backRoute={ROUTES.COMPONENTS}
+          errorMessage={result.error}
+          backRoute={ROUTES.LUMINAIRES}
         />
       </PageLayout>
     );
   }
 
   return (
-    <PageLayout
-      title="Editar Componente"
-      description="Edite os dados do componente, altere o tipo e o status conforme necessário."
-    >
-      <EditComponentForm component={component.data!} component_types={component_types} />
+    <PageLayout title="Editar Luminária" description="Edite os dados da luminária.">
+      <EditLuminaireForm luminaire={luminaire.data!} />
     </PageLayout>
   );
 }
