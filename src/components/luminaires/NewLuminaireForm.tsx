@@ -19,6 +19,8 @@ import {
   LoadingSpinner,
   Textarea,
 } from '@/components/ui';
+import NumericInputField from '@/components/form/NumericInputField';
+
 import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/luminaires';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
@@ -76,21 +78,99 @@ export function NewLuminaireForm() {
                 </FormItem>
               )}
             />
-          </div>
 
-          <FormField
-            control={form.control}
-            name="additional_information"
-            render={({ field }) => (
-              <FormItem>
-                <Label htmlFor="additional_information">Informações Complementares</Label>
-                <FormControl>
-                  <Textarea id="additional_information" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <div className="grid grid-cols-2">
+              <div>
+                <Label>Tensão de Entrada (V)*</Label>
+
+                <div className="grid grid-cols-3 ">
+                  <NumericInputField
+                    control={form.control}
+                    name="minimum_input_voltage"
+                    placeholder="Min."
+                    disabled={isPending}
+                  />
+                  <NumericInputField
+                    control={form.control}
+                    name="maximum_input_voltage"
+                    placeholder="Max."
+                    disabled={isPending}
+                  />
+                  <div></div>
+                </div>
+              </div>
+
+              <div>
+                <Label>Corrente de Entrada (mA)*</Label>
+                <div className="grid grid-cols-3">
+                  <NumericInputField
+                    control={form.control}
+                    name="minimum_input_current"
+                    placeholder="Min."
+                    disabled={isPending}
+                  />
+                  <NumericInputField
+                    control={form.control}
+                    name="maximum_input_current"
+                    placeholder="Max."
+                    disabled={isPending}
+                  />
+                  <div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="additional_information"
+              render={({ field }) => (
+                <FormItem>
+                  <Label htmlFor="additional_information">Informações Complementares</Label>
+                  <FormControl>
+                    <Textarea className="min-h-[150px]" id="additional_information" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-rows-2 items-end">
+              <div className="grid grid-cols-3">
+                <NumericInputField
+                  control={form.control}
+                  name="potency"
+                  label="Potência (W)*"
+                  placeholder="Min."
+                  disabled={isPending}
+                />
+
+                <Label>
+                  <Label className="font-bold text-red-600">ATENÇÃO: </Label>
+                  Os valores a serem informados devem ser os indicados na ficha técnica do
+                  fabricante.
+                </Label>
+                <div></div>
+              </div>
+              <FormField
+                control={form.control}
+                name="representative_color"
+                render={({ field }) => (
+                  <FormItem className="items-end">
+                    <Label htmlFor="representative_color">Cor para aparecer no mapa*</Label>
+                    <FormControl>
+                      <Input
+                        id="representative_color"
+                        placeholder="Digite o modelo da luminária"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </div>
 
           <div className="flex justify-end space-x-4 mt-8">
             <Button

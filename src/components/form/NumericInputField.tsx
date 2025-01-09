@@ -7,7 +7,8 @@ import { Control, FieldPath, FieldValues } from 'react-hook-form';
 interface NumericInputFieldProps<TFormValues extends FieldValues> {
   control: Control<TFormValues>;
   name: FieldPath<TFormValues>;
-  label: string;
+  label?: string;
+  placeholder?: string;
   unit?: string;
   disabled?: boolean;
   className?: string;
@@ -17,6 +18,7 @@ const NumericInputField = <TFormValues extends FieldValues>({
   control,
   name,
   label,
+  placeholder,
   unit,
   disabled = false,
   className,
@@ -27,7 +29,7 @@ const NumericInputField = <TFormValues extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem className={className}>
-          <Label className="font-bold">{label}</Label>
+          <Label>{label}</Label>
           <FormControl>
             <div className="flex items-center">
               <Input
@@ -35,6 +37,7 @@ const NumericInputField = <TFormValues extends FieldValues>({
                 {...field}
                 className="max-w-24"
                 disabled={disabled}
+                placeholder={placeholder}
                 onChange={(e) => {
                   const value = parseInt(e.target.value, 10);
                   if (Number.isNaN(value)) {
