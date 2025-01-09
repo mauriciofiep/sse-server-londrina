@@ -1,6 +1,17 @@
 // Menu items.
 
-import { Home, Map, UserPen, Users, ServerCog, LucideProps } from 'lucide-react';
+import {
+  Home,
+  Map,
+  UserPen,
+  Users,
+  ServerCog,
+  Lightbulb,
+  LucideProps,
+  Settings,
+  Tv,
+  Lock,
+} from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
 
@@ -35,6 +46,32 @@ export const items: MenuItem[] = [
     url: ROUTES.COMPONENTS,
     icon: ServerCog,
     permission: 'view_component',
+  },
+  {
+    title: 'Luminárias',
+    url: ROUTES.LUMINAIRES,
+    icon: Lightbulb,
+    permission: 'view_lighting_model',
+  },
+  {
+    title: 'Parâmetros',
+    url: '',
+    icon: Settings,
+    permission: 'config_platform_parameters',
+    subItems: [
+      {
+        title: 'Telegestão',
+        url: ROUTES.PARAMETERS_TELEGESTAO,
+        icon: Tv,
+        permission: 'view_parameters_telemanagement',
+      },
+      {
+        title: 'Plataforma',
+        url: ROUTES.PARAMETERS_PLATFORMA,
+        icon: Lock,
+        permission: 'config_platform_parameters',
+      },
+    ],
   },
   {
     title: 'Mapa',

@@ -1,5 +1,5 @@
 // src/utils/permissions.ts
-import { Permission } from '~/interfaces/profiles';
+import { Profile } from '~/interfaces/profiles';
 import { ROUTE_DEFINITIONS } from '~/configs/routesDefinitions';
 import { NextRequest } from 'next/server';
 import { User } from '~/interfaces/users';
@@ -13,9 +13,12 @@ interface AuthCheckResult {
   reason?: string;
 }
 
-export function hasPermission(permissions: Permission[] | null, perm: string) {
-  if (!permissions) return false;
-  return permissions.some((p) => p.name === perm);
+export function hasPermission(profile: Profile, perm: string) {
+  if (!profile) return false;
+
+  if (profile.name === 'Admin') return true;
+
+  return profile.permissions.some((p) => p.name === perm);
 }
 
 export function getPermissionForCurrentRoute(pathname: string): string | undefined {
@@ -32,6 +35,7 @@ export function getPermissionForCurrentRoute(pathname: string): string | undefin
     } else {
       // Rota dinâmica: substituir :id por um regex que case com qualquer segmento
       const regexPath = path.replace(/:id/g, '[^/]+');
+
       // criar um regex para testar o pathname completo
       const regex = new RegExp(`^${regexPath}$`);
       if (regex.test(pathname)) {
@@ -76,8 +80,8 @@ export async function checkAuthorizationForRoute(request: NextRequest): Promise<
     return { authorized: false, permissionNeeded, reason: 'Failed to fetch profile' };
   }
 
-  const permissions = responseProfile.data!.permissions;
-  if (!hasPermission(permissions, permissionNeeded)) {
+  const profile = responseProfile.data!;
+  if (!hasPermission(profile, permissionNeeded)) {
     return { authorized: false, permissionNeeded, reason: 'No permission' };
   }
 

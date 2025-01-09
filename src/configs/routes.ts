@@ -2,6 +2,7 @@
 
 export type StaticRoutes = {
   HOME: string;
+  UNAUTHORIZED: string;
   LOGIN: string;
   FORGOT_PASSWORD: string;
   MAP: string;
@@ -12,6 +13,8 @@ export type StaticRoutes = {
   USERS_ME: string;
   COMPONENTS: string;
   COMPONENTS_NEW: string;
+  LUMINAIRES: string;
+  LUMINAIRES_NEW: string;
   PARAMETERS_PLATFORMA: string;
   PARAMETERS_TELEGESTAO: string;
 };
@@ -26,11 +29,14 @@ export type DynamicRoutes = {
   USERS_SHOW: (id: number | string) => string;
   COMPONENTS_EDIT: (id: number | string) => string;
   COMPONENTS_SHOW: (id: number | string) => string;
+  LUMINAIRES_EDIT: (id: number | string) => string;
+  LUMINAIRES_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
   // Rotas Estáticas
   HOME: '/',
+  UNAUTHORIZED: '/unauthorized',
   LOGIN: '/login',
   FORGOT_PASSWORD: '/forgot-password',
   MAP: '/map',
@@ -41,7 +47,9 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   USERS_ME: '/me',
   COMPONENTS: '/components',
   COMPONENTS_NEW: '/components/new',
-  PARAMETERS_PLATFORMA: '/parameters/platforma',
+  LUMINAIRES: '/luminaires',
+  LUMINAIRES_NEW: '/luminaires/new',
+  PARAMETERS_PLATFORMA: '/parameters/platform',
   PARAMETERS_TELEGESTAO: '/parameters/telegestao',
 
   // Rotas Dinâmicas
@@ -56,4 +64,6 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   USERS_SHOW: (id: number | string) => `/users/${encodeURIComponent(id)}`,
   COMPONENTS_EDIT: (id: number | string) => `/components/${encodeURIComponent(id)}/edit`,
   COMPONENTS_SHOW: (id: number | string) => `/components/${encodeURIComponent(id)}`,
+  LUMINAIRES_EDIT: (id: number | string) => `/luminaires/${encodeURIComponent(id)}/edit`,
+  LUMINAIRES_SHOW: (id: number | string) => `/luminaires/${encodeURIComponent(id)}`,
 };

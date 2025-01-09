@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +9,6 @@ import { useForm } from 'react-hook-form';
 import {
   Button,
   Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
   FormItem,
   FormField,
@@ -34,12 +29,13 @@ import {
 import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/components';
 import { NewComponentFormProps } from '~/interfaces/components';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 type FormValues = z.infer<typeof createSchema>;
 
 export function NewComponentForm({ component_types }: NewComponentFormProps) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState('');
+  const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
@@ -59,10 +55,18 @@ export function NewComponentForm({ component_types }: NewComponentFormProps) {
         component_type_id: values.component_type_id,
       });
 
+      const msg = [] as string[];
+
       if (!result.success) {
-        setErrorMessage(result.error || 'Erro ao criar componente');
+        msg.push(result.error || 'Ocorreu um erro desconhecido.');
+
+        showError('Erro', msg);
         return;
       }
+
+      msg.push(result.message || 'Cadastrado com sucesso!');
+      showSuccess('Sucesso', msg);
+
       router.push(ROUTES.COMPONENTS);
     });
   }
@@ -132,8 +136,6 @@ export function NewComponentForm({ component_types }: NewComponentFormProps) {
             )}
           />
 
-          {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-
           <div className="flex justify-end space-x-4 mt-8">
             <Button
               variant="outline"
@@ -151,18 +153,6 @@ export function NewComponentForm({ component_types }: NewComponentFormProps) {
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>
       </Form>
-
-      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Erro</DialogTitle>
-          </DialogHeader>
-          <p>{errorMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setErrorMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }

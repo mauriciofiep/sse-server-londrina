@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -9,11 +9,6 @@ import { useForm } from 'react-hook-form';
 import {
   Button,
   Card,
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
   Form,
   FormItem,
   FormField,
@@ -36,12 +31,13 @@ import { ROUTES } from '~/configs/routes';
 import { updateAction as updateUserAction } from '~/app/actions/users';
 import { updateUserSchema } from '~/validations/users';
 import { EditUserFormProps } from '~/interfaces/users';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 type FormValues = z.infer<typeof updateUserSchema>;
 
 export function EditUserForm({ userData, profiles, readOnly = false }: EditUserFormProps) {
   const router = useRouter();
-  const [errorMessage, setErrorMessage] = useState('');
+  const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
@@ -67,10 +63,18 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
         status: values.status,
       });
 
+      const msg = [] as string[];
+
       if (!result.success) {
-        setErrorMessage(result.error || 'Erro ao atualizar usuário');
+        msg.push(result.error || 'Ocorreu um erro desconhecido.');
+
+        showError('Erro', msg);
         return;
       }
+
+      msg.push(result.message || 'Atualizados com sucesso!');
+      showSuccess('Sucesso', msg);
+
       router.push(ROUTES.USERS);
     });
   }
@@ -185,8 +189,6 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
             />
           </div>
 
-          {errorMessage && <p className="text-red-500">{errorMessage}</p>}
-
           {readOnly && (
             <div className="flex justify-end space-x-4">
               <Button
@@ -227,18 +229,6 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>
       </Form>
-
-      <Dialog open={!!errorMessage} onOpenChange={(open: boolean) => !open && setErrorMessage('')}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Erro</DialogTitle>
-          </DialogHeader>
-          <p>{errorMessage}</p>
-          <DialogFooter>
-            <Button onClick={() => setErrorMessage('')}>Fechar</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </Card>
   );
 }
