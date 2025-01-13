@@ -19,7 +19,7 @@ import {
   LoadingSpinner,
   Textarea,
 } from '@/components/ui';
-import FloatInputField from '@/components/form/FloatInputField';
+import NumericInputField from '@/components/form/NumericInputField';
 
 import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/luminaires';
@@ -85,13 +85,13 @@ export function NewLuminaireForm() {
                 <Label>Tensão de Entrada (V)*</Label>
 
                 <div className="grid grid-cols-3 ">
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="minimum_input_voltage"
                     placeholder="Min."
                     disabled={isPending}
                   />
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="maximum_input_voltage"
                     placeholder="Max."
@@ -104,13 +104,13 @@ export function NewLuminaireForm() {
               <div>
                 <Label>Corrente de Entrada (mA)*</Label>
                 <div className="grid grid-cols-3">
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="minimum_input_current"
                     placeholder="Min."
                     disabled={isPending}
                   />
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="maximum_input_current"
                     placeholder="Max."
@@ -138,7 +138,7 @@ export function NewLuminaireForm() {
 
             <div>
               <div className="grid grid-cols-3 items-start min-h-[112px]">
-                <FloatInputField
+                <NumericInputField
                   control={form.control}
                   name="potency"
                   label="Potência (W)*"

@@ -27,6 +27,8 @@ export default async function EditComponentPage({ params }: EditLuminairePagePro
     );
   }
 
+  console.log(luminaire);
+
   return (
     <PageLayout title="Editar Luminária" description="Edite os dados da luminária.">
       <EditLuminaireForm luminaire={luminaire.data!} />

@@ -26,7 +26,8 @@ import { updateSchema } from '~/validations/luminaires';
 import { EditLuminaireFormProps } from '~/interfaces/luminaires';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import ColorPickerField from '../form/ColorPickerField';
-import FloatInputField from '../form/FloatInputField';
+import NumericInputField from '../form/NumericInputField';
+import { StatusToggleField } from '../form/StatusToggleField';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -38,8 +39,7 @@ export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminair
   const form = useForm<FormValues>({
     resolver: zodResolver(updateSchema),
     defaultValues: {
-      model: luminaire.model,
-      additional_information: luminaire.additional_information,
+      ...luminaire,
       status: luminaire.status === 1 ? 1 : 0,
     },
   });
@@ -107,13 +107,13 @@ export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminair
                 <Label>Tensão de Entrada (V)*</Label>
 
                 <div className="grid grid-cols-3 ">
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="minimum_input_voltage"
                     placeholder="Min."
                     disabled={isPending || read_only}
                   />
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="maximum_input_voltage"
                     placeholder="Max."
@@ -126,13 +126,13 @@ export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminair
               <div>
                 <Label>Corrente de Entrada (mA)*</Label>
                 <div className="grid grid-cols-3">
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="minimum_input_current"
                     placeholder="Min."
                     disabled={isPending || read_only}
                   />
-                  <FloatInputField
+                  <NumericInputField
                     control={form.control}
                     name="maximum_input_current"
                     placeholder="Max."
@@ -165,7 +165,7 @@ export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminair
 
             <div>
               <div className="grid grid-cols-3 items-start min-h-[112px]">
-                <FloatInputField
+                <NumericInputField
                   control={form.control}
                   name="potency"
                   label="Potência (W)*"
@@ -197,6 +197,14 @@ export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminair
                 </div>
               )}
             </div>
+
+            {/* Status - Ativo/Inativo */}
+            <StatusToggleField
+              control={form.control}
+              name="status"
+              readOnly={read_only}
+              isPending={isPending}
+            />
           </div>
 
           {read_only && (

@@ -1,5 +1,3 @@
-// components/form/NumericInputField.tsx
-
 import React from 'react';
 import { FormField, FormItem, Label, FormControl, Input, FormMessage } from '@/components/ui';
 import { Control, FieldPath, FieldValues } from 'react-hook-form';
@@ -12,6 +10,8 @@ interface NumericInputFieldProps<TFormValues extends FieldValues> {
   unit?: string;
   disabled?: boolean;
   className?: string;
+  step?: string | number;
+  integer?: boolean;
 }
 
 const NumericInputField = <TFormValues extends FieldValues>({
@@ -22,6 +22,8 @@ const NumericInputField = <TFormValues extends FieldValues>({
   unit,
   disabled = false,
   className,
+  step = 'any',
+  integer = false,
 }: NumericInputFieldProps<TFormValues>) => {
   return (
     <FormField
@@ -29,17 +31,25 @@ const NumericInputField = <TFormValues extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem className={className}>
-          <Label>{label}</Label>
+          {label && <Label>{label}</Label>}
           <FormControl>
             <div className="flex items-center">
               <Input
                 type="number"
+                step={step}
                 {...field}
                 className="max-w-24"
                 disabled={disabled}
                 placeholder={placeholder}
                 onChange={(e) => {
-                  const value = parseInt(e.target.value, 10);
+                  let value = 0;
+
+                  if (integer) {
+                    value = parseInt(e.target.value, 10);
+                  } else {
+                    value = parseFloat(e.target.value);
+                  }
+
                   if (Number.isNaN(value)) {
                     field.onChange('');
                     return;
