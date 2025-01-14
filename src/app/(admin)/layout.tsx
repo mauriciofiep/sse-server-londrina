@@ -56,10 +56,10 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   return (
     <html lang="pt-BR">
       <body className="flex h-screen overflow-hidden">
-        <SidebarProvider defaultOpen={defaultOpen}>
-          <AppSidebar activeButton={activeButton} />
-          <div className="flex flex-1 flex-col">
-            <ProfileProvider profile={profile}>
+        <ProfileProvider profile={profile}>
+          <SidebarProvider defaultOpen={defaultOpen}>
+            <AppSidebar activeButton={activeButton} />
+            <div className="flex flex-1 flex-col">
               {/* Cabeçalho */}
               <Header user={user} />
               <div className="m-4">
@@ -67,9 +67,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               </div>{' '}
               {/* Conteúdo principal */}
               <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
-            </ProfileProvider>
-          </div>
-        </SidebarProvider>
+            </div>
+          </SidebarProvider>
+        </ProfileProvider>
       </body>
     </html>
   );
