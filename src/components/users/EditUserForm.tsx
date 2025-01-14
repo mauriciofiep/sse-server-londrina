@@ -24,7 +24,6 @@ import {
   SelectGroup,
   SelectLabel,
   SelectItem,
-  Toggle,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
@@ -32,6 +31,7 @@ import { updateAction as updateUserAction } from '~/app/actions/users';
 import { updateUserSchema } from '~/validations/users';
 import { EditUserFormProps } from '~/interfaces/users';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { StatusToggleField } from '../form/StatusToggleField';
 
 type FormValues = z.infer<typeof updateUserSchema>;
 
@@ -155,37 +155,11 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
             />
 
             {/* Status - Ativo/Inativo */}
-            <FormField
+            <StatusToggleField
               control={form.control}
               name="status"
-              render={({ field }) => (
-                <FormItem>
-                  <Label>Status*</Label>
-                  <div className="mt-2 flex items-center space-x-2">
-                    <Toggle
-                      pressed={field.value === 1}
-                      onPressedChange={(pressed: boolean) =>
-                        !readOnly && pressed && field.onChange(1)
-                      }
-                      className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                      disabled={readOnly || isPending}
-                    >
-                      Ativo
-                    </Toggle>
-                    <Toggle
-                      pressed={field.value === 0}
-                      onPressedChange={(pressed: boolean) =>
-                        !readOnly && pressed && field.onChange(0)
-                      }
-                      className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                      disabled={readOnly || isPending}
-                    >
-                      Inativo
-                    </Toggle>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
+              readOnly={readOnly}
+              isPending={isPending}
             />
           </div>
 
