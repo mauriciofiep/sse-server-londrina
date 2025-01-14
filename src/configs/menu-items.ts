@@ -54,17 +54,17 @@ export const items: MenuItem[] = [
     permission: 'view_lighting_model',
   },
   {
+    title: 'Módulo Telegestão',
+    url: ROUTES.MODULES,
+    icon: Tv,
+    permission: 'view_management_module',
+  },
+  {
     title: 'Parâmetros',
     url: '',
     icon: Settings,
     permission: 'config_platform_parameters',
     subItems: [
-      {
-        title: 'Telegestão',
-        url: ROUTES.PARAMETERS_TELEGESTAO,
-        icon: Tv,
-        permission: 'view_parameters_telemanagement',
-      },
       {
         title: 'Plataforma',
         url: ROUTES.PARAMETERS_PLATFORMA,
