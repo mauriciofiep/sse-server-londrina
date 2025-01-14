@@ -5,7 +5,7 @@ import { EditComponentPageProps } from '~/interfaces/components';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
 
-export default async function EditComponentPage({ params }: EditComponentPageProps) {
+export default async function ViewComponentPage({ params }: EditComponentPageProps) {
   const componentId = Number(params.id);
 
   const component_typesResult = await listTypes();

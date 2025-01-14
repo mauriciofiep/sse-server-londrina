@@ -17,30 +17,21 @@ import {
   Input,
   Label,
   LoadingSpinner,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectGroup,
-  SelectLabel,
-  SelectItem,
-  Toggle,
   Textarea,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { updateAction as updateComponentAction } from '~/app/actions/components';
-import { updateSchema } from '~/validations/components';
-import { EditComponentFormProps } from '~/interfaces/components';
+import { updateAction as updateComponentAction } from '~/app/actions/luminaires';
+import { updateSchema } from '~/validations/luminaires';
+import { EditLuminaireFormProps } from '~/interfaces/luminaires';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import ColorPickerField from '../form/ColorPickerField';
+import NumericInputField from '../form/NumericInputField';
+import { StatusToggleField } from '../form/StatusToggleField';
 
 type FormValues = z.infer<typeof updateSchema>;
 
-export function EditComponentForm({
-  component,
-  component_types,
-  read_only = false,
-}: EditComponentFormProps) {
+export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminaireFormProps) {
   const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
@@ -48,10 +39,8 @@ export function EditComponentForm({
   const form = useForm<FormValues>({
     resolver: zodResolver(updateSchema),
     defaultValues: {
-      name: component.name,
-      additional_information: component.additional_information,
-      component_type_id: component.component_type_id,
-      status: component.status === 1 ? 1 : 0,
+      ...luminaire,
+      status: luminaire.status === 1 ? 1 : 0,
     },
   });
 
@@ -61,10 +50,15 @@ export function EditComponentForm({
     }
 
     startTransition(async () => {
-      const result = await updateComponentAction(component.id, {
-        name: values.name,
+      const result = await updateComponentAction(luminaire.id, {
+        model: values.model,
+        minimum_input_voltage: values.minimum_input_voltage,
+        maximum_input_voltage: values.maximum_input_voltage,
+        minimum_input_current: values.minimum_input_current,
+        maximum_input_current: values.maximum_input_current,
+        potency: values.potency,
+        representative_color: values.representative_color,
         additional_information: values.additional_information,
-        component_type_id: values.component_type_id,
         status: values.status,
       });
 
@@ -80,7 +74,7 @@ export function EditComponentForm({
       msg.push(result.message || 'Atualizados com sucesso!');
       showSuccess('Sucesso', msg);
 
-      router.push(ROUTES.COMPONENTS);
+      router.push(ROUTES.LUMINAIRES);
     });
   }
 
@@ -91,114 +85,134 @@ export function EditComponentForm({
           <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
-              name="component_type_id"
+              name="model"
               render={({ field }) => (
                 <FormItem>
-                  <Label htmlFor="component_type">Tipo*</Label>
-                  <FormControl>
-                    <Select
-                      onValueChange={(val: string) => field.onChange(Number(val))}
-                      value={field.value === 0 ? '' : field.value.toString()}
-                      disabled={read_only || isPending}
-                    >
-                      <SelectTrigger id="component_type" className="mt-2">
-                        <SelectValue placeholder="Selecione o Tipo" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>Perfis</SelectLabel>
-                          {component_types.map((p) => (
-                            <SelectItem key={p.id} value={p.id.toString()}>
-                              {p.name}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <Label htmlFor="name">Nome*</Label>
+                  <Label htmlFor="model">Modelo*</Label>
                   <FormControl>
                     <Input
-                      id="name"
-                      placeholder="Digite o nome"
+                      id="model"
+                      placeholder="Digite o modelo da luminária"
                       {...field}
-                      disabled={read_only || isPending}
+                      disabled={isPending || read_only}
                     />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          </div>
 
-          <FormField
-            control={form.control}
-            name="additional_information"
-            render={({ field }) => (
-              <FormItem>
-                <Label htmlFor="additional_information">Informações Complementares</Label>
-                <FormControl>
-                  <Textarea
-                    id="additional_information"
-                    {...field}
-                    disabled={read_only || isPending}
+            <div className="grid grid-cols-2">
+              <div>
+                <Label>Tensão de Entrada (V)*</Label>
+
+                <div className="grid grid-cols-3 ">
+                  <NumericInputField
+                    control={form.control}
+                    name="minimum_input_voltage"
+                    placeholder="Min."
+                    disabled={isPending || read_only}
                   />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Status - Ativo/Inativo */}
-          <FormField
-            control={form.control}
-            name="status"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Status*</Label>
-                <div className="mt-2 flex items-center space-x-2">
-                  <Toggle
-                    pressed={field.value === 1}
-                    onPressedChange={(pressed: boolean) =>
-                      !read_only && pressed && field.onChange(1)
-                    }
-                    className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                    disabled={read_only || isPending}
-                  >
-                    Ativo
-                  </Toggle>
-                  <Toggle
-                    pressed={field.value === 0}
-                    onPressedChange={(pressed: boolean) =>
-                      !read_only && pressed && field.onChange(0)
-                    }
-                    className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                    disabled={read_only || isPending}
-                  >
-                    Inativo
-                  </Toggle>
+                  <NumericInputField
+                    control={form.control}
+                    name="maximum_input_voltage"
+                    placeholder="Max."
+                    disabled={isPending || read_only}
+                  />
+                  <div></div>
                 </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+              </div>
+
+              <div>
+                <Label>Corrente de Entrada (mA)*</Label>
+                <div className="grid grid-cols-3">
+                  <NumericInputField
+                    control={form.control}
+                    name="minimum_input_current"
+                    placeholder="Min."
+                    disabled={isPending || read_only}
+                  />
+                  <NumericInputField
+                    control={form.control}
+                    name="maximum_input_current"
+                    placeholder="Max."
+                    disabled={isPending || read_only}
+                  />
+                  <div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <FormField
+              control={form.control}
+              name="additional_information"
+              render={({ field }) => (
+                <FormItem>
+                  <Label htmlFor="additional_information">Informações Complementares</Label>
+                  <FormControl>
+                    <Textarea
+                      className="min-h-[368px]"
+                      id="additional_information"
+                      {...field}
+                      disabled={isPending || read_only}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div>
+              <div className="grid grid-cols-3 items-start min-h-[112px]">
+                <NumericInputField
+                  control={form.control}
+                  name="potency"
+                  label="Potência (W)*"
+                  placeholder="Min."
+                  disabled={isPending || read_only}
+                />
+
+                <Label className="leading-6">
+                  <Label className="font-bold text-red-600">ATENÇÃO: </Label>
+                  Os valores a serem informados devem ser os indicados na ficha técnica do
+                  fabricante.
+                </Label>
+                <div></div>
+              </div>
+              {!read_only && (
+                <ColorPickerField
+                  control={form.control}
+                  name="representative_color"
+                  label="Cor para aparecer no mapa*"
+                />
+              )}
+              {read_only && (
+                <div>
+                  <Label>Cor para aparecer no mapa*</Label>
+                  <div
+                    className="w-6 h-6 rounded-full"
+                    style={{ backgroundColor: luminaire.representative_color }}
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Status - Ativo/Inativo */}
+            <StatusToggleField
+              control={form.control}
+              name="status"
+              readOnly={read_only}
+              isPending={isPending}
+            />
+          </div>
 
           {read_only && (
             <div className="flex justify-end space-x-4">
               <Button
                 variant="outline"
                 type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS_EDIT(component.id))}
+                onClick={() => router.push(ROUTES.LUMINAIRES_EDIT(luminaire.id))}
                 disabled={isPending}
               >
                 Editar
@@ -207,7 +221,7 @@ export function EditComponentForm({
                 className="bg-green-600 text-white"
                 variant="outline"
                 type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS)}
+                onClick={() => router.push(ROUTES.LUMINAIRES)}
                 disabled={isPending}
               >
                 Voltar
@@ -219,7 +233,7 @@ export function EditComponentForm({
               <Button
                 variant="outline"
                 type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS)}
+                onClick={() => router.push(ROUTES.LUMINAIRES)}
                 disabled={isPending}
               >
                 Cancelar

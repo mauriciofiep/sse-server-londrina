@@ -1,0 +1,50 @@
+import React from 'react';
+import { Control, Path, FieldValues } from 'react-hook-form';
+import { FormField, FormItem, Label, Toggle, FormMessage } from '@/components/ui';
+
+interface StatusToggleFieldProps<TFieldValues extends FieldValues> {
+  control: Control<TFieldValues>;
+  name: Path<TFieldValues>;
+  readOnly?: boolean;
+  isPending?: boolean;
+  label?: string;
+}
+
+export function StatusToggleField<TFieldValues extends FieldValues>({
+  control,
+  name,
+  readOnly = false,
+  isPending = false,
+  label = 'Status*',
+}: StatusToggleFieldProps<TFieldValues>) {
+  return (
+    <FormField
+      control={control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <Label>{label}</Label>
+          <div className="mt-2 flex items-center space-x-2">
+            <Toggle
+              pressed={field.value === 1}
+              onPressedChange={(pressed: boolean) => !readOnly && pressed && field.onChange(1)}
+              className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
+              disabled={readOnly || isPending}
+            >
+              Ativo
+            </Toggle>
+            <Toggle
+              pressed={field.value === 0}
+              onPressedChange={(pressed: boolean) => !readOnly && pressed && field.onChange(0)}
+              className="data-[state=on]:bg-red-600 data-[state=on]:text-white transition-colors"
+              disabled={readOnly || isPending}
+            >
+              Inativo
+            </Toggle>
+          </div>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+}

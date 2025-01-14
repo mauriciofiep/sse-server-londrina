@@ -22,6 +22,8 @@ import {
 } from '@/components/ui';
 
 import { items } from '~/configs/menu-items';
+import { hasPermission } from '~/misc/permissions';
+import { useProfile } from '~/contexts/ProfileContext';
 
 interface AppSidebarProps {
   activeButton?: string;
@@ -34,6 +36,12 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
     // Definir cookie no cliente
     document.cookie = `sidebar:activeButton=${encodeURIComponent(title)}; path=/; max-age=31536000`;
   };
+
+  const profile = useProfile();
+
+  if (!profile) {
+    return null;
+  }
 
   return (
     <Sidebar>
@@ -56,6 +64,10 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
                 // Determina se esse item pai é o "ativo" levando em conta o activeButton
                 // ou se algum dos subitens está ativo.
                 const isActive = activeButton === item.title || subItemIsActive;
+
+                if (item.permission && !hasPermission(profile, item.permission)) {
+                  return null;
+                }
 
                 if (item.subItems?.length) {
                   // Item com subitens (COLLAPSIBLE)
@@ -111,7 +123,6 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
                     </Collapsible>
                   );
                 } else {
-                  // Item sem subitens (LINK normal)
                   return (
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton
@@ -119,9 +130,6 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
                         onClick={onClick(item.title)}
                         className={isActive ? 'bg-green-600 text-white' : ''}
                       >
-                        {/* Se for vazio, não renderiza <a>, 
-                            mas como seu exemplo tem rotas em todos exceto no item pai, 
-                            aqui ainda podemos manter a lógica normal. */}
                         {item.url ? (
                           <a href={item.url} className="inline-flex items-center gap-2">
                             <item.icon color="white" />

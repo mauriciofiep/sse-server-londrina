@@ -105,6 +105,8 @@ export default function LuminairesPage() {
             <TableHeader>
               <TableRow>
                 <TableHead className="w-[200px] font-semibold">Modelo</TableHead>
+                <TableHead className="w-[200px] font-semibold">Potência</TableHead>
+                <TableHead className="w-[200px] font-semibold">Cor</TableHead>
                 <TableHead className="w-[100px] font-semibold">Status</TableHead>
                 <TableHead className="w-[150px] font-semibold text-right">Operações</TableHead>
               </TableRow>
@@ -113,6 +115,13 @@ export default function LuminairesPage() {
               {luminaires.map((luminaire) => (
                 <TableRow key={luminaire.id}>
                   <TableCell>{luminaire.model}</TableCell>
+                  <TableCell>{luminaire.potency}W</TableCell>
+                  <TableCell>
+                    <div
+                      className="w-6 h-6 rounded-full"
+                      style={{ backgroundColor: luminaire.representative_color }}
+                    />
+                  </TableCell>
                   <TableCell>
                     {getStatusLabel(luminaire.status) === 'Ativo' ? (
                       <span className="text-green-600 font-semibold">Ativo</span>
