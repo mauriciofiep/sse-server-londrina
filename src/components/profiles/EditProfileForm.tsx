@@ -18,7 +18,6 @@ import {
   Label,
   Separator,
   Checkbox,
-  Toggle,
   LoadingSpinner,
 } from '@/components/ui';
 
@@ -28,6 +27,7 @@ import { updateAction as updateProfileAction } from '~/app/actions/profiles';
 import { EditProfileFormProps } from '~/interfaces/profiles';
 import { updateProfileSchema } from '~/validations/profiles';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { StatusToggleField } from '../form/StatusToggleField';
 
 type FormValues = z.infer<typeof updateProfileSchema>;
 
@@ -100,36 +100,14 @@ export function EditProfileForm({
               )}
             />
 
-            <FormField
+            {/* Status - Ativo/Inativo */}
+            <StatusToggleField
               control={form.control}
               name="status"
-              render={({ field }) => (
-                <FormItem className="flex-1">
-                  <Label>Status*</Label>
-                  <div className="mt-2 flex items-center space-x-2">
-                    <Toggle
-                      pressed={field.value === 1}
-                      onPressedChange={(pressed: boolean) => pressed && field.onChange(1)}
-                      className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                      disabled={readOnly}
-                    >
-                      Ativo
-                    </Toggle>
-                    <Toggle
-                      pressed={field.value === 0}
-                      onPressedChange={(pressed: boolean) => pressed && field.onChange(0)}
-                      className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                      disabled={readOnly}
-                    >
-                      Inativo
-                    </Toggle>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
+              readOnly={readOnly}
+              isPending={isPending}
             />
           </div>
-
           <Separator className="my-4 flex-shrink-0" />
 
           {/* FormField das permissões com título e mensagem fixos acima e lista rolável abaixo */}

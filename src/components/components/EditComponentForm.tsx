@@ -24,7 +24,6 @@ import {
   SelectGroup,
   SelectLabel,
   SelectItem,
-  Toggle,
   Textarea,
 } from '@/components/ui';
 
@@ -33,6 +32,7 @@ import { updateAction as updateComponentAction } from '~/app/actions/components'
 import { updateSchema } from '~/validations/components';
 import { EditComponentFormProps } from '~/interfaces/components';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { StatusToggleField } from '../form/StatusToggleField';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -126,11 +126,11 @@ export function EditComponentForm({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <Label htmlFor="name">Nome*</Label>
+                  <Label htmlFor="name">Modelo*</Label>
                   <FormControl>
                     <Input
                       id="name"
-                      placeholder="Digite o nome"
+                      placeholder="Digite o modelo do componente"
                       {...field}
                       disabled={read_only || isPending}
                     />
@@ -160,37 +160,11 @@ export function EditComponentForm({
           />
 
           {/* Status - Ativo/Inativo */}
-          <FormField
+          <StatusToggleField
             control={form.control}
             name="status"
-            render={({ field }) => (
-              <FormItem>
-                <Label>Status*</Label>
-                <div className="mt-2 flex items-center space-x-2">
-                  <Toggle
-                    pressed={field.value === 1}
-                    onPressedChange={(pressed: boolean) =>
-                      !read_only && pressed && field.onChange(1)
-                    }
-                    className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                    disabled={read_only || isPending}
-                  >
-                    Ativo
-                  </Toggle>
-                  <Toggle
-                    pressed={field.value === 0}
-                    onPressedChange={(pressed: boolean) =>
-                      !read_only && pressed && field.onChange(0)
-                    }
-                    className="data-[state=on]:bg-green-600 data-[state=on]:text-white transition-colors"
-                    disabled={read_only || isPending}
-                  >
-                    Inativo
-                  </Toggle>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
+            readOnly={read_only}
+            isPending={isPending}
           />
 
           {read_only && (
