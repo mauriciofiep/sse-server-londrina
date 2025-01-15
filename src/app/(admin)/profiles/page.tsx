@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
-import { StatusSelect } from '@/components/StatusSelect';
+import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '@/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
 import { listAction as getProfilesAction } from '~/app/actions/profiles';
@@ -91,7 +91,7 @@ export default function ProfilesPage() {
             </div>
           </div>
 
-          <StatusSelect
+          <SelectFilter
             value={status}
             onChange={(val) => {
               if (val === '2') {

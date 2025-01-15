@@ -16,7 +16,7 @@ export interface Module {
   device_global_ipv6?: string;
   border_houter_ipv6?: string;
   primary_parent_ipv6?: string;
-  public_lighting_points?: PublicLightingPoint[];
+  public_lighting_points: PublicLightingPoint[];
 }
 
 export interface PublicLightingPoint {
@@ -56,7 +56,7 @@ export interface Pivot {
 
 export interface GetModulesParams {
   mac?: string;
-  tag?: number;
+  tag?: string;
   address?: string;
   linked?: string;
   status?: string;

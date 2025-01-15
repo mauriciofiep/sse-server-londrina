@@ -19,7 +19,7 @@ import {
   SelectLabel,
   SelectGroup,
 } from '@/components/ui';
-import { StatusSelect } from '@/components/StatusSelect';
+import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
 import { listAction as getUsersAction } from '~/app/actions/users';
@@ -176,7 +176,7 @@ export default function UsersPage() {
             </Select>
           </div>
 
-          <StatusSelect
+          <SelectFilter
             value={status}
             onChange={(val) => {
               setStatus(val);

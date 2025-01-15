@@ -1,5 +1,6 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { ActionResult } from '~/interfaces/api';
 import {
   ListModulesResponseData,
@@ -124,18 +125,44 @@ export async function showAction(id: number): Promise<ActionResult<ModuleRespons
   }
 }
 
-// this api return a file
 export async function exportXLSXAction(): Promise<ActionResult<Blob>> {
-  const { data, error } = await api<Blob>('/remote-management-module/export', {
-    method: 'GET',
-    headers: {
-      Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    },
-  });
+  try {
+    const storedToken = cookies().get('token')?.value || '';
+    const token = decodeURIComponent(storedToken);
 
-  if (error) {
-    return { success: false, error };
+    const response = await fetch(
+      (process.env.NEXT_PUBLIC_API_URL as string) + '/remote-management-module/export',
+      {
+        method: 'GET',
+        headers: {
+          Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      return {
+        success: false,
+        error: `Erro ao exportar arquivo: ${response.statusText}`,
+        statusCode: response.status,
+      };
+    }
+
+    // Se deu certo, converte o Body em Blob
+    const blob = await response.blob();
+
+    return {
+      success: true,
+      message: 'Arquivo exportado com sucesso',
+      statusCode: response.status,
+      data: blob,
+    };
+  } catch (err) {
+    // Convertemos erro para string
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
   }
-
-  return { success: true, data: data as Blob };
 }

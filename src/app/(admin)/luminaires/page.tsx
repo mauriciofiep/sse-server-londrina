@@ -12,7 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
-import { StatusSelect } from '@/components/StatusSelect';
+import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
 import { listAction as getLuminairesAction } from '~/app/actions/luminaires';
@@ -92,7 +92,7 @@ export default function LuminairesPage() {
             </div>
           </div>
 
-          <StatusSelect
+          <SelectFilter
             value={status}
             onChange={(val) => {
               setStatus(val);

@@ -7,7 +7,7 @@ export async function POST() {
 
   // Expire cookies colocando data no passado
   // Coloque aqui todos os cookies que você quer remover
-  res.cookies.delete('access_token');
+  res.cookies.delete('token');
   res.cookies.set('sidebar:activeButton', 'Home', { expires: new Date(0), path: '/' });
   res.cookies.set('sidebar:state', 'true', { expires: new Date(0), path: '/' });
 
