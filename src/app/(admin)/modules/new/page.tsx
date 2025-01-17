@@ -1,12 +1,15 @@
 // app/(admin)/components/new/page.tsx
 
-import { NewLuminaireForm } from '@/components/luminaires/NewLuminaireForm';
+import { NewModuleForm } from '@/components/modules/NewModuleForm';
 import PageLayout from '~/components/layout/PageLayout';
 
-export default async function NewLuminairePage() {
+export default async function NewModulePage() {
   return (
-    <PageLayout title="Cadastro de Luminária" description="Preencha os dados da luminária.">
-      <NewLuminaireForm />
+    <PageLayout
+      title="Cadastro de Módulos de Telegestão"
+      description="Preencha os dados do módulo."
+    >
+      <NewModuleForm />
     </PageLayout>
   );
 }

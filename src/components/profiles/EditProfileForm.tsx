@@ -28,6 +28,7 @@ import { EditProfileFormProps } from '~/interfaces/profiles';
 import { updateProfileSchema } from '~/validations/profiles';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '../form/StatusToggleField';
+import { ScrollArea } from '../ui/scroll-area';
 
 type FormValues = z.infer<typeof updateProfileSchema>;
 
@@ -108,7 +109,7 @@ export function EditProfileForm({
               isPending={isPending}
             />
           </div>
-          <Separator className="my-4 flex-shrink-0" />
+          <Separator className="my-4 flex-shrink-0 bg-green-600" />
 
           {/* FormField das permissões com título e mensagem fixos acima e lista rolável abaixo */}
           <FormField
@@ -124,8 +125,8 @@ export function EditProfileForm({
                 </div>
 
                 {/* Parte Rolável: Lista de permissões */}
-                <div className="flex-grow overflow-auto mt-4 min-h-0">
-                  <div className="pr-2">
+                <ScrollArea className="flex-grow rounded-md border">
+                  <div className="p-4">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
                       {groupedPermissions.map((group) => (
                         <div key={group.group_identifier}>
@@ -159,7 +160,7 @@ export function EditProfileForm({
                       ))}
                     </div>
                   </div>
-                </div>
+                </ScrollArea>
               </FormItem>
             )}
           />

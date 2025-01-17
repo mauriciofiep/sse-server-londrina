@@ -51,7 +51,7 @@ export async function listAction(
     return { success: true, message: 'Busca bem-sucedida', statusCode, data: data };
   } else {
     // Captura a mensagem de erro da API
-    const errorMessage = data?.message || error || 'Falha ao buscar luminárias';
+    const errorMessage = data?.message || error || 'Falha ao buscar módulos';
     return { success: false, error: errorMessage, statusCode };
   }
 }
@@ -73,9 +73,9 @@ export async function storeAction(
   }
 
   if (statusCode === 201 && data) {
-    return { success: true, message: 'Luminária criada com sucesso', statusCode, data };
+    return { success: true, message: 'Módulo criado com sucesso', statusCode, data };
   } else {
-    const errorMessage = data?.message || error || 'Falha ao criar luminária';
+    const errorMessage = data?.message || error || 'Falha ao criar módulo';
     return { success: false, error: errorMessage, statusCode };
   }
 }
@@ -98,9 +98,9 @@ export async function updateAction(
   }
 
   if (statusCode === 200 && data) {
-    return { success: true, message: 'Luminária atualizada com sucesso', statusCode, data };
+    return { success: true, message: 'Módulo atualizado com sucesso', statusCode, data };
   } else {
-    const errorMessage = data?.message || error || 'Falha ao atualizar luminária';
+    const errorMessage = data?.message || error || 'Falha ao atualizar módulo';
     return { success: false, error: errorMessage, statusCode };
   }
 }
@@ -118,9 +118,9 @@ export async function showAction(id: number): Promise<ActionResult<ModuleRespons
   }
 
   if (statusCode === 200 && data) {
-    return { success: true, message: 'Luminária encontrada', statusCode, data: data };
+    return { success: true, message: 'Módulo encontrado', statusCode, data: data };
   } else {
-    const errorMessage = data?.message || error || 'Falha ao buscar luminária';
+    const errorMessage = data?.message || error || 'Falha ao buscar módulo';
     return { success: false, error: errorMessage, statusCode };
   }
 }

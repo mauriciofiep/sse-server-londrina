@@ -1,16 +1,9 @@
-// app/(admin)/components/page.tsx
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
 import {
   Input,
   Card,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
   Select,
   SelectTrigger,
   SelectValue,
@@ -28,6 +21,7 @@ import { Component, ComponentType } from '~/interfaces/components';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
+import { DataTable, Column } from '~/components/DataTable';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
@@ -46,20 +40,20 @@ export default function ComponentsPage() {
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
 
-  // Carregar tipos de components para o select
+  // Carrega os tipos de componentes
   useEffect(() => {
     async function loadTypes() {
-      const response = await listTypes(); // Ajuste se necessário
+      const response = await listTypes();
       if (response.success && response.data) {
         setTypes(response.data.data!);
       } else {
         setErrorMessage(response.error ?? 'Erro ao carregar tipos de componentes');
       }
     }
-
     loadTypes();
   }, [router]);
 
+  // Carrega a lista de componentes
   useEffect(() => {
     const fetchData = async () => {
       startTransition(async () => {
@@ -81,12 +75,56 @@ export default function ComponentsPage() {
           }
         } catch (error) {
           console.error(error);
+          setErrorMessage('Erro interno ao buscar componentes.');
         }
       });
     };
 
     fetchData();
   }, [name, status, component_type_id, perPage, page]);
+
+  // Defina as colunas para o DataTable
+  const columns: Column<Component>[] = [
+    {
+      key: 'tipo',
+      header: 'Tipo',
+      width: 'w-[200px]',
+      render: (component) => component.component_type,
+    },
+    {
+      key: 'modelo',
+      header: 'Modelo',
+      width: 'w-[200px]',
+      render: (component) => component.name,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: 'w-[100px]',
+      render: (component) => {
+        const label = getStatusLabel(component.status);
+        return label === 'Ativo' ? (
+          <span className="text-green-600 font-semibold">Ativo</span>
+        ) : (
+          <span className="text-red-600 font-semibold">Inativo</span>
+        );
+      },
+    },
+    {
+      key: 'operacoes',
+      header: 'Operações',
+      width: 'w-[150px]',
+      render: (component) => (
+        <div className="text-right">
+          <div className="inline-flex items-center space-x-2">
+            <ShowButton href={ROUTES.COMPONENTS_SHOW(component.id)} permission="view_component" />
+            <EditButton href={ROUTES.COMPONENTS_EDIT(component.id)} permission="edit_component" />
+          </div>
+        </div>
+      ),
+      className: 'text-right',
+    },
+  ];
 
   return (
     <div className="mx-8 h-full flex flex-col">
@@ -95,46 +133,44 @@ export default function ComponentsPage() {
         <CreateButton
           name="Novo Componente"
           href={ROUTES.COMPONENTS_NEW}
-          permission="create_component" // Ajuste a permissão de acordo com sua lógica
+          permission="create_component"
         />
       </div>
 
-      {/* Campos de pesquisa */}
-      <Card className="mt-4 p-4">
-        <div className="flex flex-row space-x-4 mb-4">
+      {/* Card que envolve todo o conteúdo */}
+      <Card className="mt-4 p-4 flex flex-col" style={{ height: 'calc(100vh - 150px)' }}>
+        {/* Filtros */}
+        <div className="flex flex-row space-x-4">
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1" htmlFor="searchName">
               Pesquisar
             </label>
-            <div className="relative">
-              <Input
-                id="searchName"
-                placeholder="Pesquisar Modelo"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setPage(1); // resetar para a página 1
-                }}
-              />
-            </div>
+            <Input
+              id="searchName"
+              placeholder="Pesquisar Modelo"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setPage(1);
+              }}
+            />
           </div>
 
-          {/* select de lista de tipos de components para filtrar os componentes */}
+          {/* Tipo do Componente */}
           <div className="w-48">
             <label className="block text-sm font-medium mb-1" htmlFor="selectComponentType">
               Tipo do Componente
             </label>
             <Select
               onValueChange={(val: string) => {
-                const selectedId = val;
-                if (selectedId === '0') {
+                if (val === '0') {
                   setComponentTypeId('');
                 } else {
-                  setComponentTypeId(selectedId);
+                  setComponentTypeId(val);
                 }
                 setPage(1);
               }}
-              value={component_type_id === '0' ? '' : component_type_id.toString()}
+              value={component_type_id || '0'}
             >
               <SelectTrigger id="selectComponentType">
                 <SelectValue placeholder="Todos" />
@@ -161,79 +197,34 @@ export default function ComponentsPage() {
             }}
           />
         </div>
-        <div className="overflow-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[200px] font-semibold">Tipo</TableHead>
-                <TableHead className="w-[200px] font-semibold">Modelo</TableHead>
-                <TableHead className="w-[100px] font-semibold">Status</TableHead>
-                <TableHead className="w-[150px] font-semibold text-right">Operações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {components.map((component) => (
-                <TableRow key={component.id}>
-                  <TableCell>{component.component_type}</TableCell>
-                  <TableCell>{component.name}</TableCell>
-                  <TableCell>
-                    {getStatusLabel(component.status) === 'Ativo' ? (
-                      <span className="text-green-600 font-semibold">Ativo</span>
-                    ) : (
-                      <span className="text-red-600 font-semibold">Inativo</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center space-x-2">
-                      <ShowButton
-                        href={ROUTES.COMPONENTS_SHOW(component.id)}
-                        permission="view_component" // Ajuste a permissão de acordo com sua lógica
-                      />
-                      <EditButton
-                        href={ROUTES.COMPONENTS_EDIT(component.id)}
-                        permission="edit_component" // Ajuste a permissão de acordo com sua lógica
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {!errorMessage && !isPending && components.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-gray-500">
-                    Nenhum componente encontrado.
-                  </TableCell>
-                </TableRow>
-              )}
-              {isPending && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center">
-                    Carregando...
-                  </TableCell>
-                </TableRow>
-              )}
-              {errorMessage && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-red-500">
-                    {errorMessage}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+
+        {/* Separador para dar espaço entre filtros e tabela */}
+        <div className="mt-4 flex-1 overflow-hidden">
+          <DataTable<Component>
+            columns={columns}
+            data={components}
+            loading={isPending}
+            error={errorMessage}
+            noDataMessage="Nenhum componente encontrado."
+            // Aqui deixamos "100%" pois esse container tem flex-1 e overflow-hidden
+            maxHeight="100%"
+          />
         </div>
 
-        {/* Paginação */}
+        {/* Paginação abaixo (fora da área rolável) */}
         {meta && links && (
-          <Pagination
-            meta={meta}
-            links={links}
-            perPage={perPage}
-            onPageChange={(p) => setPage(p)}
-            onPerPageChange={(pp) => {
-              setPerPage(pp);
-              setPage(1);
-            }}
-          />
+          <div className="pt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
+                setPage(1);
+              }}
+            />
+          </div>
         )}
       </Card>
     </div>

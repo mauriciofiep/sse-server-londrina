@@ -12,9 +12,6 @@ export default async function EditProfilePage({ params }: EditProfilePageProps) 
   const permissionsResult = await getPermissionsAction();
   const profileResult = await getProfileAction(profileId);
 
-  const groupedPermissions = permissionsResult.data!;
-  const profileData = profileResult.data!;
-
   if (!permissionsResult.success || !profileResult.success) {
     return (
       <PageLayout
@@ -29,6 +26,9 @@ export default async function EditProfilePage({ params }: EditProfilePageProps) 
       </PageLayout>
     );
   }
+
+  const groupedPermissions = permissionsResult.data!;
+  const profileData = profileResult.data!;
 
   return (
     <PageLayout

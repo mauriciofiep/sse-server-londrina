@@ -23,6 +23,7 @@ import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { DownloadCloudIcon } from 'lucide-react';
+import { Authorize } from '~/components/Authorize';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -122,16 +123,18 @@ export default function ModulesPage() {
 
         <div className="flex items-center space-x-2">
           {/* Botão para download de Excel */}
-          <Button variant="outlineGreen" onClick={handleDownload}>
-            {/* Ícone à esquerda */}
-            <DownloadCloudIcon />
-            Baixar Excel
-          </Button>
+          <Authorize permission={'export_management_module'}>
+            <Button variant="outlineGreen" onClick={handleDownload}>
+              {/* Ícone à esquerda */}
+              <DownloadCloudIcon />
+              Baixar Excel
+            </Button>
+          </Authorize>
           {/* Botão de criar novo módulo */}
           <CreateButton
             name="Novo Modulo"
             href={ROUTES.MODULES_NEW}
-            permission="create_module" // Ajuste a permissão de acordo com sua lógica
+            permission="create_management_module" // Ajuste a permissão de acordo com sua lógica
           />
         </div>
       </div>
@@ -256,11 +259,11 @@ export default function ModulesPage() {
                     <div className="inline-flex items-center space-x-2">
                       <ShowButton
                         href={ROUTES.MODULES_SHOW(module.id)}
-                        permission="view_lighting_model"
+                        permission="view_management_module"
                       />
                       <EditButton
                         href={ROUTES.MODULES_EDIT(module.id)}
-                        permission="edit_lighting_model"
+                        permission="edit_management_module"
                       />
                     </div>
                   </TableCell>

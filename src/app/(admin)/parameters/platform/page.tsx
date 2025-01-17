@@ -8,8 +8,6 @@ import ErrorCard from '~/components/ErrorCard';
 export default async function EditParametersPage() {
   const response = await showAction();
 
-  const parameters = response.data!;
-
   if (!response.success) {
     return (
       <PageLayout
@@ -24,6 +22,8 @@ export default async function EditParametersPage() {
       </PageLayout>
     );
   }
+
+  const parameters = response.data!;
 
   return (
     <PageLayout

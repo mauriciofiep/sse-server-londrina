@@ -1,35 +1,37 @@
-import { showAction as getComponentAction } from '~/app/actions/luminaires';
+import { showAction } from '~/app/actions/modules';
 import { ROUTES } from '~/configs/routes';
-import { EditLuminaireForm } from '@/components/luminaires/EditLuminaireForm';
-import { EditLuminairePageProps } from '~/interfaces/luminaires';
+import { EditModuleForm } from '@/components/modules/EditModuleForm';
+import { EditModulePageProps } from '~/interfaces/modules';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
 
-export default async function ViewLuminairePage({ params }: EditLuminairePageProps) {
+export default async function ViewModulePage({ params }: EditModulePageProps) {
   const id = Number(params.id);
 
-  const result = await getComponentAction(id);
-
-  const luminaire = result.data!; // dados obtidos
+  const result = await showAction(id);
 
   if (!result.success) {
     return (
       <PageLayout
-        title="Visualizar Luminária"
-        description="Não foi possível carregar os dados para visualizar a luminária."
+        title="Visualizar Módulo"
+        description="Não foi possível carregar os dados para visualizar o módulo."
       >
         <ErrorCard
           title="Erro ao buscar dados"
           errorMessage={result.error}
-          backRoute={ROUTES.LUMINAIRES}
+          backRoute={ROUTES.MODULES}
         />
       </PageLayout>
     );
   }
 
+  const management_module = result.data!; // dados obtidos
+
+  console.log(module);
+
   return (
-    <PageLayout title="Visualizar Luminária" description="Visualize os dados da luminária.">
-      <EditLuminaireForm luminaire={luminaire.data!} read_only />
+    <PageLayout title="Visualizar Módulo" description="Visualize os dados do módulo.">
+      <EditModuleForm module={management_module.data!} read_only />
     </PageLayout>
   );
 }

@@ -1,4 +1,4 @@
-import { showAction as getComponentAction } from '~/app/actions/luminaires';
+import { showAction } from '~/app/actions/luminaires';
 import { ROUTES } from '~/configs/routes';
 import { EditLuminaireForm } from '@/components/luminaires/EditLuminaireForm';
 import { EditLuminairePageProps } from '~/interfaces/luminaires';
@@ -8,9 +8,7 @@ import ErrorCard from '~/components/ErrorCard';
 export default async function ViewLuminairePage({ params }: EditLuminairePageProps) {
   const id = Number(params.id);
 
-  const result = await getComponentAction(id);
-
-  const luminaire = result.data!; // dados obtidos
+  const result = await showAction(id);
 
   if (!result.success) {
     return (
@@ -26,6 +24,8 @@ export default async function ViewLuminairePage({ params }: EditLuminairePagePro
       </PageLayout>
     );
   }
+
+  const luminaire = result.data!; // dados obtidos
 
   return (
     <PageLayout title="Visualizar Luminária" description="Visualize os dados da luminária.">

@@ -46,7 +46,7 @@ export interface Pivot {
   remote_management_module_id: number;
   public_lighting_point_id: number;
   is_reuse: boolean;
-  installation_date?: Date;
+  installation_date?: string;
   need_to_update_data: boolean;
   update_data: string;
   status: number;
@@ -85,6 +85,6 @@ export interface EditModulePageProps {
 }
 
 export interface EditModuleFormProps {
-  Module: Module;
+  module: Module;
   read_only?: boolean;
 }

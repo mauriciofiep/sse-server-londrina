@@ -16,8 +16,6 @@ interface AuthCheckResult {
 export function hasPermission(profile: Profile, perm: string) {
   if (!profile) return false;
 
-  if (profile.name === 'Admin') return true;
-
   return profile.permissions.some((p) => p.name === perm);
 }
 
