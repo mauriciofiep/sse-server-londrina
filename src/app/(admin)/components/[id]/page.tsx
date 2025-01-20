@@ -11,9 +11,6 @@ export default async function ViewComponentPage({ params }: EditComponentPagePro
   const component_typesResult = await listTypes();
   const componentResult = await getComponentAction(componentId);
 
-  const component_types = component_typesResult.data?.data || [];
-  const component = componentResult.data!; // dados do componente obtidos
-
   if (!component_typesResult.success || !componentResult.success) {
     return (
       <PageLayout
@@ -28,6 +25,9 @@ export default async function ViewComponentPage({ params }: EditComponentPagePro
       </PageLayout>
     );
   }
+
+  const component_types = component_typesResult.data?.data || [];
+  const component = componentResult.data!; // dados do componente obtidos
 
   return (
     <PageLayout title="Visualizar Componente" description="Visualize os dados do componente.">

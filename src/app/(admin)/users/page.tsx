@@ -1,25 +1,10 @@
 // app/(admin)/users/page.tsx
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import {
-  Input,
-  Card,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectItem,
-  SelectContent,
-  SelectLabel,
-  SelectGroup,
-} from '@/components/ui';
-import { StatusSelect } from '@/components/StatusSelect';
+import { Input, Card } from '@/components/ui';
+import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
 import { listAction as getUsersAction } from '~/app/actions/users';
@@ -27,19 +12,19 @@ import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { User } from '~/interfaces/users';
 import { Profile } from '~/interfaces/profiles';
-import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
+import { DataTable, Column } from '~/components/DataTable';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 export default function UsersPage() {
   const [name, setNameEmail] = useState('');
   const [status, setStatus] = useState('');
   const [email, setEmail] = useState('');
   const [profile_id, setProfileId] = useState('');
-
-  const [errorMessage, setErrorMessage] = useState('');
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
+  const { showError } = useMessageDialog();
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -47,7 +32,6 @@ export default function UsersPage() {
   const [links, setLinks] = useState<PaginationLinks | null>(null);
 
   const [isPending, startTransition] = useTransition();
-  const router = useRouter();
 
   // Carregar perfis para o select
   useEffect(() => {
@@ -57,45 +41,102 @@ export default function UsersPage() {
         // response.data.data é a lista de perfis
         setProfiles(response.data.data!);
       } else {
-        setErrorMessage(response.error ?? 'Erro ao carregar perfis');
+        showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
+        return;
       }
     }
 
     loadProfiles();
-  }, [router]);
+  }, [showError]);
 
+  // Carrega a lista de usuários
   useEffect(() => {
-    const fetchData = async () => {
-      startTransition(async () => {
-        try {
-          const response = await getUsersAction({
-            name,
-            status,
-            email,
-            profile_id,
-            page,
-            per_page: perPage,
-          });
+    startTransition(async () => {
+      try {
+        const response = await getUsersAction({
+          name,
+          status,
+          email,
+          profile_id,
+          page,
+          per_page: perPage,
+        });
 
-          if (response.success) {
-            setUsers(response.data?.data ?? []);
-            setMeta(response.data?.meta ?? null);
-            setLinks(response.data?.links ?? null);
-          } else {
-            setErrorMessage(response.error ?? '');
-          }
-        } catch (error) {
-          console.error(error);
+        if (response.success) {
+          setUsers(response.data?.data ?? []);
+          setMeta(response.data?.meta ?? null);
+          setLinks(response.data?.links ?? null);
+        } else {
+          showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
+          return;
         }
-      });
-    };
+      } catch (error) {
+        console.error(error);
+        showError('Erro', ['Erro interno ao buscar componentes.']);
+        return;
+      }
+    });
+  }, [name, status, email, profile_id, perPage, page, showError]);
 
-    fetchData();
-  }, [name, status, email, profile_id, perPage, page]);
+  // Defina as colunas para o DataTable
+  const columns: Column<User>[] = [
+    {
+      key: 'nome',
+      header: 'Nome do Usuário',
+      width: 'w-[200px]',
+      render: (user) => user.name,
+    },
+    {
+      key: 'email',
+      header: 'Email',
+      width: 'w-[200px]',
+      render: (user) => user.email,
+    },
+    {
+      key: 'perfil',
+      header: 'Perfil',
+      width: 'w-[100px]',
+      render: (user) => user.profile, // Assumindo que user.profile contém o nome do perfil
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: 'w-[100px]',
+      render: (user) => {
+        const label = getStatusLabel(user.status);
+        return label === 'Ativo' ? (
+          <span className="text-green-600 font-semibold">Ativo</span>
+        ) : (
+          <span className="text-red-600 font-semibold">Inativo</span>
+        );
+      },
+    },
+    {
+      key: 'operacoes',
+      header: 'Operações',
+      width: 'w-[150px]',
+      render: (user) => (
+        <div className="text-right">
+          <div className="inline-flex items-center space-x-2">
+            <ShowButton
+              href={ROUTES.USERS_SHOW(user.id)}
+              permission="view_user" // Ajuste a permissão de acordo com sua lógica
+            />
+            <EditButton
+              href={ROUTES.USERS_EDIT(user.id)}
+              permission="edit_user" // Ajuste a permissão de acordo com sua lógica
+            />
+          </div>
+        </div>
+      ),
+      className: 'text-right',
+    },
+  ];
 
   return (
-    <div className="mx-8 h-full flex flex-col">
-      <div className="flex items-center justify-between p-1 bg-white mt-4">
+    <div className="mx-8 mt-4 flex flex-col flex-1 min-h-0">
+      {/* Header e botão Criar */}
+      <div className="flex items-center justify-between mb-4 bg-white p-2">
         <h1 className="font-bold text-lg">Listagem de Usuários</h1>
         <CreateButton
           name="Novo Usuário"
@@ -104,161 +145,90 @@ export default function UsersPage() {
         />
       </div>
 
-      {/* Campos de pesquisa */}
-      <Card className="mt-4 p-4">
+      {/* Card que envolve filtros, tabela e paginação */}
+      <Card className="flex flex-col p-4 max-h-[calc(100vh-250px)] overflow-hidden">
+        {/* Filtros */}
         <div className="flex flex-row space-x-4 mb-4">
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1" htmlFor="searchName">
               Pesquisar Nome
             </label>
-            <div className="relative">
-              <Input
-                id="searchName"
-                placeholder="Pesquisar Nome"
-                value={name}
-                onChange={(e) => {
-                  setNameEmail(e.target.value);
-                  setPage(1); // resetar para a página 1
-                }}
-              />
-            </div>
+            <Input
+              id="searchName"
+              placeholder="Pesquisar Nome"
+              value={name}
+              onChange={(e) => {
+                setNameEmail(e.target.value);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
           </div>
 
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1" htmlFor="searchEmail">
               Pesquisar Email
             </label>
-            <div className="relative">
-              <Input
-                id="searchEmail"
-                placeholder="Pesquisar Email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setPage(1); // resetar para a página 1
-                }}
-              />
-            </div>
-          </div>
-
-          {/* select de lista de perfis para filtrar os usuários */}
-          <div className="w-48">
-            <label className="block text-sm font-medium mb-1" htmlFor="selectProfile">
-              Perfil
-            </label>
-            <Select
-              onValueChange={(val: string) => {
-                const selectedId = val;
-
-                if (profile_id === '0') {
-                  setProfileId('');
-                } else {
-                  setProfileId(selectedId);
-                }
-                setPage(1);
+            <Input
+              id="searchEmail"
+              placeholder="Pesquisar Email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setPage(1); // Resetar para a página 1
               }}
-              value={profile_id === '0' ? '' : profile_id.toString()}
-            >
-              <SelectTrigger id="selectProfile">
-                <SelectValue placeholder="Todos" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Perfis</SelectLabel>
-                  <SelectItem value="0">Todos</SelectItem>
-                  {profiles.map((p) => (
-                    <SelectItem key={p.id} value={p.id.toString()}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            />
           </div>
 
-          <StatusSelect
+          {/* Filtro de Perfil */}
+          <SelectFilter
+            label="Perfis"
+            value={profile_id}
+            onChange={(val) => {
+              setProfileId(val === '0' ? '' : val);
+              setPage(1);
+            }}
+            options={[
+              { value: '0', label: 'Todos' },
+              ...profiles.map((p) => ({ value: p.id.toString(), label: p.name })),
+            ]}
+            defaultValue="0"
+          />
+
+          {/* Filtro de Status */}
+          <SelectFilter
             value={status}
             onChange={(val) => {
               setStatus(val);
-              setPage(1);
+              setPage(1); // Resetar para a página 1
             }}
           />
-        </div>
-        <div className="overflow-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[200px] font-semibold">Nome do Usuário</TableHead>
-                <TableHead className="w-[200px] font-semibold">Email</TableHead>
-                <TableHead className="w-[100px] font-semibold">Perfil</TableHead>
-                <TableHead className="w-[100px] font-semibold">Status</TableHead>
-                <TableHead className="w-[150px] font-semibold text-right">Operações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell className="font-medium">{user.name}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>{user.profile}</TableCell>
-                  <TableCell>
-                    {getStatusLabel(user.status) === 'Ativo' ? (
-                      <span className="text-green-600 font-semibold">Ativo</span>
-                    ) : (
-                      <span className="text-red-600 font-semibold">Inativo</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center space-x-2">
-                      <ShowButton
-                        href={ROUTES.USERS_SHOW(user.id)}
-                        permission="view_user" // Ajuste a permissão de acordo com sua lógica
-                      />
-                      <EditButton
-                        href={ROUTES.USERS_EDIT(user.id)}
-                        permission="edit_user" // Ajuste a permissão de acordo com sua lógica
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {!errorMessage && !isPending && users.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-gray-500">
-                    Nenhum usuário encontrado.
-                  </TableCell>
-                </TableRow>
-              )}
-              {isPending && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center">
-                    Carregando...
-                  </TableCell>
-                </TableRow>
-              )}
-              {errorMessage && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-red-500">
-                    {errorMessage}
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
         </div>
 
-        {/* Paginação */}
-        {meta && links && (
-          <Pagination
-            meta={meta}
-            links={links}
-            perPage={perPage}
-            onPageChange={(p) => setPage(p)}
-            onPerPageChange={(pp) => {
-              setPerPage(pp);
-              setPage(1);
-            }}
+        {/* Área rolável da tabela */}
+        <div className="flex-1 overflow-auto">
+          <DataTable<User>
+            columns={columns}
+            data={users}
+            loading={isPending}
+            noDataMessage="Nenhum usuário encontrado."
+            maxHeight="100%"
           />
+        </div>
+
+        {/* Paginação sempre visível, fora do scroll */}
+        {meta && links && (
+          <div className="mt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
+          </div>
         )}
       </Card>
     </div>

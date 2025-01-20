@@ -19,6 +19,7 @@ import {
   Separator,
   Checkbox,
   LoadingSpinner,
+  ScrollArea,
 } from '@/components/ui';
 import { ROUTES } from '~/configs/routes';
 import { storeAction as createProfileAction } from '~/app/actions/profiles';
@@ -100,7 +101,7 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
                 </div>
 
                 {/* Parte Rolável: Lista de permissões */}
-                <div className="flex-grow overflow-auto mt-4 min-h-0">
+                <ScrollArea className="flex-grow rounded-md border">
                   <div className="pr-2">
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-8">
                       {groupedPermissions.map((group) => (
@@ -134,7 +135,7 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
                       ))}
                     </div>
                   </div>
-                </div>
+                </ScrollArea>
               </FormItem>
             )}
           />

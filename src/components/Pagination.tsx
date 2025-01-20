@@ -27,7 +27,7 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
   }
 
   return (
-    <div className="flex items-center justify-between mt-4">
+    <div className="flex items-center justify-between">
       <div className="flex items-center space-x-2">
         <span>Linhas por página</span>
         <Select

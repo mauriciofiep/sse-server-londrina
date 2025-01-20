@@ -16,21 +16,31 @@ interface StatusSelectProps {
   onChange: (val: string) => void;
   id?: string;
   label?: string;
+  options?: { value: string; label: string }[];
+  defaultValue?: string;
+  placeholder?: string;
 }
 
-export function StatusSelect({
+export function SelectFilter({
   value,
   onChange,
   id = 'statusSelect',
   label = 'Status',
+  options = [
+    { value: '2', label: 'Todos' },
+    { value: '1', label: 'Ativo' },
+    { value: '0', label: 'Inativo' },
+  ],
+  defaultValue = '2',
+  placeholder = 'Status',
 }: StatusSelectProps) {
   // Converter o value interno para o Select
   // Se value === '', mostrar '2' no select para representar "Todos"
-  const internalValue = value === '' ? '2' : value;
+  const internalValue = value === '' ? defaultValue : value;
 
   function handleValueChange(val: string) {
     // Se o usuário escolher '2', quer dizer todos, então onChange('')
-    onChange(val === '2' ? '' : val);
+    onChange(val === defaultValue ? '' : val);
   }
 
   return (
@@ -40,14 +50,16 @@ export function StatusSelect({
       </label>
       <Select onValueChange={handleValueChange} value={internalValue}>
         <SelectTrigger id={id}>
-          <SelectValue placeholder="Status" />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
             <SelectLabel>{label}</SelectLabel>
-            <SelectItem value="2">Todos</SelectItem>
-            <SelectItem value="1">Ativo</SelectItem>
-            <SelectItem value="0">Inativo</SelectItem>
+            {options?.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
           </SelectGroup>
         </SelectContent>
       </Select>

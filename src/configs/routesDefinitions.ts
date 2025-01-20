@@ -100,6 +100,30 @@ export const ROUTE_DEFINITIONS: Record<
     parent: '/luminaires',
     permission: 'view_lighting_model',
   },
+  '/modules': {
+    path: '/modules',
+    label: 'Módulo Telegestão',
+    parent: '/',
+    permission: 'list_management_module',
+  },
+  '/modules/new': {
+    path: '/modules/new',
+    label: 'Novo Módulo Telegestão',
+    parent: '/modules',
+    permission: 'create_management_module',
+  },
+  '/modules/:id/edit': {
+    path: '/modules/:id/edit',
+    label: 'Editar Módulo Telegestão',
+    parent: '/modules',
+    permission: 'edit_management_module',
+  },
+  '/modules/:id': {
+    path: '/modules/:id',
+    label: 'Visualizar Módulo Telegestão',
+    parent: '/modules',
+    permission: 'view_management_module',
+  },
   '/parameters/platform': {
     path: '/parameters/platform',
     label: 'Parâmetros da Plataforma',
