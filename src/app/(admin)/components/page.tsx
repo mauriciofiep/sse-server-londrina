@@ -1,17 +1,7 @@
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import {
-  Input,
-  Card,
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectItem,
-  SelectContent,
-  SelectLabel,
-  SelectGroup,
-} from '@/components/ui';
+import { Input, Card } from '@/components/ui';
 import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
@@ -22,13 +12,14 @@ import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
   const [component_type_id, setComponentTypeId] = useState('');
+  const { showError } = useMessageDialog();
 
-  const [errorMessage, setErrorMessage] = useState('');
   const [perPage, setPerPage] = useState(10);
   const [page, setPage] = useState(1);
 
@@ -45,43 +36,41 @@ export default function ComponentsPage() {
     async function loadTypes() {
       const response = await listTypes();
       if (response.success && response.data) {
-        setTypes(response.data.data!);
+        setTypes(response.data.data ?? []);
       } else {
-        setErrorMessage(response.error ?? 'Erro ao carregar tipos de componentes');
+        showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
+        return;
       }
     }
     loadTypes();
-  }, [router]);
+  }, [router, showError]);
 
   // Carrega a lista de componentes
   useEffect(() => {
-    const fetchData = async () => {
-      startTransition(async () => {
-        try {
-          const response = await getComponentsAction({
-            name,
-            component_type_id,
-            status,
-            page,
-            per_page: perPage,
-          });
-
-          if (response.success) {
-            setComponents(response.data?.data ?? []);
-            setMeta(response.data?.meta ?? null);
-            setLinks(response.data?.links ?? null);
-          } else {
-            setErrorMessage(response.error ?? '');
-          }
-        } catch (error) {
-          console.error(error);
-          setErrorMessage('Erro interno ao buscar componentes.');
+    startTransition(async () => {
+      try {
+        const response = await getComponentsAction({
+          name,
+          component_type_id,
+          status,
+          page,
+          per_page: perPage,
+        });
+        if (response.success && response.data) {
+          setComponents(response.data.data ?? []);
+          setMeta(response.data.meta ?? null);
+          setLinks(response.data.links ?? null);
+        } else {
+          showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
+          return;
         }
-      });
-    };
-
-    fetchData();
-  }, [name, status, component_type_id, perPage, page]);
+      } catch (error) {
+        console.error(error);
+        showError('Erro', ['Erro interno ao buscar componentes.']);
+        return;
+      }
+    });
+  }, [name, status, component_type_id, page, perPage, showError]);
 
   // Defina as colunas para o DataTable
   const columns: Column<Component>[] = [
@@ -127,8 +116,9 @@ export default function ComponentsPage() {
   ];
 
   return (
-    <div className="mx-8 h-full flex flex-col">
-      <div className="flex items-center justify-between p-1 bg-white mt-4">
+    <div className="mx-8 mt-4 flex flex-col flex-1 min-h-0">
+      {/* Header e botão Criar */}
+      <div className="flex items-center justify-between mb-4 bg-white p-2">
         <h1 className="font-bold text-lg">Listagem de Componentes</h1>
         <CreateButton
           name="Novo Componente"
@@ -137,8 +127,8 @@ export default function ComponentsPage() {
         />
       </div>
 
-      {/* Card que envolve todo o conteúdo */}
-      <Card className="mt-4 p-4 flex flex-col" style={{ height: 'calc(100vh - 150px)' }}>
+      {/* Card que envolve filtros, tabela e paginação */}
+      <Card className="flex flex-col p-4 max-h-[calc(100vh-200px)] overflow-hidden">
         {/* Filtros */}
         <div className="flex flex-row space-x-4">
           <div className="flex-1">
@@ -157,38 +147,21 @@ export default function ComponentsPage() {
           </div>
 
           {/* Tipo do Componente */}
-          <div className="w-48">
-            <label className="block text-sm font-medium mb-1" htmlFor="selectComponentType">
-              Tipo do Componente
-            </label>
-            <Select
-              onValueChange={(val: string) => {
-                if (val === '0') {
-                  setComponentTypeId('');
-                } else {
-                  setComponentTypeId(val);
-                }
-                setPage(1);
-              }}
-              value={component_type_id || '0'}
-            >
-              <SelectTrigger id="selectComponentType">
-                <SelectValue placeholder="Todos" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  <SelectLabel>Tipo do Componente</SelectLabel>
-                  <SelectItem value="0">Todos</SelectItem>
-                  {types.map((p) => (
-                    <SelectItem key={p.id} value={p.id.toString()}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
-          </div>
+          <SelectFilter
+            label="Tipo do Componente"
+            value={component_type_id}
+            onChange={(val) => {
+              setComponentTypeId(val === '0' ? '' : val);
+              setPage(1);
+            }}
+            options={[
+              { value: '0', label: 'Todos' },
+              ...types.map((p) => ({ value: p.id.toString(), label: p.name })),
+            ]}
+            defaultValue="0"
+          />
 
+          {/* Status */}
           <SelectFilter
             value={status}
             onChange={(val) => {
@@ -198,22 +171,20 @@ export default function ComponentsPage() {
           />
         </div>
 
-        {/* Separador para dar espaço entre filtros e tabela */}
-        <div className="mt-4 flex-1 overflow-hidden">
+        {/* Espaço rolável da tabela */}
+        <div className="mt-4 flex-1 overflow-auto">
           <DataTable<Component>
             columns={columns}
             data={components}
             loading={isPending}
-            error={errorMessage}
             noDataMessage="Nenhum componente encontrado."
-            // Aqui deixamos "100%" pois esse container tem flex-1 e overflow-hidden
             maxHeight="100%"
           />
         </div>
 
-        {/* Paginação abaixo (fora da área rolável) */}
+        {/* Paginação sempre visível, fora do scroll */}
         {meta && links && (
-          <div className="pt-4">
+          <div className="mt-4">
             <Pagination
               meta={meta}
               links={links}

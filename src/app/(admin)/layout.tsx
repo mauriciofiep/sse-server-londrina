@@ -22,21 +22,19 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   if (!responseUser.success) {
     if (responseUser.statusCode === 401) {
-      if (responseUser.statusCode === 401) {
-        let hostUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+      let hostUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
-        if (process.env.NODE_ENV === 'development') {
-          hostUrl = 'http://localhost:3000';
-        }
-
-        // Chamamos a rota /api/logout no servidor
-        await fetch(`${hostUrl}/api/logout`, {
-          method: 'POST',
-        });
-
-        // Agora redirecionar server-side sem window
-        redirect(ROUTES.LOGIN);
+      if (process.env.NODE_ENV === 'development') {
+        hostUrl = 'http://localhost:3000';
       }
+
+      // Chamamos a rota /api/logout no servidor
+      await fetch(`${hostUrl}/api/logout`, {
+        method: 'POST',
+      });
+
+      // Agora redirecionar server-side sem window
+      redirect(ROUTES.LOGIN);
     }
 
     return <div> Erro: {responseUser.error}</div>;
@@ -64,7 +62,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               <Header user={user} />
               <div className="m-4">
                 <DynamicBreadcrumb />
-              </div>{' '}
+              </div>
               {/* Conteúdo principal */}
               <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
             </div>

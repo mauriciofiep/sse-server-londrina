@@ -1,3 +1,5 @@
+// app/(admin)/modules/EditModuleForm.tsx
+
 'use client';
 
 import { useMemo, useTransition } from 'react';
@@ -18,12 +20,6 @@ import {
   Label,
   Input,
   Separator,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
@@ -35,6 +31,7 @@ import { StatusToggleField } from '../form/StatusToggleField';
 import { InputMACField } from '../form/InputMACField';
 import { getStatusLabel } from '~/misc/status-label';
 import { formatDate } from '~/misc/format-date';
+import { DataTable, Column } from '~/components/DataTable';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -62,11 +59,10 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
         status: values.status,
       });
 
-      const msg = [] as string[];
+      const msg: string[] = [];
 
       if (!result.success) {
         msg.push(result.error || 'Ocorreu um erro desconhecido.');
-
         showError('Erro', msg);
         return;
       }
@@ -78,7 +74,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
     });
   }
 
-  // Ordena os points por installation_date descendente
+  // Ordena os pontos por installation_date descendente
   const sortedPoints = useMemo(() => {
     const points = module.public_lighting_points ?? [];
 
@@ -90,17 +86,56 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
     });
   }, [module.public_lighting_points]);
 
+  // Definição das colunas para o DataTable de Histórico
+  const columns: Column<(typeof sortedPoints)[0]>[] = [
+    {
+      key: 'installation_date',
+      header: 'Data de Instalação',
+      width: 'w-[200px]',
+      render: (point) =>
+        point.pivot.installation_date
+          ? formatDate(point.pivot.installation_date)
+          : 'Data não disponível',
+    },
+    {
+      key: 'tag',
+      header: 'Ponto IP Vinculado',
+      width: 'w-[200px]',
+      render: (point) => point.tag ?? '',
+    },
+    {
+      key: 'localizacao',
+      header: 'Localização',
+      width: 'w-[200px]',
+      render: (point) =>
+        `${point.public_place ?? ''} - ${point.number ?? ''} - ${point.neighborhood ?? ''}`,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: 'w-[100px]',
+      render: (point) => {
+        const label = getStatusLabel(point.pivot.status);
+        return label === 'Ativo' ? (
+          <span className="text-green-600 font-semibold">Ativo</span>
+        ) : (
+          <span className="text-red-600 font-semibold">Inativo</span>
+        );
+      },
+    },
+  ];
+
   return (
     <Card className="p-4 flex flex-col h-full min-h-0">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full min-h-0">
+          {/* Formulário de Edição */}
           <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="mac"
               render={({ field }) => (
                 <FormItem>
-                  {/* Label para MAC */}
                   <Label htmlFor="mac">MAC*</Label>
                   <FormControl>
                     <InputMACField
@@ -123,134 +158,94 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
             />
           </div>
 
+          {/* Dados da Rede (apenas se existir) */}
           {module.network_name && (
-            <div>
-              <Separator className="my-4  bg-green-600" />
+            <>
+              <Separator className="my-4 bg-green-600" />
               <Label className="text-lg" htmlFor="network_name">
                 Dados da Rede
               </Label>
-              <div className="grid grid-cols-2 gap-4 ">
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="network_name">Nome da Rede (Netword Name)</Label>
+                  <Label htmlFor="network_name">Nome da Rede (Network Name)</Label>
                   <Input
                     value={module.network_name}
                     id="network_name"
                     type="text"
                     disabled
                     className="input mt-2"
-                  ></Input>
+                  />
                 </div>
                 <div>
-                  <Label htmlFor="network_name">Pan ID</Label>
+                  <Label htmlFor="pain_id">Pan ID</Label>
                   <Input
                     value={module.pain_id}
                     id="pain_id"
                     type="text"
                     disabled
                     className="input mt-2"
-                  ></Input>
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="mt-4">
-                  <Label htmlFor="network_name">IPv6 do Dispositivo Global</Label>
+                  <Label htmlFor="device_global_ipv6">IPv6 do Dispositivo Global</Label>
                   <Input
                     value={module.device_global_ipv6}
                     id="device_global_ipv6"
                     type="text"
                     disabled
                     className="input mt-2"
-                  ></Input>
+                  />
                 </div>
                 <div className="mt-4">
-                  <Label htmlFor="network_name">IPv6 do Gateway</Label>
+                  <Label htmlFor="border_houter_ipv6">IPv6 do Gateway</Label>
                   <Input
                     value={module.border_houter_ipv6}
                     id="border_houter_ipv6"
                     type="text"
                     disabled
                     className="input mt-2"
-                  ></Input>
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="mt-4">
-                  <Label htmlFor="network_name">IPv6 do Parente Primário</Label>
+                  <Label htmlFor="primary_parent_ipv6">IPv6 do Parente Primário</Label>
                   <Input
                     value={module.primary_parent_ipv6}
                     id="primary_parent_ipv6"
                     type="text"
                     disabled
                     className="input mt-2"
-                  ></Input>
+                  />
                 </div>
               </div>
-            </div>
+            </>
           )}
 
+          {/* Histórico de Locais de Instalação */}
           {sortedPoints.length > 0 && (
-            <div>
-              <Separator className="my-4  bg-green-600" />
-              <Label className="text-lg" htmlFor="network_name">
-                Histório de Locais de Instalação
+            <>
+              <Separator className="my-4 bg-green-600" />
+              <Label className="text-lg" htmlFor="installation_history">
+                Histórico de Locais de Instalação
               </Label>
-              <div className="max-h-[220px] overflow-auto mt-4">
-                <Table>
-                  <TableHeader className="sticky top-0 bg-white">
-                    <TableRow>
-                      <TableHead className="w-[200px] font-semibold">Data de Instalação</TableHead>
-                      <TableHead className="w-[200px] font-semibold">Ponto IP Vinculado</TableHead>
-                      <TableHead className="w-[200px] font-semibold">Localização</TableHead>
-                      <TableHead className="w-[100px] font-semibold">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {sortedPoints.map((point) => (
-                      <TableRow key={point.id}>
-                        <TableCell>
-                          {point.pivot.installation_date
-                            ? formatDate(point.pivot.installation_date)
-                            : 'Data não disponível'}
-                        </TableCell>
-                        <TableCell>{point.tag ?? ''}</TableCell>
-                        <TableCell>
-                          {(point.public_place ?? '') +
-                            ' - ' +
-                            (point.number ?? '') +
-                            ' - ' +
-                            (point.neighborhood ?? '')}
-                        </TableCell>
-                        <TableCell>
-                          {getStatusLabel(point.pivot.status) === 'Ativo' ? (
-                            <span className="text-green-600 font-semibold">Ativo</span>
-                          ) : (
-                            <span className="text-red-600 font-semibold">Inativo</span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                    {!isPending && sortedPoints.length === 0 && (
-                      <TableRow>
-                        <TableCell colSpan={5} className="text-center text-gray-500">
-                          Nenhum histórico encontrado.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                    {isPending && (
-                      <TableRow>
-                        <TableCell colSpan={5} className="text-center">
-                          Carregando...
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
+              <div className="flex-1 overflow-auto mt-4">
+                <DataTable<(typeof sortedPoints)[0]>
+                  columns={columns}
+                  data={sortedPoints}
+                  loading={isPending}
+                  noDataMessage="Nenhum histórico encontrado."
+                  maxHeight="220px" // Define a altura máxima para a tabela de histórico
+                />
               </div>
-            </div>
+            </>
           )}
 
-          {read_only && (
-            <div className="flex justify-end space-x-4">
+          {/* Botões de Ação */}
+          {read_only ? (
+            <div className="flex justify-end space-x-4 mt-4">
               <Button
                 variant="outline"
                 type="button"
@@ -269,9 +264,8 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
                 Voltar
               </Button>
             </div>
-          )}
-          {!read_only && (
-            <div className="flex justify-end space-x-4">
+          ) : (
+            <div className="flex justify-end space-x-4 mt-4">
               <Button
                 variant="outline"
                 type="button"
@@ -286,7 +280,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
             </div>
           )}
 
-          {isPending && <LoadingSpinner className="mx-auto" />}
+          {isPending && <LoadingSpinner className="mx-auto mt-4" />}
         </form>
       </Form>
     </Card>

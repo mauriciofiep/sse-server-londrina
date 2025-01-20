@@ -18,6 +18,7 @@ interface StatusSelectProps {
   label?: string;
   options?: { value: string; label: string }[];
   defaultValue?: string;
+  placeholder?: string;
 }
 
 export function SelectFilter({
@@ -31,6 +32,7 @@ export function SelectFilter({
     { value: '0', label: 'Inativo' },
   ],
   defaultValue = '2',
+  placeholder = 'Status',
 }: StatusSelectProps) {
   // Converter o value interno para o Select
   // Se value === '', mostrar '2' no select para representar "Todos"
@@ -38,7 +40,7 @@ export function SelectFilter({
 
   function handleValueChange(val: string) {
     // Se o usuário escolher '2', quer dizer todos, então onChange('')
-    onChange(val === '2' ? '' : val);
+    onChange(val === defaultValue ? '' : val);
   }
 
   return (
@@ -48,7 +50,7 @@ export function SelectFilter({
       </label>
       <Select onValueChange={handleValueChange} value={internalValue}>
         <SelectTrigger id={id}>
-          <SelectValue placeholder="Status" />
+          <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>

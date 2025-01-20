@@ -34,7 +34,7 @@ export interface Column<T> {
  * @property loading?: Se está carregando
  * @property error?: Mensagem de erro (string ou ReactNode)
  * @property noDataMessage?: Mensagem quando data.length === 0
- * @property maxHeight?: Altura máxima do ScrollArea (padrão "calc(100vh - 350px)")
+ * @property maxHeight?: Altura máxima do ScrollArea (padrão "100%")
  */
 interface DataTableProps<T> {
   columns: Column<T>[];
@@ -52,7 +52,7 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
     loading = false,
     error,
     noDataMessage = 'Nenhum registro encontrado.',
-    maxHeight = 'calc(100vh - 350px)',
+    maxHeight = '100%',
   } = props;
 
   // Se estiver carregando
@@ -71,7 +71,7 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
   }
 
   return (
-    <ScrollArea style={{ maxHeight }}>
+    <ScrollArea className="h-full w-full" style={{ maxHeight }}>
       <Table>
         {/* Cabeçalho fixo */}
         <TableHeader className="sticky top-0 bg-background z-10">
@@ -88,7 +88,6 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
         </TableHeader>
         <TableBody>
           {data.map((item) => {
-            // Usa item.id como chave, se existir. Se não, use outro identificador único
             const rowKey = item.id ?? JSON.stringify(item);
             return (
               <TableRow key={rowKey}>

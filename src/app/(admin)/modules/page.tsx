@@ -1,18 +1,9 @@
 // app/(admin)/modules/page.tsx
+
 'use client';
 
 import { useEffect, useState, useTransition } from 'react';
-import {
-  Input,
-  Card,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  Button,
-} from '@/components/ui';
+import { Input, Card, Button } from '@/components/ui';
 import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
 import { CreateButton, ShowButton, EditButton } from '@/components/actions';
@@ -24,6 +15,7 @@ import { getStatusLabel } from '~/misc/status-label';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { DownloadCloudIcon } from 'lucide-react';
 import { Authorize } from '~/components/Authorize';
+import { DataTable, Column } from '~/components/DataTable';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -41,53 +33,111 @@ export default function ModulesPage() {
 
   const [isPending, startTransition] = useTransition();
 
+  // Carrega a lista de módulos
   useEffect(() => {
-    const fetchData = async () => {
-      startTransition(async () => {
-        try {
-          const response = await getModulesAction({
-            mac,
-            tag,
-            address,
-            linked,
-            status,
-            page,
-            per_page: perPage,
-          });
+    startTransition(async () => {
+      try {
+        const response = await getModulesAction({
+          mac,
+          tag,
+          address,
+          linked,
+          status,
+          page,
+          per_page: perPage,
+        });
 
-          if (response.success) {
-            setModules(response.data?.data ?? []);
-            setMeta(response.data?.meta ?? null);
-            setLinks(response.data?.links ?? null);
-          } else {
-            const msg = [] as string[];
-
-            msg.push(response.error || 'Ocorreu um erro desconhecido.');
-
-            showError('Erro', msg);
-            return;
-          }
-        } catch (error) {
-          console.error(error);
+        if (response.success) {
+          setModules(response.data?.data ?? []);
+          setMeta(response.data?.meta ?? null);
+          setLinks(response.data?.links ?? null);
+        } else {
+          showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
+          return;
         }
-      });
-    };
-
-    fetchData();
+      } catch (error) {
+        console.error(error);
+        showError('Erro', ['Erro interno ao buscar componentes.']);
+        return;
+      }
+    });
   }, [mac, tag, address, linked, status, perPage, page, showError]);
 
+  // Defina as colunas para o DataTable
+  const columns: Column<Module>[] = [
+    {
+      key: 'mac',
+      header: 'MAC',
+      width: 'w-[200px]',
+      render: (module) => module.mac,
+    },
+    {
+      key: 'localizacao',
+      header: 'Localização',
+      width: 'w-[200px]',
+      render: (module) => {
+        const lastPublicLightingPoint = module.public_lighting_points.at(-1);
+        if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
+          const publicPlace = lastPublicLightingPoint.public_place ?? '';
+          const number = lastPublicLightingPoint.number ?? '';
+          const neighborhood = lastPublicLightingPoint.neighborhood ?? '';
+          return `${publicPlace} - ${number} - ${neighborhood}`;
+        }
+        return '';
+      },
+    },
+    {
+      key: 'pontoIP',
+      header: 'Ponto IP Vinculado',
+      width: 'w-[200px]',
+      render: (module) => {
+        const lastPublicLightingPoint = module.public_lighting_points.at(-1);
+        if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
+          return lastPublicLightingPoint.tag ?? '';
+        }
+        return '';
+      },
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: 'w-[100px]',
+      render: (module) => {
+        const label = getStatusLabel(module.status);
+        return label === 'Ativo' ? (
+          <span className="text-green-600 font-semibold">Ativo</span>
+        ) : (
+          <span className="text-red-600 font-semibold">Inativo</span>
+        );
+      },
+    },
+    {
+      key: 'operacoes',
+      header: 'Operações',
+      width: 'w-[150px]',
+      render: (module) => (
+        <div className="text-right">
+          <div className="inline-flex items-center space-x-2">
+            <ShowButton href={ROUTES.MODULES_SHOW(module.id)} permission="view_management_module" />
+            <EditButton href={ROUTES.MODULES_EDIT(module.id)} permission="edit_management_module" />
+          </div>
+        </div>
+      ),
+      className: 'text-right',
+    },
+  ];
+
+  // Função para download de Excel
   const handleDownload = async () => {
     try {
       const response = await fetch('/api/export', {
         method: 'GET',
         headers: {
-          // se precisar de Bearer token ou algo assim, inclua aqui
           Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         },
       });
 
       if (!response.ok) {
-        // Lidar com erro
         throw new Error(`Erro ao exportar arquivo: ${response.statusText}`);
       }
 
@@ -117,9 +167,10 @@ export default function ModulesPage() {
   };
 
   return (
-    <div className="mx-8 h-full flex flex-col">
-      <div className="flex items-center justify-between p-1 bg-white mt-4">
-        <h1 className="font-bold text-lg">Listagem de Modulos</h1>
+    <div className="mx-8 mt-4 flex flex-col flex-1 min-h-0">
+      {/* Header e botões de download e criação */}
+      <div className="flex items-center justify-between mb-4 bg-white p-2">
+        <h1 className="font-bold text-lg">Listagem de Módulos</h1>
 
         <div className="flex items-center space-x-2">
           {/* Botão para download de Excel */}
@@ -132,67 +183,63 @@ export default function ModulesPage() {
           </Authorize>
           {/* Botão de criar novo módulo */}
           <CreateButton
-            name="Novo Modulo"
+            name="Novo Módulo"
             href={ROUTES.MODULES_NEW}
             permission="create_management_module" // Ajuste a permissão de acordo com sua lógica
           />
         </div>
       </div>
 
-      {/* Campos de pesquisa */}
-      <Card className="mt-4 p-4">
+      {/* Card que envolve filtros, tabela e paginação */}
+      <Card className="flex flex-col p-4 max-h-[calc(100vh-200px)] overflow-hidden">
+        {/* Filtros */}
         <div className="flex flex-row space-x-4 mb-4">
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1" htmlFor="searchMac">
               Pesquisar Código do Gateway
             </label>
-            <div className="relative">
-              <Input
-                id="searchMac"
-                placeholder="Pesquisar MAC"
-                value={mac}
-                onChange={(e) => {
-                  setMac(e.target.value);
-                  setPage(1); // resetar para a página 1
-                }}
-              />
-            </div>
+            <Input
+              id="searchMac"
+              placeholder="Pesquisar MAC"
+              value={mac}
+              onChange={(e) => {
+                setMac(e.target.value);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
           </div>
 
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1" htmlFor="searchAddress">
               Pesquisar Endereço
             </label>
-            <div className="relative">
-              <Input
-                id="searchAddress"
-                placeholder="Pesquisar Endereço"
-                value={address}
-                onChange={(e) => {
-                  setAddress(e.target.value);
-                  setPage(1); // resetar para a página 1
-                }}
-              />
-            </div>
+            <Input
+              id="searchAddress"
+              placeholder="Pesquisar Endereço"
+              value={address}
+              onChange={(e) => {
+                setAddress(e.target.value);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
           </div>
 
           <div className="flex-1">
-            <label className="block text-sm font-medium mb-1" htmlFor="searchIP">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchTag">
               Pesquisar Ponto IP
             </label>
-            <div className="relative">
-              <Input
-                id="searchIP"
-                placeholder="Pesquisar IP"
-                value={tag}
-                onChange={(e) => {
-                  setTag(e.target.value);
-                  setPage(1); // resetar para a página 1
-                }}
-              />
-            </div>
+            <Input
+              id="searchTag"
+              placeholder="Pesquisar IP"
+              value={tag}
+              onChange={(e) => {
+                setTag(e.target.value);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
           </div>
 
+          {/* Status */}
           <SelectFilter
             value={status}
             onChange={(val) => {
@@ -215,90 +262,32 @@ export default function ModulesPage() {
             ]}
           />
         </div>
-        <div className="overflow-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-[200px] font-semibold">MAC</TableHead>
-                <TableHead className="w-[200px] font-semibold">Localização</TableHead>
-                <TableHead className="w-[200px] font-semibold">Ponto IP Vinculado</TableHead>
-                <TableHead className="w-[100px] font-semibold">Status</TableHead>
-                <TableHead className="w-[150px] font-semibold text-right">Operações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {modules.map((module) => (
-                <TableRow key={module.id}>
-                  <TableCell>{module.mac}</TableCell>
-                  <TableCell>
-                    {module.public_lighting_points.length > 0
-                      ? module.public_lighting_points!.at(-1)?.pivot.status == 1
-                        ? (module.public_lighting_points!.at(-1)?.public_place ?? '') +
-                          ' - ' +
-                          (module.public_lighting_points!.at(-1)?.number ?? '') +
-                          ' - ' +
-                          (module.public_lighting_points!.at(-1)?.neighborhood ?? '')
-                        : ''
-                      : ''}
-                  </TableCell>
-                  <TableCell>
-                    {module.public_lighting_points.length > 0
-                      ? module.public_lighting_points!.at(-1)?.pivot.status == 1
-                        ? (module.public_lighting_points!.at(-1)?.tag ?? '')
-                        : ''
-                      : ''}
-                  </TableCell>
-                  <TableCell>
-                    {getStatusLabel(module.status) === 'Ativo' ? (
-                      <span className="text-green-600 font-semibold">Ativo</span>
-                    ) : (
-                      <span className="text-red-600 font-semibold">Inativo</span>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="inline-flex items-center space-x-2">
-                      <ShowButton
-                        href={ROUTES.MODULES_SHOW(module.id)}
-                        permission="view_management_module"
-                      />
-                      <EditButton
-                        href={ROUTES.MODULES_EDIT(module.id)}
-                        permission="edit_management_module"
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {!isPending && modules.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-gray-500">
-                    Nenhum modulo encontrada.
-                  </TableCell>
-                </TableRow>
-              )}
-              {isPending && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center">
-                    Carregando...
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
+
+        {/* Área rolável da tabela */}
+        <div className="flex-1 overflow-auto">
+          <DataTable<Module>
+            columns={columns}
+            data={modules}
+            loading={isPending}
+            noDataMessage="Nenhum módulo encontrado."
+            maxHeight="100%"
+          />
         </div>
 
-        {/* Paginação */}
+        {/* Paginação sempre visível, fora do scroll */}
         {meta && links && (
-          <Pagination
-            meta={meta}
-            links={links}
-            perPage={perPage}
-            onPageChange={(p) => setPage(p)}
-            onPerPageChange={(pp) => {
-              setPerPage(pp);
-              setPage(1);
-            }}
-          />
+          <div className="mt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
+                setPage(1);
+              }}
+            />
+          </div>
         )}
       </Card>
     </div>

@@ -20,6 +20,7 @@ import {
   FormMessage,
   FormControl,
   Label,
+  ScrollArea,
 } from '@/components/ui';
 import { EditPlatformParametersFormProps } from '~/interfaces/parameters';
 import { TimeInput } from './TimeInput';
@@ -95,7 +96,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
     <Card className="p-4 flex flex-col h-full">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full min-h-0">
-          <div className="flex-grow overflow-auto mt-4 min-h-0">
+          <ScrollArea>
             <div className="pr-2">
               {/* Primeira Linha */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -315,7 +316,7 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                 />
               </div>
             </div>
-          </div>
+          </ScrollArea>
           <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
             <Button type="submit" disabled={isPending}>
               Salvar
