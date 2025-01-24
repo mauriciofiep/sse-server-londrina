@@ -6,7 +6,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { Input, Card } from '@/components/ui';
 import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
-import { CreateButton, ShowButton, EditButton } from '@/components/actions';
+import { LinkButton, LinkAction } from '@/components/actions';
 import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Profile } from '~/interfaces/profiles';
@@ -15,6 +15,8 @@ import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { AuthorizeRoute } from '~/components/AuthorizeRoute';
+import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import PageHeader from '~/components/PageHeader';
 
 export default function ProfilesPage() {
   const [name, setName] = useState('');
@@ -84,13 +86,15 @@ export default function ProfilesPage() {
       render: (profile) => (
         <div className="text-right">
           <div className="inline-flex items-center space-x-2">
-            <ShowButton
+            <LinkAction
               href={ROUTES.PROFILES_SHOW(profile.id)}
               permission="view_profile" // Ajuste a permissão de acordo com sua lógica
+              icon={<Eye className="cursor-pointer" />}
             />
-            <EditButton
+            <LinkAction
               href={ROUTES.PROFILES_EDIT(profile.id)}
               permission="edit_profile" // Ajuste a permissão de acordo com sua lógica
+              icon={<Pencil className="cursor-pointer" />}
             />
           </div>
         </div>
@@ -101,19 +105,21 @@ export default function ProfilesPage() {
 
   return (
     <AuthorizeRoute routeKey={ROUTES.PROFILES}>
-      <div className="mx-8 mt-4 flex flex-col flex-1 min-h-0">
-        {/* Header e botão Criar */}
-        <div className="flex items-center justify-between mb-4 bg-white p-2">
-          <h1 className="font-bold text-lg">Listagem de Perfis</h1>
-          <CreateButton
-            name="Novo Perfil"
-            href={ROUTES.PROFILES_NEW}
-            permission="create_profile" // Ajuste a permissão de acordo com sua lógica
-          />
-        </div>
+      <div className="mx-4 flex flex-col flex-1 min-h-0">
+        <PageHeader
+          title={'Listagem de Perfis'}
+          buttons={
+            <LinkButton
+              label="Novo Perfil"
+              href={ROUTES.PROFILES_NEW}
+              permission="create_profile" // Ajuste a permissão de acordo com sua lógica
+              icon={<CirclePlus />}
+            />
+          }
+        />
 
         {/* Card que envolve filtros, tabela e paginação */}
-        <Card className="flex flex-col p-4 max-h-[calc(100vh-200px)] overflow-hidden">
+        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
           {/* Filtros */}
           <div className="flex flex-row space-x-4 mb-4">
             <div className="flex-1">

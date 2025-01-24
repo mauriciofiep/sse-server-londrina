@@ -1,20 +1,20 @@
-// src/components/actions/ShowButton.tsx
+// src/components/actions/LinkAction.tsx
 'use client';
 
 import Link from 'next/link';
-import { Eye } from 'lucide-react';
 import { Authorize } from '../Authorize';
 
-interface ShowButtonProps {
-  href: string; // Rota de exibição
+interface LinkActionProps {
+  href: string; // Rota de edição
   permission: string; // Permissão necessária para ver o botão
+  icon: React.ReactNode;
 }
 
-export function ShowButton({ href, permission }: ShowButtonProps) {
+export function LinkAction({ href, permission, icon }: LinkActionProps) {
   return (
     <Authorize permission={permission}>
       <Link href={href} className="inline-flex items-center text-gray-600 hover:text-gray-800">
-        <Eye className="cursor-pointer" />
+        {icon}
       </Link>
     </Authorize>
   );

@@ -6,7 +6,6 @@ import { useEffect, useState, useTransition } from 'react';
 import { Input, Card } from '@/components/ui';
 import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
-import { CreateButton, ShowButton, EditButton } from '@/components/actions';
 import { listAction as getUsersAction } from '~/app/actions/users';
 import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
@@ -16,6 +15,8 @@ import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { LinkAction, LinkButton } from '~/components/actions';
+import { CirclePlus, Eye, Pencil } from 'lucide-react';
 
 export default function UsersPage() {
   const [name, setNameEmail] = useState('');
@@ -118,13 +119,15 @@ export default function UsersPage() {
       render: (user) => (
         <div className="text-right">
           <div className="inline-flex items-center space-x-2">
-            <ShowButton
+            <LinkAction
               href={ROUTES.USERS_SHOW(user.id)}
               permission="view_user" // Ajuste a permissão de acordo com sua lógica
+              icon={<Eye className="cursor-pointer" />}
             />
-            <EditButton
+            <LinkAction
               href={ROUTES.USERS_EDIT(user.id)}
               permission="edit_user" // Ajuste a permissão de acordo com sua lógica
+              icon={<Pencil className="cursor-pointer" />}
             />
           </div>
         </div>
@@ -138,10 +141,11 @@ export default function UsersPage() {
       {/* Header e botão Criar */}
       <div className="flex items-center justify-between mb-4 bg-white p-2">
         <h1 className="font-bold text-lg">Listagem de Usuários</h1>
-        <CreateButton
-          name="Novo Usuário"
+        <LinkButton
+          label="Novo Usuário"
           href={ROUTES.USERS_NEW}
           permission="create_user" // Ajuste a permissão de acordo com sua lógica
+          icon={<CirclePlus />}
         />
       </div>
 

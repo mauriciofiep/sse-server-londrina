@@ -3,21 +3,23 @@
 import Link from 'next/link';
 import { Authorize } from '../Authorize';
 import { Button } from '@/components/ui';
-import { CirclePlus } from 'lucide-react';
 
-interface CreateButtonProps {
-  name: string;
+interface LinkButtonProps {
+  label: string;
   href: string; // Rota de edição
   permission: string; // Permissão necessária para ver o botão
+  variant?: 'link' | 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'outlineGreen';
+  disabled?: boolean;
+  icon?: React.ReactNode;
 }
 
-export function CreateButton({ name, href, permission }: CreateButtonProps) {
+export function LinkButton({ label, href, permission, variant, disabled, icon }: LinkButtonProps) {
   return (
     <Authorize permission={permission}>
-      <Button>
+      <Button variant={variant ?? 'default'} disabled={disabled}>
         <Link href={href} className="inline-flex items-center gap-2">
-          <CirclePlus color="white" />
-          <span>{name}</span>
+          {icon}
+          <span>{label}</span>
         </Link>
       </Button>
     </Authorize>

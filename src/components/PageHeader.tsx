@@ -2,14 +2,18 @@
 
 interface PageHeaderProps {
   title: string;
-  description: string;
+  description?: string;
+  buttons?: React.ReactNode;
 }
 
-const PageHeader: React.FC<PageHeaderProps> = ({ title, description }) => {
+const PageHeader: React.FC<PageHeaderProps> = ({ title, description, buttons }) => {
   return (
-    <div>
-      <h1 className="font-bold text-lg mt-4">{title}</h1>
-      <p className="text-sm text-gray-600 mt-2">{description}</p>
+    <div className="flex items-center justify-between bg-white mb-2">
+      <div>
+        <h1 className="font-bold text-lg">{title}</h1>
+        {description && <p className="text-sm text-gray-600 mt-2">{description}</p>}
+      </div>
+      {buttons}
     </div>
   );
 };

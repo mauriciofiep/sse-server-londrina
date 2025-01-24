@@ -25,7 +25,7 @@ import { ROUTES } from '~/configs/routes';
 import { storeAction as createProfileAction } from '~/app/actions/profiles';
 import { NewProfileFormProps } from '~/interfaces/profiles';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import Link from 'next/link';
+import { LinkButton } from '../actions';
 
 type FormValues = z.infer<typeof createProfileSchema>;
 
@@ -143,16 +143,12 @@ export function NewProfileForm({ groupedPermissions }: NewProfileFormProps) {
 
           {/* Seção Inferior: Botões */}
           <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
-            <Link href={ROUTES.PROFILES} passHref legacyBehavior>
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.PROFILES)}
-                disabled={isPending}
-              >
-                Cancelar
-              </Button>
-            </Link>
+            <LinkButton
+              label="Cancelar"
+              href={ROUTES.PROFILES}
+              permission="view_profile"
+              variant="outline"
+            />
             <Button type="submit" disabled={isPending}>
               Salvar
             </Button>

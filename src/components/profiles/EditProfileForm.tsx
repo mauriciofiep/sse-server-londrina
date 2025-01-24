@@ -29,6 +29,7 @@ import { updateProfileSchema } from '~/validations/profiles';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '../form/StatusToggleField';
 import { ScrollArea } from '../ui/scroll-area';
+import { LinkButton } from '../actions';
 
 type FormValues = z.infer<typeof updateProfileSchema>;
 
@@ -190,14 +191,12 @@ export function EditProfileForm({
 
           {!readOnly && (
             <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
-              <Button
+              <LinkButton
+                label="Cancelar"
+                href={ROUTES.PROFILES}
+                permission="view_profile"
                 variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.PROFILES)}
-                disabled={isPending}
-              >
-                Cancelar
-              </Button>
+              />
               <Button type="submit" disabled={isPending}>
                 Salvar
               </Button>

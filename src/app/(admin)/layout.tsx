@@ -54,7 +54,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <div className="flex flex-1 flex-col">
               {/* Cabeçalho */}
               <Header user={user} />
-              <div className="m-4">
+              <div className="m-2">
                 <DynamicBreadcrumb />
               </div>
               {/* Conteúdo principal */}

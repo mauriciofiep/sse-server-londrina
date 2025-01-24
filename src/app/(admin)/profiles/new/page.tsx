@@ -10,8 +10,9 @@ export default async function NewProfilePage() {
   if (!response.success) {
     return (
       <PageLayout
+        routeKey={ROUTES.PROFILES_NEW}
         title="Cadastro de Perfis"
-        description="          Não foi possível carregar as permissões para criar um novo perfil."
+        description="Não foi possível carregar as permissões para criar um novo perfil."
       >
         <ErrorCard
           title="Erro ao buscar permissões"
@@ -27,6 +28,7 @@ export default async function NewProfilePage() {
 
   return (
     <PageLayout
+      routeKey={ROUTES.PROFILES_NEW}
       title="Cadastro de Perfil"
       description="Cadastre um novo perfil e defina as permissões de acesso.."
     >

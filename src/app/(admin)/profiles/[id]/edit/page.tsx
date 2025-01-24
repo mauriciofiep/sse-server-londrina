@@ -15,6 +15,7 @@ export default async function EditProfilePage({ params }: EditProfilePageProps) 
   if (!permissionsResult.success || !profileResult.success) {
     return (
       <PageLayout
+        routeKey={ROUTES.PROFILES_EDIT(profileId)}
         title="Editar Perfil"
         description="Não foi possível carregar as permissões para editar o perfil."
       >
@@ -32,10 +33,11 @@ export default async function EditProfilePage({ params }: EditProfilePageProps) 
 
   return (
     <PageLayout
+      routeKey={ROUTES.PROFILES_EDIT(profileId)}
       title="Editar Perfil"
       description="Edite os dados do perfil e suas permissões de acesso."
     >
-      <EditProfileForm groupedPermissions={groupedPermissions} profileData={profileData} />{' '}
+      <EditProfileForm groupedPermissions={groupedPermissions} profileData={profileData} />
     </PageLayout>
   );
 }

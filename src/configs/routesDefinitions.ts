@@ -1,9 +1,14 @@
 import { ROUTES } from './routes';
 
-export const ROUTE_DEFINITIONS: Record<
-  string,
-  { path: string; label: string; parent?: string; permission?: string; protected?: boolean }
-> = {
+export interface RouteDefinition {
+  path: string;
+  label: string;
+  parent?: string;
+  permission?: string;
+  protected?: boolean;
+}
+
+export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
   [ROUTES.HOME]: { path: ROUTES.HOME, label: 'Home' },
   [ROUTES.UNAUTHORIZED]: { path: ROUTES.UNAUTHORIZED, label: '' },
   [ROUTES.LOGIN]: { path: ROUTES.LOGIN, label: 'Login' },
