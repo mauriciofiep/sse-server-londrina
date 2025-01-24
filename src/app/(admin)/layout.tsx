@@ -16,8 +16,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const cookieStore = cookies();
   const defaultOpen = cookieStore.get('sidebar:state')?.value === 'true';
 
-  const activeButton = cookieStore.get('sidebar:activeButton')?.value || '';
-
   const responseUser = await getUserMeAction(); // Obter o usuário logado
 
   if (!responseUser.success) {
@@ -56,7 +54,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <body className="flex h-screen overflow-hidden">
         <ProfileProvider profile={profile}>
           <SidebarProvider defaultOpen={defaultOpen}>
-            <AppSidebar activeButton={activeButton} />
+            <AppSidebar />
             <div className="flex flex-1 flex-col">
               {/* Cabeçalho */}
               <Header user={user} />

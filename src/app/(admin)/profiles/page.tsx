@@ -14,6 +14,10 @@ import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { useRouter } from 'next/navigation';
+import { useProfile } from '~/contexts/ProfileContext';
+import { hasPermission } from '~/misc/permissions';
+import { ROUTE_DEFINITIONS } from '~/configs/routesDefinitions';
 
 export default function ProfilesPage() {
   const [name, setName] = useState('');
@@ -27,6 +31,7 @@ export default function ProfilesPage() {
   const [links, setLinks] = useState<PaginationLinks | null>(null);
 
   const [isPending, startTransition] = useTransition();
+  const [isCheckingPermission, setIsCheckingPermission] = useState(true);
 
   // Carrega a lista de perfis
   useEffect(() => {
@@ -54,6 +59,28 @@ export default function ProfilesPage() {
       }
     });
   }, [name, status, perPage, page, showError]);
+
+  const router = useRouter();
+  const profile = useProfile();
+
+  useEffect(() => {
+    if (profile) {
+      const routeDef = ROUTE_DEFINITIONS[ROUTES.PROFILES];
+      const permission = routeDef?.permission;
+
+      if (permission) {
+        if (!hasPermission(profile, permission)) {
+          router.push(ROUTES.UNAUTHORIZED);
+        }
+      }
+      setIsCheckingPermission(false);
+    }
+  }, [profile, router]);
+
+  // Exibe um indicador de carregamento enquanto verifica permissões
+  if (isCheckingPermission) {
+    return <div>Verificando permissão...</div>;
+  }
 
   // Defina as colunas para o DataTable
   const columns: Column<Profile>[] = [

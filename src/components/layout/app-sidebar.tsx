@@ -24,12 +24,10 @@ import {
 import { items } from '~/configs/menu-items';
 import { hasPermission } from '~/misc/permissions';
 import { useProfile } from '~/contexts/ProfileContext';
+import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 
-interface AppSidebarProps {
-  activeButton?: string;
-}
-
-export function AppSidebar({ activeButton }: AppSidebarProps) {
+export function AppSidebar() {
   const pathname = usePathname();
 
   const onClick = (title: string) => () => {
@@ -57,17 +55,14 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
           <SidebarGroupContent>
             <SidebarMenu>
               {items.map((item) => {
-                // Verifica se esse item (ou algum subitem) está ativo
-                // Se a rota do item pai estiver vazia, só consideramos subitens.
-                const subItemIsActive = item.subItems?.some((subItem) => subItem.url === pathname);
-
-                // Determina se esse item pai é o "ativo" levando em conta o activeButton
-                // ou se algum dos subitens está ativo.
-                const isActive = activeButton === item.title || subItemIsActive;
-
+                // Verifica se o usuário tem permissão para ver o item
                 if (item.permission && !hasPermission(profile, item.permission)) {
                   return null;
                 }
+                // Determina se o item ou algum subitem está ativo
+                const isActive =
+                  pathname === item.url ||
+                  (item.subItems && item.subItems.some((sub) => sub.url === pathname));
 
                 if (item.subItems?.length) {
                   // Item com subitens (COLLAPSIBLE)
@@ -89,6 +84,7 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
                             <div className="inline-flex items-center gap-2">
                               <item.icon color="white" />
                               <span className="white-text">{item.title}</span>
+                              <ChevronDown className="ml-auto" />
                             </div>
                           </SidebarMenuButton>
                         </CollapsibleTrigger>
@@ -106,13 +102,13 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
                                     onClick={onClick(subItem.title)}
                                     className={subItemActive ? 'bg-green-600 text-white' : ''}
                                   >
-                                    <a
+                                    <Link
                                       href={subItem.url}
                                       className="inline-flex items-center gap-2"
                                     >
                                       <subItem.icon color="white" />
                                       <span className="white-text">{subItem.title}</span>
-                                    </a>
+                                    </Link>
                                   </SidebarMenuButton>
                                 </SidebarMenuSubItem>
                               );
@@ -131,10 +127,10 @@ export function AppSidebar({ activeButton }: AppSidebarProps) {
                         className={isActive ? 'bg-green-600 text-white' : ''}
                       >
                         {item.url ? (
-                          <a href={item.url} className="inline-flex items-center gap-2">
+                          <Link href={item.url} className="inline-flex items-center gap-2">
                             <item.icon color="white" />
                             <span className="white-text">{item.title}</span>
-                          </a>
+                          </Link>
                         ) : (
                           <div className="inline-flex items-center gap-2 cursor-default">
                             <item.icon color="white" />

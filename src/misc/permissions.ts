@@ -1,21 +1,8 @@
 // src/utils/permissions.ts
 import { Profile } from '~/interfaces/profiles';
 import { ROUTE_DEFINITIONS } from '~/configs/routesDefinitions';
-import { NextRequest } from 'next/server';
-import { User } from '~/interfaces/users';
-import { showAction } from '~/app/actions/user-me';
-import { showAction as showProfileAction } from '~/app/actions/profiles';
-
-interface AuthCheckResult {
-  authorized: boolean;
-  permissionNeeded?: string;
-  user?: User;
-  reason?: string;
-}
 
 export function hasPermission(profile: Profile, perm: string) {
-  if (!profile) return false;
-
   return profile.permissions.some((p) => p.name === perm);
 }
 
@@ -46,6 +33,7 @@ export function getPermissionForCurrentRoute(pathname: string): string | undefin
   return undefined;
 }
 
+/*
 export async function checkAuthorizationForRoute(request: NextRequest): Promise<AuthCheckResult> {
   const pathname = request.nextUrl.pathname;
   const permissionNeeded = getPermissionForCurrentRoute(pathname);
@@ -55,33 +43,12 @@ export async function checkAuthorizationForRoute(request: NextRequest): Promise<
     return { authorized: true };
   }
 
-  const token = request.cookies.get('token')?.value;
-  if (!token) {
-    console.error('No token found');
-    return { authorized: false, permissionNeeded, reason: 'No token found' };
-  }
+  const profile = ?????;
 
-  // Obter usuário
-  const responseUser = await showAction();
-  if (!responseUser.success) {
-    if (responseUser.statusCode === 401) {
-      return { authorized: false, permissionNeeded, reason: 'Failed to fetch user' };
-    }
-    return { authorized: false, permissionNeeded, reason: 'Failed to fetch user' };
-  }
-
-  const user = responseUser.data!.data!;
-
-  // Obter perfil
-  const responseProfile = await showProfileAction(user.profile_id);
-  if (!responseProfile.success) {
-    return { authorized: false, permissionNeeded, reason: 'Failed to fetch profile' };
-  }
-
-  const profile = responseProfile.data!;
   if (!hasPermission(profile, permissionNeeded)) {
     return { authorized: false, permissionNeeded, reason: 'No permission' };
   }
 
   return { authorized: true, permissionNeeded };
 }
+*/

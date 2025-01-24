@@ -12,6 +12,8 @@ const publicRoutes = [
 ];
 
 const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
+  // console.log('API request to', url);
+
   const storedToken = cookies().get('token')?.value || '';
   const token = decodeURIComponent(storedToken);
 

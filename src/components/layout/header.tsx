@@ -12,6 +12,7 @@ import LogoutButton from '../auth/LogoutButton';
 import { ChevronDown, User } from 'lucide-react';
 import { ROUTES } from '~/configs/routes';
 import { HeaderProps } from '~/interfaces/header';
+import Link from 'next/link';
 
 export function Header({ user }: HeaderProps) {
   const userName = user?.name || 'Usuário';
@@ -42,10 +43,10 @@ export function Header({ user }: HeaderProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-[--radix-popper-anchor-width]">
             <DropdownMenuItem>
-              <a href={ROUTES.USERS_ME} className="inline-flex items-center gap-2">
+              <Link href={ROUTES.USERS_ME} className="inline-flex items-center gap-2">
                 <User />
                 <span>Perfil</span>
-              </a>
+              </Link>
             </DropdownMenuItem>
             <LogoutButton />
           </DropdownMenuContent>

@@ -92,6 +92,8 @@ export async function updateAction(
 
 // Buscar perfil pelo id
 export async function showAction(id: number): Promise<ActionResult<UpsertProfileResponse['data']>> {
+  console.log('showAction Profile ', id);
+
   const { statusCode, data, error } = await api<UpsertProfileResponse>(`/profiles/${id}`, {
     method: 'GET',
     headers: {
