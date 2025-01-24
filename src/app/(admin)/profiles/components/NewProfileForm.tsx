@@ -25,7 +25,7 @@ import { ROUTES } from '~/configs/routes';
 import { storeAction as createProfileAction } from '~/app/actions/profiles';
 import { NewProfileFormProps } from '~/interfaces/profiles';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { LinkButton } from '../actions';
+import { LinkButton } from '~/components/actions';
 
 type FormValues = z.infer<typeof createProfileSchema>;
 

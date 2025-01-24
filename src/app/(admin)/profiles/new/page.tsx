@@ -1,8 +1,8 @@
-import { NewProfileForm } from '@/components/profiles/NewProfileForm';
 import { listAction as getPermissionsAction } from '~/app/actions/permissions';
 import { ROUTES } from '~/configs/routes';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
+import { NewProfileForm } from '../components/NewProfileForm';
 
 export default async function NewProfilePage() {
   const response = await getPermissionsAction();

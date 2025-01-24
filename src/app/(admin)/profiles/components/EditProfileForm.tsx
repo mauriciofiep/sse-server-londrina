@@ -1,3 +1,4 @@
+// components/profiles/EditProfileForm.tsx
 'use client';
 
 import { useTransition } from 'react';
@@ -19,6 +20,7 @@ import {
   Separator,
   Checkbox,
   LoadingSpinner,
+  ScrollArea,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
@@ -27,17 +29,16 @@ import { updateAction as updateProfileAction } from '~/app/actions/profiles';
 import { EditProfileFormProps } from '~/interfaces/profiles';
 import { updateProfileSchema } from '~/validations/profiles';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { StatusToggleField } from '../form/StatusToggleField';
-import { ScrollArea } from '../ui/scroll-area';
-import { LinkButton } from '../actions';
+import { StatusToggleField } from '~/components/form/StatusToggleField';
+import { LinkButton } from '~/components/actions';
 
 type FormValues = z.infer<typeof updateProfileSchema>;
 
-export function EditProfileForm({
+export const EditProfileForm: React.FC<EditProfileFormProps> = ({
   groupedPermissions,
   profileData,
   readOnly = false,
-}: EditProfileFormProps) {
+}) => {
   const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
@@ -53,7 +54,7 @@ export function EditProfileForm({
     },
   });
 
-  async function onSubmit(values: FormValues) {
+  const onSubmit = async (values: FormValues) => {
     startTransition(async () => {
       const result = await updateProfileAction({
         id: profileData.id,
@@ -62,7 +63,7 @@ export function EditProfileForm({
         permissions: values.permissions,
       });
 
-      const msg = [] as string[];
+      const msg: string[] = [];
 
       if (!result.success) {
         msg.push(result.error || 'Ocorreu um erro desconhecido.');
@@ -76,7 +77,7 @@ export function EditProfileForm({
 
       router.push(ROUTES.PROFILES);
     });
-  }
+  };
 
   return (
     <Card className="p-4 flex flex-col h-full">
@@ -169,34 +170,26 @@ export function EditProfileForm({
           {/* Seção Inferior: Botões */}
           {readOnly && (
             <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
-              <Button
+              <LinkButton
+                label="Editar"
+                href={ROUTES.PROFILES_EDIT(profileData.id)}
                 variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.PROFILES_EDIT(profileData.id))}
                 disabled={isPending}
-              >
-                Editar
-              </Button>
-              <Button
+                permission="edit_profile"
+              />
+              <LinkButton
+                label="Voltar"
+                href={ROUTES.PROFILES}
                 className="bg-green-600 text-white"
                 variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.PROFILES)}
                 disabled={isPending}
-              >
-                Voltar
-              </Button>
+              />
             </div>
           )}
 
           {!readOnly && (
             <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
-              <LinkButton
-                label="Cancelar"
-                href={ROUTES.PROFILES}
-                permission="view_profile"
-                variant="outline"
-              />
+              <LinkButton label="Cancelar" href={ROUTES.PROFILES} variant="outline" />
               <Button type="submit" disabled={isPending}>
                 Salvar
               </Button>
@@ -208,4 +201,4 @@ export function EditProfileForm({
       </Form>
     </Card>
   );
-}
+};
