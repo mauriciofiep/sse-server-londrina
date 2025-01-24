@@ -1,7 +1,6 @@
 'use client';
 
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
 import './app-sidebar.css';
 
 import {
@@ -26,20 +25,26 @@ import { hasPermission } from '~/misc/permissions';
 import { useProfile } from '~/contexts/ProfileContext';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
+import { useSidebar } from '@/components/ui/sidebar';
 
 export function AppSidebar() {
-  const pathname = usePathname();
-
-  const onClick = (title: string) => () => {
-    // Definir cookie no cliente
-    document.cookie = `sidebar:activeButton=${encodeURIComponent(title)}; path=/; max-age=31536000`;
-  };
+  const { activeRoute } = useSidebar();
 
   const profile = useProfile();
 
   if (!profile) {
     return null;
   }
+
+  // Função atualizada para verificar se a rota atual está dentro do item da sidebar
+  const isRouteActive = (itemUrl: string, currentPath: string) => {
+    if (itemUrl === '/') {
+      return currentPath === '/';
+    }
+
+    // Verifica se a rota atual é igual ao item ou começa com item + '/'
+    return currentPath === itemUrl || currentPath.startsWith(`${itemUrl}/`);
+  };
 
   return (
     <Sidebar>
@@ -59,10 +64,12 @@ export function AppSidebar() {
                 if (item.permission && !hasPermission(profile, item.permission)) {
                   return null;
                 }
+
                 // Determina se o item ou algum subitem está ativo
                 const isActive =
-                  pathname === item.url ||
-                  (item.subItems && item.subItems.some((sub) => sub.url === pathname));
+                  isRouteActive(item.url, activeRoute) ||
+                  (item.subItems &&
+                    item.subItems.some((sub) => isRouteActive(sub.url, activeRoute)));
 
                 if (item.subItems?.length) {
                   // Item com subitens (COLLAPSIBLE)
@@ -77,7 +84,6 @@ export function AppSidebar() {
                         <CollapsibleTrigger asChild>
                           <SidebarMenuButton
                             asChild
-                            onClick={onClick(item.title)}
                             // marca como ativo caso item ou subitens estejam ativos
                             className={isActive ? 'bg-green-600 text-white' : ''}
                           >
@@ -93,13 +99,12 @@ export function AppSidebar() {
                           <SidebarMenuSub>
                             {item.subItems.map((subItem) => {
                               // Verifica individualmente se o subItem está ativo
-                              const subItemActive = pathname === subItem.url;
+                              const subItemActive = isRouteActive(subItem.url, activeRoute);
 
                               return (
                                 <SidebarMenuSubItem key={subItem.title}>
                                   <SidebarMenuButton
                                     asChild
-                                    onClick={onClick(subItem.title)}
                                     className={subItemActive ? 'bg-green-600 text-white' : ''}
                                   >
                                     <Link
@@ -123,7 +128,6 @@ export function AppSidebar() {
                     <SidebarMenuItem key={item.title}>
                       <SidebarMenuButton
                         asChild
-                        onClick={onClick(item.title)}
                         className={isActive ? 'bg-green-600 text-white' : ''}
                       >
                         {item.url ? (

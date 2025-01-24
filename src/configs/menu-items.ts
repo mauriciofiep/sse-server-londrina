@@ -61,7 +61,7 @@ export const items: MenuItem[] = [
   },
   {
     title: 'Parâmetros',
-    url: '',
+    url: 'parameters',
     icon: Settings,
     permission: 'config_platform_parameters',
     subItems: [
