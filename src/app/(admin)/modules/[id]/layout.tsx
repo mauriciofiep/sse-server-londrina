@@ -1,17 +1,17 @@
-// app/components/layout.tsx
+// app/modules/layout.tsx
 'use client';
 import React from 'react';
 import { useParams } from 'next/navigation';
-import { ComponentPageProvider } from '../contexts/ComponentPageContext';
+import { ModulePageProvider } from '../contexts/ModulePageContext';
 
-export default function ComponentsLayout({ children }: { children: React.ReactNode }) {
+export default function ModulesLayout({ children }: { children: React.ReactNode }) {
   const params = useParams() as { id?: string };
-  const componentId = params.id ? parseInt(params.id, 10) : 0;
+  const moduleId = params.id ? parseInt(params.id, 10) : 0;
 
   // Se for zero, pode significar que estamos em alguma rota que não tem ID
-  if (!componentId) {
+  if (!moduleId) {
     return <>{children}</>;
   }
 
-  return <ComponentPageProvider componentId={componentId}>{children}</ComponentPageProvider>;
+  return <ModulePageProvider moduleId={moduleId}>{children}</ModulePageProvider>;
 }

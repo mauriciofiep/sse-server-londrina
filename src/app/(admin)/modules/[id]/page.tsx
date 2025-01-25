@@ -1,8 +1,7 @@
-// components/profiles/EditProfilePageClient.tsx
+// components/profiles/EditModulePageClient.tsx
 import React from 'react';
-import ViewProfilePageClient from '../components/ViewProfileContent';
+import ViewModulePageClient from '../components/ViewModuleContent';
 
-export default function ViewProfilePage() {
-  // Page-level (server) code, se precisar. Normalmente basta retornar o client component.
-  return <ViewProfilePageClient />;
+export default function ViewModulePage() {
+  return <ViewModulePageClient />;
 }

@@ -1,13 +1,11 @@
 'use client';
 
 import { useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -25,11 +23,11 @@ import { updateAction as updateUserMeAction } from '~/app/actions/user-me';
 import { updateUserMeSchema } from '~/validations/users';
 import { EditUserMeFormProps } from '~/interfaces/users';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 
 type FormValues = z.infer<typeof updateUserMeSchema>;
 
 export function EditUserMeForm({ userData }: EditUserMeFormProps) {
-  const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
 
   const [isPending, startTransition] = useTransition();
@@ -146,19 +144,7 @@ export function EditUserMeForm({ userData }: EditUserMeFormProps) {
             />
           </div>
 
-          <div className="flex justify-end space-x-4">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => router.push(ROUTES.USERS)}
-              disabled={isPending}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              Salvar
-            </Button>
-          </div>
+          <SaveCancelFormActions cancelHref={ROUTES.HOME} isPending={isPending} />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

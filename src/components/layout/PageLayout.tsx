@@ -6,7 +6,7 @@ import { AuthorizeRoute } from '../AuthorizeRoute';
 
 interface PageLayoutProps {
   title: string;
-  description: string;
+  description?: string;
   children: ReactNode;
   routeKey: string;
   buttons?: ReactNode;

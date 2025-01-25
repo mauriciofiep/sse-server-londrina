@@ -11,7 +11,6 @@ import { z } from 'zod';
 
 import {
   Card,
-  Button,
   Separator,
   DatePicker,
   Form,
@@ -23,10 +22,12 @@ import {
   ScrollArea,
 } from '@/components/ui';
 import { EditPlatformParametersFormProps } from '~/interfaces/parameters';
-import { TimeInput } from './TimeInput';
+import { TimeInput } from '../../../../components/form/TimeInput';
 import NumericInputField from '@/components/form/NumericInputField';
 import ToggleGroupField from '@/components/form/ToggleGroupField';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
+import { ROUTES } from '~/configs/routes';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -317,11 +318,8 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
               </div>
             </div>
           </ScrollArea>
-          <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
-            <Button type="submit" disabled={isPending}>
-              Salvar
-            </Button>
-          </div>
+
+          <SaveCancelFormActions cancelHref={ROUTES.HOME} isPending={isPending} />
         </form>
       </Form>
       {/* Diálogo de Mensagem gerenciado pelo contexto */}

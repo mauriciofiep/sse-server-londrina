@@ -8,7 +8,7 @@ import {
   SidebarMenuButton,
 } from '@/components/ui';
 import Image from 'next/image';
-import LogoutButton from '../auth/LogoutButton';
+import LogoutButton from '../../app/(auth)/components/LogoutButton';
 import { ChevronDown, User } from 'lucide-react';
 import { ROUTES } from '~/configs/routes';
 import { HeaderProps } from '~/interfaces/header';

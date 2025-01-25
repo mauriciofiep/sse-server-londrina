@@ -5,8 +5,6 @@ import { UserResponse, UpdateUserMePayload } from '~/interfaces/users';
 import api from '~/services/api';
 
 export async function showAction(): Promise<ActionResult<UserResponse>> {
-  console.log('showAction UserMe');
-
   const { statusCode, data, error } = await api<UserResponse>('/users/me', {
     method: 'GET',
     headers: {

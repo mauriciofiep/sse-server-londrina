@@ -1,6 +1,6 @@
 // app/send-email-verification/page.tsx
 
-import VerifyEmailForm from '@/components/auth/VerifyEmailForm';
+import VerifyEmailForm from '../components/VerifyEmailForm';
 
 interface VerifyEmailPageProps {
   searchParams: {

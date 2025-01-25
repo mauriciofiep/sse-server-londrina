@@ -1,14 +1,15 @@
 // src/components/MapWrapper.tsx
 
 import dynamic from 'next/dynamic';
+import { Card } from '~/components/ui';
 
 const Map = dynamic(() => import('./map'), { ssr: false });
 
 const MapWrapper = () => {
   return (
-    <div className="h-screen w-full">
+    <Card className="p-2 flex flex-col h-full">
       <Map />
-    </div>
+    </Card>
   );
 };
 

@@ -1,7 +1,6 @@
 import React from 'react';
-import EditProfilePageClient from '../../components/EditProfileContent';
+import EditModulePageClient from '../../components/EditModuleContent';
 
-export default function EditProfilePage() {
-  // Page-level (server) code, se precisar. Normalmente basta retornar o client component.
-  return <EditProfilePageClient />;
+export default function EditModulePage() {
+  return <EditModulePageClient />;
 }

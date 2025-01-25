@@ -1,6 +1,6 @@
 // app/reset-password/page.tsx
 
-import ResetPasswordForm from '@/components/auth/ResetPasswordForm';
+import ResetPasswordForm from '../components/ResetPasswordForm';
 
 interface ResetPasswordPageProps {
   searchParams: {
