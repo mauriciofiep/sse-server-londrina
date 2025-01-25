@@ -1,6 +1,6 @@
 // app/(admin)/components/new/page.tsx
 
-import { NewLuminaireForm } from '@/components/luminaires/NewLuminaireForm';
+import { NewLuminaireForm } from '~/app/(admin)/luminaires/components/NewLuminaireForm';
 import PageLayout from '~/components/layout/PageLayout';
 
 export default async function NewLuminairePage() {

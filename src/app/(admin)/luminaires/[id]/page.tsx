@@ -1,6 +1,6 @@
 import { showAction } from '~/app/actions/luminaires';
 import { ROUTES } from '~/configs/routes';
-import { EditLuminaireForm } from '@/components/luminaires/EditLuminaireForm';
+import { EditLuminaireForm } from '~/app/(admin)/luminaires/components/EditLuminaireForm';
 import { EditLuminairePageProps } from '~/interfaces/luminaires';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';

@@ -2,7 +2,7 @@
 
 import { listTypes } from '~/app/actions/components';
 import { ROUTES } from '~/configs/routes';
-import { NewComponentForm } from '@/components/components/NewComponentForm';
+import { NewComponentForm } from '~/app/(admin)/components/components/NewComponentForm';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
 

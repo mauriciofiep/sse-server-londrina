@@ -24,7 +24,7 @@ import NumericInputField from '@/components/form/NumericInputField';
 import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/luminaires';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import ColorPickerField from '../form/ColorPickerField';
+import ColorPickerField from '../../../../components/form/ColorPickerField';
 
 type FormValues = z.infer<typeof createSchema>;
 

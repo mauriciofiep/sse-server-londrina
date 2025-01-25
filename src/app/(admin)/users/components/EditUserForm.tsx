@@ -24,47 +24,42 @@ import {
   SelectGroup,
   SelectLabel,
   SelectItem,
-  Textarea,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { updateAction as updateComponentAction } from '~/app/actions/components';
-import { updateSchema } from '~/validations/components';
-import { EditComponentFormProps } from '~/interfaces/components';
+import { updateAction as updateUserAction } from '~/app/actions/users';
+import { updateUserSchema } from '~/validations/users';
+import { EditUserFormProps } from '~/interfaces/users';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { StatusToggleField } from '../form/StatusToggleField';
+import { StatusToggleField } from '../../../../components/form/StatusToggleField';
 
-type FormValues = z.infer<typeof updateSchema>;
+type FormValues = z.infer<typeof updateUserSchema>;
 
-export function EditComponentForm({
-  component,
-  component_types,
-  read_only = false,
-}: EditComponentFormProps) {
+export function EditUserForm({ userData, profiles, readOnly = false }: EditUserFormProps) {
   const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(updateSchema),
+    resolver: zodResolver(updateUserSchema),
     defaultValues: {
-      name: component.name,
-      additional_information: component.additional_information,
-      component_type_id: component.component_type_id,
-      status: component.status === 1 ? 1 : 0,
+      name: userData.name,
+      email: userData.email,
+      profile_id: userData.profile_id,
+      status: userData.status === 1 ? 1 : 0,
     },
   });
 
   async function onSubmit(values: FormValues) {
-    if (read_only) {
+    if (readOnly) {
       return; // Se estiver em modo leitura, não submete
     }
 
     startTransition(async () => {
-      const result = await updateComponentAction(component.id, {
+      const result = await updateUserAction(userData.id, {
         name: values.name,
-        additional_information: values.additional_information,
-        component_type_id: values.component_type_id,
+        email: values.email,
+        profile_id: values.profile_id,
         status: values.status,
       });
 
@@ -80,7 +75,7 @@ export function EditComponentForm({
       msg.push(result.message || 'Atualizados com sucesso!');
       showSuccess('Sucesso', msg);
 
-      router.push(ROUTES.COMPONENTS);
+      router.push(ROUTES.USERS);
     });
   }
 
@@ -91,23 +86,61 @@ export function EditComponentForm({
           <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
-              name="component_type_id"
+              name="name"
               render={({ field }) => (
                 <FormItem>
-                  <Label htmlFor="component_type">Tipo*</Label>
+                  <Label htmlFor="name">Nome*</Label>
+                  <FormControl>
+                    <Input
+                      id="name"
+                      placeholder="Digite o nome"
+                      {...field}
+                      disabled={readOnly || isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <Label htmlFor="email">Email*</Label>
+                  <FormControl>
+                    <Input
+                      id="email"
+                      placeholder="Digite o email"
+                      {...field}
+                      disabled={readOnly || isPending}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="profile_id"
+              render={({ field }) => (
+                <FormItem>
+                  <Label htmlFor="profile">Perfil*</Label>
                   <FormControl>
                     <Select
                       onValueChange={(val: string) => field.onChange(Number(val))}
                       value={field.value === 0 ? '' : field.value.toString()}
-                      disabled={read_only || isPending}
+                      disabled={readOnly || isPending}
                     >
-                      <SelectTrigger id="component_type" className="mt-2">
-                        <SelectValue placeholder="Selecione o Tipo" />
+                      <SelectTrigger id="profile" className="mt-2">
+                        <SelectValue placeholder="Selecione o Perfil" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
                           <SelectLabel>Perfis</SelectLabel>
-                          {component_types.map((p) => (
+                          {profiles.map((p) => (
                             <SelectItem key={p.id} value={p.id.toString()}>
                               {p.name}
                             </SelectItem>
@@ -121,58 +154,21 @@ export function EditComponentForm({
               )}
             />
 
-            <FormField
+            {/* Status - Ativo/Inativo */}
+            <StatusToggleField
               control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <Label htmlFor="name">Modelo*</Label>
-                  <FormControl>
-                    <Input
-                      id="name"
-                      placeholder="Digite o modelo do componente"
-                      {...field}
-                      disabled={read_only || isPending}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
+              name="status"
+              readOnly={readOnly}
+              isPending={isPending}
             />
           </div>
 
-          <FormField
-            control={form.control}
-            name="additional_information"
-            render={({ field }) => (
-              <FormItem>
-                <Label htmlFor="additional_information">Informações Complementares</Label>
-                <FormControl>
-                  <Textarea
-                    id="additional_information"
-                    {...field}
-                    disabled={read_only || isPending}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {/* Status - Ativo/Inativo */}
-          <StatusToggleField
-            control={form.control}
-            name="status"
-            readOnly={read_only}
-            isPending={isPending}
-          />
-
-          {read_only && (
+          {readOnly && (
             <div className="flex justify-end space-x-4">
               <Button
                 variant="outline"
                 type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS_EDIT(component.id))}
+                onClick={() => router.push(ROUTES.USERS_EDIT(userData.id))}
                 disabled={isPending}
               >
                 Editar
@@ -181,19 +177,19 @@ export function EditComponentForm({
                 className="bg-green-600 text-white"
                 variant="outline"
                 type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS)}
+                onClick={() => router.push(ROUTES.USERS)}
                 disabled={isPending}
               >
                 Voltar
               </Button>
             </div>
           )}
-          {!read_only && (
+          {!readOnly && (
             <div className="flex justify-end space-x-4">
               <Button
                 variant="outline"
                 type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS)}
+                onClick={() => router.push(ROUTES.USERS)}
                 disabled={isPending}
               >
                 Cancelar

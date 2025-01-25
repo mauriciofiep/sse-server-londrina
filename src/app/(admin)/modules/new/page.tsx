@@ -1,6 +1,6 @@
 // app/(admin)/components/new/page.tsx
 
-import { NewModuleForm } from '@/components/modules/NewModuleForm';
+import { NewModuleForm } from '~/app/(admin)/modules/components/NewModuleForm';
 import PageLayout from '~/components/layout/PageLayout';
 
 export default async function NewModulePage() {

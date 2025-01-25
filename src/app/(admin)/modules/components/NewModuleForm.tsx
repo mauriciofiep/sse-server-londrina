@@ -11,7 +11,7 @@ import { Button, Card, Form, FormItem, FormField, FormControl, FormMessage } fro
 import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/modules';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { InputMACField } from '../form/InputMACField';
+import { InputMACField } from '../../../../components/form/InputMACField';
 
 type FormValues = z.infer<typeof createSchema>;
 

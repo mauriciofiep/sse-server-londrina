@@ -1,6 +1,6 @@
 import { showAction as getComponentAction, listTypes } from '~/app/actions/components';
 import { ROUTES } from '~/configs/routes';
-import { EditComponentForm } from '@/components/components/EditComponentForm';
+import { EditComponentForm } from '~/app/(admin)/components/components/EditComponentForm';
 import { EditComponentPageProps } from '~/interfaces/components';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';

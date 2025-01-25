@@ -25,9 +25,9 @@ import { updateAction as updateComponentAction } from '~/app/actions/luminaires'
 import { updateSchema } from '~/validations/luminaires';
 import { EditLuminaireFormProps } from '~/interfaces/luminaires';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import ColorPickerField from '../form/ColorPickerField';
-import NumericInputField from '../form/NumericInputField';
-import { StatusToggleField } from '../form/StatusToggleField';
+import ColorPickerField from '../../../../components/form/ColorPickerField';
+import NumericInputField from '../../../../components/form/NumericInputField';
+import { StatusToggleField } from '../../../../components/form/StatusToggleField';
 
 type FormValues = z.infer<typeof updateSchema>;
 

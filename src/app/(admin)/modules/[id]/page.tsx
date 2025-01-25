@@ -1,6 +1,6 @@
 import { showAction } from '~/app/actions/modules';
 import { ROUTES } from '~/configs/routes';
-import { EditModuleForm } from '@/components/modules/EditModuleForm';
+import { EditModuleForm } from '~/app/(admin)/modules/components/EditModuleForm';
 import { EditModulePageProps } from '~/interfaces/modules';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
