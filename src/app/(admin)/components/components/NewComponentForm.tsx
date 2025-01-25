@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createSchema } from '~/validations/components';
 import { useForm } from 'react-hook-form';
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -30,6 +29,7 @@ import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/components';
 import { NewComponentFormProps } from '~/interfaces/components';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 
 type FormValues = z.infer<typeof createSchema>;
 
@@ -136,19 +136,7 @@ export function NewComponentForm({ component_types }: NewComponentFormProps) {
             )}
           />
 
-          <div className="flex justify-end space-x-4 mt-8">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => router.push(ROUTES.COMPONENTS)}
-              disabled={isPending}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              Salvar
-            </Button>
-          </div>
+          <SaveCancelFormActions cancelHref={ROUTES.COMPONENTS} isPending={isPending} />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

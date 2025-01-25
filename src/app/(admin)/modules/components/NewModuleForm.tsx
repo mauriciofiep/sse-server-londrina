@@ -6,12 +6,13 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createSchema } from '~/validations/modules'; // <-- schemas atualizados
 import { useForm } from 'react-hook-form';
-import { Button, Card, Form, FormItem, FormField, FormControl, FormMessage } from '@/components/ui';
+import { Card, Form, FormItem, FormField, FormControl, FormMessage } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/modules';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { InputMACField } from '../../../../components/form/InputMACField';
+import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 
 type FormValues = z.infer<typeof createSchema>;
 
@@ -70,19 +71,7 @@ export function NewModuleForm() {
             />
           </div>
 
-          <div className="flex justify-end space-x-4 mt-8">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => router.push(ROUTES.MODULES)}
-              disabled={isPending}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              Salvar
-            </Button>
-          </div>
+          <SaveCancelFormActions cancelHref={ROUTES.MODULES} isPending={isPending} />
 
           {isPending && <p className="text-center">Salvando...</p>}
         </form>

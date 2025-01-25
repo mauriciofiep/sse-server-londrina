@@ -17,6 +17,8 @@ import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { LinkAction, LinkButton } from '~/components/actions';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { AuthorizeRoute } from '~/components/AuthorizeRoute';
+import PageHeader from '~/components/PageHeader';
 
 export default function UsersPage() {
   const [name, setNameEmail] = useState('');
@@ -121,12 +123,12 @@ export default function UsersPage() {
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.USERS_SHOW(user.id)}
-              permission="view_user" // Ajuste a permissão de acordo com sua lógica
+              permission="view_user"
               icon={<Eye className="cursor-pointer" />}
             />
             <LinkAction
               href={ROUTES.USERS_EDIT(user.id)}
-              permission="edit_user" // Ajuste a permissão de acordo com sua lógica
+              permission="edit_user"
               icon={<Pencil className="cursor-pointer" />}
             />
           </div>
@@ -137,104 +139,107 @@ export default function UsersPage() {
   ];
 
   return (
-    <div className="mx-8 mt-4 flex flex-col flex-1 min-h-0">
-      {/* Header e botão Criar */}
-      <div className="flex items-center justify-between mb-4 bg-white p-2">
-        <h1 className="font-bold text-lg">Listagem de Usuários</h1>
-        <LinkButton
-          label="Novo Usuário"
-          href={ROUTES.USERS_NEW}
-          permission="create_user" // Ajuste a permissão de acordo com sua lógica
-          icon={<CirclePlus />}
+    <AuthorizeRoute routeKey={ROUTES.USERS}>
+      <div className="mx-4 flex flex-col flex-1 min-h-0">
+        <PageHeader
+          title={'Listagem de Usuários'}
+          buttons={
+            <LinkButton
+              label="Novo Usuário"
+              href={ROUTES.USERS_NEW}
+              permission="create_user"
+              icon={<CirclePlus />}
+            />
+          }
         />
+
+        {/* Card que envolve filtros, tabela e paginação */}
+        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
+          {/* Filtros */}
+          <div className="flex flex-row space-x-4 mb-4">
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1" htmlFor="searchName">
+                Pesquisar Nome
+              </label>
+              <Input
+                id="searchName"
+                placeholder="Pesquisar Nome"
+                value={name}
+                onChange={(e) => {
+                  setNameEmail(e.target.value);
+                  setPage(1); // Resetar para a página 1
+                }}
+              />
+            </div>
+
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1" htmlFor="searchEmail">
+                Pesquisar Email
+              </label>
+              <Input
+                id="searchEmail"
+                placeholder="Pesquisar Email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setPage(1); // Resetar para a página 1
+                }}
+              />
+            </div>
+
+            {/* Filtro de Perfil */}
+            <SelectFilter
+              label="Perfis"
+              value={profile_id}
+              onChange={(val) => {
+                setProfileId(val === '0' ? '' : val);
+                setPage(1);
+              }}
+              options={[
+                { value: '0', label: 'Todos' },
+                ...profiles.map((p) => ({ value: p.id.toString(), label: p.name })),
+              ]}
+              defaultValue="0"
+            />
+
+            {/* Filtro de Status */}
+            <SelectFilter
+              value={status}
+              onChange={(val) => {
+                setStatus(val);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
+          </div>
+
+          {/* Área rolável da tabela */}
+          <div className="flex-1 overflow-auto">
+            <DataTable<User>
+              columns={columns}
+              data={users}
+              loading={isPending}
+              noDataMessage="Nenhum usuário encontrado."
+              maxHeight="100%"
+            />
+          </div>
+
+          {/* Paginação sempre visível, fora do scroll */}
+          {meta && links && (
+            <div className="mt-4">
+              <Pagination
+                meta={meta}
+                links={links}
+                perPage={perPage}
+                onPageChange={(p) => setPage(p)}
+                onPerPageChange={(pp) => {
+                  setPerPage(pp);
+                  setPage(1); // Resetar para a página 1
+                }}
+              />
+            </div>
+          )}
+        </Card>
       </div>
-
-      {/* Card que envolve filtros, tabela e paginação */}
-      <Card className="flex flex-col p-4 max-h-[calc(100vh-250px)] overflow-hidden">
-        {/* Filtros */}
-        <div className="flex flex-row space-x-4 mb-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium mb-1" htmlFor="searchName">
-              Pesquisar Nome
-            </label>
-            <Input
-              id="searchName"
-              placeholder="Pesquisar Nome"
-              value={name}
-              onChange={(e) => {
-                setNameEmail(e.target.value);
-                setPage(1); // Resetar para a página 1
-              }}
-            />
-          </div>
-
-          <div className="flex-1">
-            <label className="block text-sm font-medium mb-1" htmlFor="searchEmail">
-              Pesquisar Email
-            </label>
-            <Input
-              id="searchEmail"
-              placeholder="Pesquisar Email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                setPage(1); // Resetar para a página 1
-              }}
-            />
-          </div>
-
-          {/* Filtro de Perfil */}
-          <SelectFilter
-            label="Perfis"
-            value={profile_id}
-            onChange={(val) => {
-              setProfileId(val === '0' ? '' : val);
-              setPage(1);
-            }}
-            options={[
-              { value: '0', label: 'Todos' },
-              ...profiles.map((p) => ({ value: p.id.toString(), label: p.name })),
-            ]}
-            defaultValue="0"
-          />
-
-          {/* Filtro de Status */}
-          <SelectFilter
-            value={status}
-            onChange={(val) => {
-              setStatus(val);
-              setPage(1); // Resetar para a página 1
-            }}
-          />
-        </div>
-
-        {/* Área rolável da tabela */}
-        <div className="flex-1 overflow-auto">
-          <DataTable<User>
-            columns={columns}
-            data={users}
-            loading={isPending}
-            noDataMessage="Nenhum usuário encontrado."
-            maxHeight="100%"
-          />
-        </div>
-
-        {/* Paginação sempre visível, fora do scroll */}
-        {meta && links && (
-          <div className="mt-4">
-            <Pagination
-              meta={meta}
-              links={links}
-              perPage={perPage}
-              onPageChange={(p) => setPage(p)}
-              onPerPageChange={(pp) => {
-                setPerPage(pp);
-                setPage(1); // Resetar para a página 1
-              }}
-            />
-          </div>
-        )}
-      </Card>
-    </div>
+    </AuthorizeRoute>
   );
 }

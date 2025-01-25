@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -33,12 +32,13 @@ import { updateSchema } from '~/validations/components';
 import { EditComponentFormProps } from '~/interfaces/components';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '../../../../components/form/StatusToggleField';
+import { FormActions } from '~/components/form/FormActions';
 
 type FormValues = z.infer<typeof updateSchema>;
 
 export function EditComponentForm({
   component,
-  component_types,
+  types: component_types,
   read_only = false,
 }: EditComponentFormProps) {
   const router = useRouter();
@@ -163,46 +163,17 @@ export function EditComponentForm({
           <StatusToggleField
             control={form.control}
             name="status"
-            readOnly={read_only}
+            read_only={read_only}
             isPending={isPending}
           />
 
-          {read_only && (
-            <div className="flex justify-end space-x-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS_EDIT(component.id))}
-                disabled={isPending}
-              >
-                Editar
-              </Button>
-              <Button
-                className="bg-green-600 text-white"
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS)}
-                disabled={isPending}
-              >
-                Voltar
-              </Button>
-            </div>
-          )}
-          {!read_only && (
-            <div className="flex justify-end space-x-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.COMPONENTS)}
-                disabled={isPending}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                Salvar
-              </Button>
-            </div>
-          )}
+          <FormActions
+            readOnly={read_only}
+            isPending={isPending}
+            cancelHref={ROUTES.COMPONENTS}
+            backHref={ROUTES.COMPONENTS}
+            editHref={ROUTES.COMPONENTS_EDIT(component.id)}
+          />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

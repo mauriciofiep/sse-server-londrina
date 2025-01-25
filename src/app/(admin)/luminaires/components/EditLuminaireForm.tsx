@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -28,6 +27,7 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import ColorPickerField from '../../../../components/form/ColorPickerField';
 import NumericInputField from '../../../../components/form/NumericInputField';
 import { StatusToggleField } from '../../../../components/form/StatusToggleField';
+import { FormActions } from '~/components/form/FormActions';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -202,47 +202,18 @@ export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminair
             <StatusToggleField
               control={form.control}
               name="status"
-              readOnly={read_only}
+              read_only={read_only}
               isPending={isPending}
             />
           </div>
 
-          {read_only && (
-            <div className="flex justify-end space-x-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.LUMINAIRES_EDIT(luminaire.id))}
-                disabled={isPending}
-              >
-                Editar
-              </Button>
-              <Button
-                className="bg-green-600 text-white"
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.LUMINAIRES)}
-                disabled={isPending}
-              >
-                Voltar
-              </Button>
-            </div>
-          )}
-          {!read_only && (
-            <div className="flex justify-end space-x-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.LUMINAIRES)}
-                disabled={isPending}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                Salvar
-              </Button>
-            </div>
-          )}
+          <FormActions
+            readOnly={read_only}
+            isPending={isPending}
+            cancelHref={ROUTES.LUMINAIRES}
+            backHref={ROUTES.LUMINAIRES}
+            editHref={ROUTES.LUMINAIRES_EDIT(luminaire.id)}
+          />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

@@ -9,7 +9,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -32,6 +31,7 @@ import { InputMACField } from '../../../../components/form/InputMACField';
 import { getStatusLabel } from '~/misc/status-label';
 import { formatDate } from '~/misc/format-date';
 import { DataTable, Column } from '~/components/DataTable';
+import { FormActions } from '~/components/form/FormActions';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -153,7 +153,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
             <StatusToggleField
               control={form.control}
               name="status"
-              readOnly={read_only}
+              read_only={read_only}
               isPending={isPending}
             />
           </div>
@@ -243,42 +243,13 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
             </>
           )}
 
-          {/* Botões de Ação */}
-          {read_only ? (
-            <div className="flex justify-end space-x-4 mt-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.MODULES_EDIT(module.id))}
-                disabled={isPending}
-              >
-                Editar
-              </Button>
-              <Button
-                className="bg-green-600 text-white"
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.MODULES)}
-                disabled={isPending}
-              >
-                Voltar
-              </Button>
-            </div>
-          ) : (
-            <div className="flex justify-end space-x-4 mt-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.MODULES)}
-                disabled={isPending}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                Salvar
-              </Button>
-            </div>
-          )}
+          <FormActions
+            readOnly={read_only}
+            isPending={isPending}
+            cancelHref={ROUTES.MODULES}
+            backHref={ROUTES.MODULES}
+            editHref={ROUTES.MODULES_EDIT(module.id)}
+          />
 
           {isPending && <LoadingSpinner className="mx-auto mt-4" />}
         </form>

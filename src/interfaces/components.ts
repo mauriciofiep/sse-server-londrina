@@ -68,6 +68,6 @@ export interface EditComponentPageProps {
 
 export interface EditComponentFormProps {
   component: Component;
-  component_types: ComponentType[];
+  types: ComponentType[];
   read_only?: boolean; // se true, campos desabilitados e sem botão de salvar
 }

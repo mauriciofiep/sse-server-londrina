@@ -75,7 +75,7 @@ export interface UpdateProfilePayload {
 export interface EditProfileFormProps {
   groupedPermissions: GroupedPermissions[];
   profileData: Profile;
-  readOnly?: boolean; // Adicionado para controlar se é somente leitura
+  read_only?: boolean; // Adicionado para controlar se é somente leitura
 }
 
 export interface EditProfilePageProps {

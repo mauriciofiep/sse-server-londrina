@@ -64,7 +64,7 @@ export interface EditUserPageProps {
 export interface EditUserFormProps {
   userData: User;
   profiles: Profile[];
-  readOnly?: boolean; // se true, campos desabilitados e sem botão de salvar
+  read_only?: boolean; // se true, campos desabilitados e sem botão de salvar
 }
 
 export interface EditUserMeFormProps {

@@ -25,12 +25,12 @@ export function LinkButton({
 }: LinkButtonProps) {
   return (
     <Authorize permission={permission}>
-      <Button className={className} variant={variant ?? 'default'} disabled={disabled}>
-        <Link href={href} className="inline-flex items-center gap-2">
+      <Link href={href} className="inline-flex items-center gap-2">
+        <Button className={className} variant={variant ?? 'default'} disabled={disabled}>
           {icon}
           <span>{label}</span>
-        </Link>
-      </Button>
+        </Button>
+      </Link>
     </Authorize>
   );
 }

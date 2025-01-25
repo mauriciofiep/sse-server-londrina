@@ -47,7 +47,7 @@ const ViewUserPageContent: React.FC = () => {
       title="Visualizar Usuário"
       description="Visualize os dados do usuário e suas permissões de acesso."
     >
-      <EditUserForm profiles={profiles} userData={user} readOnly />
+      <EditUserForm profiles={profiles} userData={user} read_only />
     </PageLayout>
   );
 };

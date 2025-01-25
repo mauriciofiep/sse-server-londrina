@@ -8,7 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -30,14 +29,14 @@ import { EditProfileFormProps } from '~/interfaces/profiles';
 import { updateProfileSchema } from '~/validations/profiles';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '~/components/form/StatusToggleField';
-import { LinkButton } from '~/components/actions';
+import { FormActions } from '~/components/form/FormActions';
 
 type FormValues = z.infer<typeof updateProfileSchema>;
 
 export const EditProfileForm: React.FC<EditProfileFormProps> = ({
   groupedPermissions,
   profileData,
-  readOnly = false,
+  read_only = false,
 }) => {
   const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
@@ -95,7 +94,7 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
                       id="profileName"
                       placeholder="Digite o Nome do Perfil"
                       {...field}
-                      disabled={readOnly}
+                      disabled={read_only}
                     />
                   </FormControl>
                   <FormMessage />
@@ -107,7 +106,7 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
             <StatusToggleField
               control={form.control}
               name="status"
-              readOnly={readOnly}
+              read_only={read_only}
               isPending={isPending}
             />
           </div>
@@ -149,7 +148,7 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
                                     }}
                                     id={perm.name}
                                     className="h-5 w-5"
-                                    disabled={readOnly}
+                                    disabled={read_only}
                                   />
                                   <Label htmlFor={perm.name} className="text-sm">
                                     {perm.label}
@@ -167,34 +166,13 @@ export const EditProfileForm: React.FC<EditProfileFormProps> = ({
             )}
           />
 
-          {/* Seção Inferior: Botões */}
-          {readOnly && (
-            <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
-              <LinkButton
-                label="Editar"
-                href={ROUTES.PROFILES_EDIT(profileData.id)}
-                variant="outline"
-                disabled={isPending}
-                permission="edit_profile"
-              />
-              <LinkButton
-                label="Voltar"
-                href={ROUTES.PROFILES}
-                className="bg-green-600 text-white"
-                variant="outline"
-                disabled={isPending}
-              />
-            </div>
-          )}
-
-          {!readOnly && (
-            <div className="flex-shrink-0 flex justify-end space-x-4 mt-4">
-              <LinkButton label="Cancelar" href={ROUTES.PROFILES} variant="outline" />
-              <Button type="submit" disabled={isPending}>
-                Salvar
-              </Button>
-            </div>
-          )}
+          <FormActions
+            readOnly={read_only}
+            isPending={isPending}
+            cancelHref={ROUTES.PROFILES}
+            backHref={ROUTES.PROFILES}
+            editHref={ROUTES.PROFILES_EDIT(profileData.id)}
+          />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

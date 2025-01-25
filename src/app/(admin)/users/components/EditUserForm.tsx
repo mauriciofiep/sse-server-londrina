@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -32,10 +31,11 @@ import { updateUserSchema } from '~/validations/users';
 import { EditUserFormProps } from '~/interfaces/users';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '../../../../components/form/StatusToggleField';
+import { FormActions } from '~/components/form/FormActions';
 
 type FormValues = z.infer<typeof updateUserSchema>;
 
-export function EditUserForm({ userData, profiles, readOnly = false }: EditUserFormProps) {
+export function EditUserForm({ userData, profiles, read_only = false }: EditUserFormProps) {
   const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
@@ -51,7 +51,7 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
   });
 
   async function onSubmit(values: FormValues) {
-    if (readOnly) {
+    if (read_only) {
       return; // Se estiver em modo leitura, não submete
     }
 
@@ -95,7 +95,7 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
                       id="name"
                       placeholder="Digite o nome"
                       {...field}
-                      disabled={readOnly || isPending}
+                      disabled={read_only || isPending}
                     />
                   </FormControl>
                   <FormMessage />
@@ -114,7 +114,7 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
                       id="email"
                       placeholder="Digite o email"
                       {...field}
-                      disabled={readOnly || isPending}
+                      disabled={read_only || isPending}
                     />
                   </FormControl>
                   <FormMessage />
@@ -132,7 +132,7 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
                     <Select
                       onValueChange={(val: string) => field.onChange(Number(val))}
                       value={field.value === 0 ? '' : field.value.toString()}
-                      disabled={readOnly || isPending}
+                      disabled={read_only || isPending}
                     >
                       <SelectTrigger id="profile" className="mt-2">
                         <SelectValue placeholder="Selecione o Perfil" />
@@ -158,47 +158,18 @@ export function EditUserForm({ userData, profiles, readOnly = false }: EditUserF
             <StatusToggleField
               control={form.control}
               name="status"
-              readOnly={readOnly}
+              read_only={read_only}
               isPending={isPending}
             />
           </div>
 
-          {readOnly && (
-            <div className="flex justify-end space-x-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.USERS_EDIT(userData.id))}
-                disabled={isPending}
-              >
-                Editar
-              </Button>
-              <Button
-                className="bg-green-600 text-white"
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.USERS)}
-                disabled={isPending}
-              >
-                Voltar
-              </Button>
-            </div>
-          )}
-          {!readOnly && (
-            <div className="flex justify-end space-x-4">
-              <Button
-                variant="outline"
-                type="button"
-                onClick={() => router.push(ROUTES.USERS)}
-                disabled={isPending}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={isPending}>
-                Salvar
-              </Button>
-            </div>
-          )}
+          <FormActions
+            readOnly={read_only}
+            isPending={isPending}
+            cancelHref={ROUTES.USERS}
+            backHref={ROUTES.USERS}
+            editHref={ROUTES.USERS_EDIT(userData.id)}
+          />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

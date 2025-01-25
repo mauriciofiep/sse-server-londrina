@@ -47,7 +47,7 @@ const ViewProfilePageContent: React.FC = () => {
       title="Visualizar Perfil"
       description="Visualize os dados do perfil e suas permissões de acesso."
     >
-      <EditProfileForm groupedPermissions={permissions} profileData={profile} readOnly />
+      <EditProfileForm groupedPermissions={permissions} profileData={profile} read_only />
     </PageLayout>
   );
 };

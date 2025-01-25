@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createUserSchema } from '~/validations/users';
 import { useForm } from 'react-hook-form';
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -29,6 +28,7 @@ import { ROUTES } from '~/configs/routes';
 import { storeAction as createUserAction } from '~/app/actions/users';
 import { NewUserFormProps } from '~/interfaces/users';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 
 type FormValues = z.infer<typeof createUserSchema>;
 
@@ -135,19 +135,7 @@ export function NewUserForm({ profiles }: NewUserFormProps) {
             />
           </div>
 
-          <div className="flex justify-end space-x-4 mt-8">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => router.push(ROUTES.USERS)}
-              disabled={isPending}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              Salvar
-            </Button>
-          </div>
+          <SaveCancelFormActions cancelHref={ROUTES.USERS} isPending={isPending} />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

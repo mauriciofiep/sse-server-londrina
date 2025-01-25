@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { createSchema } from '~/validations/luminaires';
 import { useForm } from 'react-hook-form';
 import {
-  Button,
   Card,
   Form,
   FormItem,
@@ -25,6 +24,7 @@ import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/luminaires';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import ColorPickerField from '../../../../components/form/ColorPickerField';
+import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 
 type FormValues = z.infer<typeof createSchema>;
 
@@ -161,19 +161,7 @@ export function NewLuminaireForm() {
             </div>
           </div>
 
-          <div className="flex justify-end space-x-4 mt-8">
-            <Button
-              variant="outline"
-              type="button"
-              onClick={() => router.push(ROUTES.LUMINAIRES)}
-              disabled={isPending}
-            >
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              Salvar
-            </Button>
-          </div>
+          <SaveCancelFormActions cancelHref={ROUTES.LUMINAIRES} isPending={isPending} />
 
           {isPending && <LoadingSpinner className="mx-auto" />}
         </form>

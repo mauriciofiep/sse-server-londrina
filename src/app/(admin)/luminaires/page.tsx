@@ -6,14 +6,17 @@ import { useEffect, useState, useTransition } from 'react';
 import { Input, Card } from '@/components/ui';
 import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
-import { CreateButton, ShowButton, EditButton } from '@/components/actions';
-import { listAction as getLuminairesAction } from '~/app/actions/luminaires'; // Certifique-se de que listStatuses está definido
+import { LinkAction, LinkButton } from '@/components/actions';
+import { listAction as getLuminairesAction } from '~/app/actions/luminaires';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Luminaire } from '~/interfaces/luminaires';
 import { ROUTES } from '~/configs/routes';
 import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { AuthorizeRoute } from '~/components/AuthorizeRoute';
+import PageHeader from '~/components/PageHeader';
 
 export default function LuminairesPage() {
   const [model, setModel] = useState('');
@@ -100,13 +103,15 @@ export default function LuminairesPage() {
       render: (luminaire) => (
         <div className="text-right">
           <div className="inline-flex items-center space-x-2">
-            <ShowButton
+            <LinkAction
               href={ROUTES.LUMINAIRES_SHOW(luminaire.id)}
               permission="view_lighting_model"
+              icon={<Eye className="cursor-pointer" />}
             />
-            <EditButton
+            <LinkAction
               href={ROUTES.LUMINAIRES_EDIT(luminaire.id)}
               permission="edit_lighting_model"
+              icon={<Pencil className="cursor-pointer" />}
             />
           </div>
         </div>
@@ -116,73 +121,77 @@ export default function LuminairesPage() {
   ];
 
   return (
-    <div className="mx-8 mt-4 flex flex-col flex-1 min-h-0">
-      {/* Header e botão Criar */}
-      <div className="flex items-center justify-between mb-4 bg-white p-2">
-        <h1 className="font-bold text-lg">Listagem de Luminárias</h1>
-        <CreateButton
-          name="Nova Luminária"
-          href={ROUTES.LUMINAIRES_NEW}
-          permission="create_lighting_model" // Ajuste a permissão de acordo com sua lógica
-        />
-      </div>
-
-      {/* Card que envolve filtros, tabela e paginação */}
-      <Card className="flex flex-col p-4 max-h-[calc(100vh-200px)] overflow-hidden">
-        {/* Filtros */}
-        <div className="flex flex-row space-x-4 mb-4">
-          <div className="flex-1">
-            <label className="block text-sm font-medium mb-1" htmlFor="searchModel">
-              Pesquisar
-            </label>
-            <Input
-              id="searchModel"
-              placeholder="Pesquisar Modelo"
-              value={model}
-              onChange={(e) => {
-                setModel(e.target.value);
-                setPage(1); // Resetar para a página 1
-              }}
+    <AuthorizeRoute routeKey={ROUTES.LUMINAIRES}>
+      <div className="mx-4 flex flex-col flex-1 min-h-0">
+        <PageHeader
+          title={'Listagem de Luminárias'}
+          buttons={
+            <LinkButton
+              label="Nova Luminária"
+              href={ROUTES.LUMINAIRES_NEW}
+              permission="create_lighting_model"
+              icon={<CirclePlus />}
             />
-          </div>
+          }
+        />
 
-          {/* Status */}
-          <SelectFilter
-            value={status}
-            onChange={(val) => {
-              setStatus(val);
-              setPage(1);
-            }}
-          />
-        </div>
+        {/* Card que envolve filtros, tabela e paginação */}
+        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
+          {/* Filtros */}
+          <div className="flex flex-row space-x-4 mb-4">
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1" htmlFor="searchModel">
+                Pesquisar
+              </label>
+              <Input
+                id="searchModel"
+                placeholder="Pesquisar Modelo"
+                value={model}
+                onChange={(e) => {
+                  setModel(e.target.value);
+                  setPage(1); // Resetar para a página 1
+                }}
+              />
+            </div>
 
-        {/* Espaço rolável da tabela */}
-        <div className="flex-1 overflow-auto">
-          <DataTable<Luminaire>
-            columns={columns}
-            data={luminaires}
-            loading={isPending}
-            noDataMessage="Nenhuma luminária encontrada."
-            maxHeight="100%"
-          />
-        </div>
-
-        {/* Paginação sempre visível, fora do scroll */}
-        {meta && links && (
-          <div className="mt-4">
-            <Pagination
-              meta={meta}
-              links={links}
-              perPage={perPage}
-              onPageChange={(p) => setPage(p)}
-              onPerPageChange={(pp) => {
-                setPerPage(pp);
+            {/* Status */}
+            <SelectFilter
+              value={status}
+              onChange={(val) => {
+                setStatus(val);
                 setPage(1);
               }}
             />
           </div>
-        )}
-      </Card>
-    </div>
+
+          {/* Espaço rolável da tabela */}
+          <div className="flex-1 overflow-auto">
+            <DataTable<Luminaire>
+              columns={columns}
+              data={luminaires}
+              loading={isPending}
+              noDataMessage="Nenhuma luminária encontrada."
+              maxHeight="100%"
+            />
+          </div>
+
+          {/* Paginação sempre visível, fora do scroll */}
+          {meta && links && (
+            <div className="mt-4">
+              <Pagination
+                meta={meta}
+                links={links}
+                perPage={perPage}
+                onPageChange={(p) => setPage(p)}
+                onPerPageChange={(pp) => {
+                  setPerPage(pp);
+                  setPage(1);
+                }}
+              />
+            </div>
+          )}
+        </Card>
+      </div>
+    </AuthorizeRoute>
   );
 }
