@@ -29,7 +29,7 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '../../../../components/form/StatusToggleField';
 import { InputMACField } from '../../../../components/form/InputMACField';
 import { getStatusLabel } from '~/misc/status-label';
-import { formatDate } from '~/misc/format-date';
+import { cleanMacAddress, formatDate } from '~/misc/format';
 import { DataTable, Column } from '~/components/DataTable';
 import { FormActions } from '~/components/form/FormActions';
 
@@ -55,7 +55,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
 
     startTransition(async () => {
       const result = await updateComponentAction(module.id, {
-        mac: values.mac,
+        mac: cleanMacAddress(values.mac),
         status: values.status,
       });
 

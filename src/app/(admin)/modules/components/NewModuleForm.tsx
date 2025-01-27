@@ -13,6 +13,7 @@ import { storeAction } from '~/app/actions/modules';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { InputMACField } from '../../../../components/form/InputMACField';
 import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
+import { cleanMacAddress } from '~/misc/format';
 
 type FormValues = z.infer<typeof createSchema>;
 
@@ -31,7 +32,9 @@ export function NewModuleForm() {
 
   async function onSubmit(values: FormValues) {
     startTransition(async () => {
-      const result = await storeAction(values);
+      const result = await storeAction({
+        mac: cleanMacAddress(values.mac),
+      });
 
       const msg = [] as string[];
 

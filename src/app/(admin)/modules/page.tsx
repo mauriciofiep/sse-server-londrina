@@ -18,6 +18,7 @@ import { Authorize } from '~/components/Authorize';
 import { DataTable, Column } from '~/components/DataTable';
 import { AuthorizeRoute } from '~/components/AuthorizeRoute';
 import PageHeader from '~/components/PageHeader';
+import { cleanMacAddress, formatMacAddress } from '~/misc/format';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -39,8 +40,11 @@ export default function ModulesPage() {
   useEffect(() => {
     startTransition(async () => {
       try {
+        // Limpa o valor do MAC antes de enviar para a API
+        const cleanedMac = cleanMacAddress(mac);
+
         const response = await getModulesAction({
-          mac,
+          mac: cleanedMac,
           tag,
           address,
           linked,
@@ -71,7 +75,7 @@ export default function ModulesPage() {
       key: 'mac',
       header: 'MAC',
       width: 'w-[200px]',
-      render: (module) => module.mac,
+      render: (module) => formatMacAddress(module.mac),
     },
     {
       key: 'localizacao',

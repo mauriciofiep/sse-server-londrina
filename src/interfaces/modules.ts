@@ -9,7 +9,7 @@ export interface ListModulesResponseData {
 
 export interface Module {
   id: number;
-  mac?: string;
+  mac: string;
   status: number;
   network_name?: string;
   pain_id?: string;
