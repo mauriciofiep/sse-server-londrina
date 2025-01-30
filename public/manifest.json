@@ -21,6 +21,6 @@
   "lang": "pt-BR",
   "name": "Londrinha Iluminação",
   "short_name": "Londrina Iluminação",
-  "start_url": "http://localhost:3000/",
-  "scope": "http://localhost:3000/"
+  "start_url": "https://cml-frontend.k8s.senailondrina.com/",
+  "scope": "https://cml-frontend.k8s.senailondrina.com/"
 }

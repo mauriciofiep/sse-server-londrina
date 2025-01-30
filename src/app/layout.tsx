@@ -18,8 +18,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: '/icon512_maskable.png',
-        width: 1200,
-        height: 630,
+        width: 256,
+        height: 256,
         alt: config.project.name,
       },
     ],
