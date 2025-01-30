@@ -4,11 +4,14 @@ import { ROUTES } from '~/configs/routes';
 import { ROUTE_DEFINITIONS } from './configs/routesDefinitions';
 
 export async function middleware(request: NextRequest) {
-  // Redirecionar de HTTP para HTTPS se no env for production
-  if (process.env.NODE_ENV === 'production' && request.nextUrl.protocol === 'http:') {
-    const httpsUrl = request.nextUrl.clone();
-    httpsUrl.protocol = 'https:';
-    return NextResponse.redirect(httpsUrl);
+  const currentEnv = process.env.NODE_ENV;
+
+  // redirect https
+  if (currentEnv === 'production' && request.headers.get('x-forwarded-proto') !== 'https') {
+    return NextResponse.redirect(
+      `https://${request.headers.get('host')}${request.nextUrl.pathname}`,
+      301,
+    );
   }
 
   // Verificações de token existentes
