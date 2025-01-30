@@ -8,6 +8,7 @@ import '~/assets/styles/main.scss';
 import { MessageDialogProvider } from '~/contexts/MessageDialogContext';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(config.project.url),
   title: {
     template: `%s | ${config.project.name}`,
     default: config.project.name,
