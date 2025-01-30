@@ -14,6 +14,23 @@ export const metadata: Metadata = {
   },
   manifest: '/manifest.json',
   description: config.project.description,
+  openGraph: {
+    images: [
+      {
+        url: '/icon512_maskable.png',
+        width: 1200,
+        height: 630,
+        alt: config.project.name,
+      },
+    ],
+    title: config.project.name,
+    description: config.project.description,
+    type: 'website',
+    locale: 'pt_BR',
+    url: config.project.url,
+    siteName: config.project.name,
+  },
+  appleWebApp: true,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
