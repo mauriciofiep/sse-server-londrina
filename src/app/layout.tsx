@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     template: `%s | ${config.project.name}`,
     default: config.project.name,
   },
+  manifest: '/manifest.json',
   description: config.project.description,
 };
 
