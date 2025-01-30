@@ -12,37 +12,26 @@ import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  const responseUser = await getUserMeAction(); // Obter o usuário logado
-
+  // 1) Buscar usuário
+  const responseUser = await getUserMeAction();
   if (!responseUser.success) {
-    if (responseUser.statusCode === 401) {
-      let hostUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-
-      if (process.env.NODE_ENV === 'development') {
-        hostUrl = 'http://localhost:3000';
-      }
-
-      // Chamamos a rota /api/logout no servidor
-      await fetch(`${hostUrl}/api/logout`, {
-        method: 'POST',
-      });
-
-      // Agora redirecionar server-side sem window
+    // Se for 401 ou 403, redireciona
+    if ([401, 403].includes(responseUser.statusCode!)) {
       redirect(ROUTES.LOGIN);
     }
-
-    return <div> Erro: {responseUser.error}</div>;
+    // Senão, mostra a página de erro
+    throw new Error(responseUser.error ?? 'Erro desconhecido ao buscar usuário');
   }
 
-  const user = responseUser.data!.data!; // Garantir que user existe
-
-  // get profile
+  // 2) Buscar profile
+  const user = responseUser.data!.data!;
   const responseProfile = await getProfileAction(user.profile_id);
 
   if (!responseProfile.success) {
-    return <div>{responseProfile.error}</div>;
+    throw new Error(responseProfile.error ?? 'Erro desconhecido ao buscar usuário');
   }
 
+  // 3) Continua renderizando layout normal
   const profile = responseProfile.data!;
 
   return (
