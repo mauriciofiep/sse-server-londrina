@@ -20,7 +20,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       redirect(ROUTES.LOGIN);
     }
     // Senão, mostra a página de erro
-    throw new Error(responseUser.error ?? 'Erro desconhecido ao buscar usuário');
+    // throw new Error(responseUser.error ?? 'Erro desconhecido ao buscar usuário');
+    return <div>Error: {responseUser.statusCode}</div>;
   }
 
   // 2) Buscar profile
@@ -28,7 +29,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const responseProfile = await getProfileAction(user.profile_id);
 
   if (!responseProfile.success) {
-    throw new Error(responseProfile.error ?? 'Erro desconhecido ao buscar usuário');
+    // throw new Error(responseProfile.error ?? 'Erro desconhecido ao buscar usuário');
   }
 
   // 3) Continua renderizando layout normal
