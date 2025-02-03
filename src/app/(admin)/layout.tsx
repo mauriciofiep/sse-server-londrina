@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     return (
       <div className="flex flex-col items-center justify-center h-full">
         <h1 className="text-4xl font-semibold text-gray-800">Ops! Ocorreu um erro.</h1>
-        <p className="text-gray-600">Errooo</p>
+        <p className="text-gray-600">{responseUser.error ?? 'Erro ao buscar usuário'}</p>
       </div>
     );
   }
@@ -35,7 +35,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const responseProfile = await getProfileAction(user.profile_id);
 
   if (!responseProfile.success) {
-    // throw new Error(responseProfile.error ?? 'Erro desconhecido ao buscar usuário');
+    return (
+      <div className="flex flex-col items-center justify-center h-full">
+        <h1 className="text-4xl font-semibold text-gray-800">Ops! Ocorreu um erro.</h1>
+        <p className="text-gray-600">{responseUser.error ?? 'Erro ao buscar perfil'}</p>
+      </div>
+    );
   }
 
   // 3) Continua renderizando layout normal
