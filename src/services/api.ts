@@ -71,10 +71,15 @@ export default async function api<T>(
     };
   } catch (error) {
     console.error('Erro na requisição ao servidor:', error);
-    // Pode retornar 500 ou outro status dependendo de como quer tratar
+
+    // convert error to string
+    if (error instanceof Error) {
+      error = error.message;
+    }
+
     return {
       statusCode: 500,
-      error: errorMessages[500] || 'Erro interno do servidor',
+      error: (error as string) || errorMessages[500] || 'Erro interno do servidor',
     };
   }
 }
