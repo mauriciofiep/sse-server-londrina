@@ -4,6 +4,9 @@ import { ApiOptions } from '~/interfaces/api';
 
 // Mapeamento de códigos de erro para mensagens em português
 export const errorMessages: Record<number, string> = {
+  200: 'Requisição bem-sucedida.',
+  201: 'Recurso criado com sucesso.',
+  204: 'Requisição bem-sucedida, mas sem conteúdo.',
   400: 'A requisição está inválida. Verifique os parâmetros.',
   401: 'Não autorizado. É preciso estar autenticado.',
   403: 'Proibido. Você não tem permissão para acessar este recurso.',
@@ -29,6 +32,7 @@ export async function tryParseJSON<T>(response: Response): Promise<T | null> {
     return await response.json();
   } catch (error) {
     console.error('Falha ao analisar a resposta como JSON:', error);
+    console.log('Resposta:', response);
     return null;
   }
 }
