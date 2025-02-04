@@ -1,5 +1,6 @@
 // src/components/ui/index.ts
 export { Card, CardHeader, CardContent, CardTitle, CardDescription } from './card';
+export { CardResponsive } from './card-responsive';
 export { Input } from './input';
 export { Button } from './button';
 export {

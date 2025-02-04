@@ -1,6 +1,7 @@
 // app/reset-password/page.tsx
 
 import ResetPasswordForm from '../components/ResetPasswordForm';
+import styles from './../Auth.module.scss';
 
 interface ResetPasswordPageProps {
   searchParams: {
@@ -17,16 +18,20 @@ export default function ResetPasswordPage({ searchParams }: ResetPasswordPagePro
   if (!token || !email) {
     return (
       <div className="h-screen flex justify-center items-center">
-        <p className="text-red-500">
-          Link inválido. Por favor, verifique o link enviado por e-mail.
-        </p>
+        <div className={styles.container}>
+          <p className="text-red-500">
+            Link inválido. Por favor, verifique o link enviado por e-mail.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="h-screen flex justify-center items-center">
-      <ResetPasswordForm token={token} email={email} />
+      <div className={styles.container}>
+        <ResetPasswordForm token={token} email={email} />
+      </div>
     </div>
   );
 }
