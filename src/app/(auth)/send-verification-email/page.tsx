@@ -1,6 +1,7 @@
 // app/send-email-verification/page.tsx
 
 import VerifyEmailForm from '../components/VerifyEmailForm';
+import styles from './../Auth.module.scss';
 
 interface VerifyEmailPageProps {
   searchParams: {
@@ -14,16 +15,20 @@ export default function VerifyEmailPage({ searchParams }: VerifyEmailPageProps) 
   if (!email) {
     return (
       <div className="h-screen flex justify-center items-center">
-        <p className="text-red-500">
-          Nenhum endereço de e-mail fornecido. Por favor, acesse o link corretamente.
-        </p>
+        <div className={styles.container}>
+          <p className="text-red-500">
+            Nenhum endereço de e-mail fornecido. Por favor, acesse o link corretamente.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="h-screen flex justify-center items-center">
-      <VerifyEmailForm email={email} />;
+      <div className={styles.container}>
+        <VerifyEmailForm email={email} />;
+      </div>
     </div>
   );
 }

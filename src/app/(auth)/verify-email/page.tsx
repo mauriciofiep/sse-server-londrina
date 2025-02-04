@@ -1,6 +1,7 @@
 // app/verify-email/page.tsx
 
 import VerifyEmailPage from '../components/VerifyEmailPage';
+import styles from './../Auth.module.scss';
 
 interface VerifyEmailPageProps {
   searchParams: {
@@ -16,16 +17,20 @@ export default function VerifyEmail({ searchParams }: VerifyEmailPageProps) {
   if (!token || !email) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <p className="text-red-500">
-          Link inválido. Por favor, verifique o link enviado por e-mail.
-        </p>
+        <div className={styles.container}>
+          <p className="text-red-500">
+            Link inválido. Por favor, verifique o link enviado por e-mail.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="h-screen flex justify-center items-center">
-      <VerifyEmailPage token={token} email={email} />;
+      <div className={styles.container}>
+        <VerifyEmailPage token={token} email={email} />;
+      </div>
     </div>
   );
 }

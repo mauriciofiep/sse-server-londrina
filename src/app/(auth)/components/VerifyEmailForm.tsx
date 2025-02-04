@@ -6,11 +6,11 @@ import { useState, useEffect } from 'react';
 import { sendEmailVerificationLink } from '~/app/actions/auth';
 
 import {
-  Card,
   CardHeader,
   CardContent,
   CardTitle,
   CardDescription,
+  CardResponsive,
   Input,
   Button,
 } from '@/components/ui';
@@ -61,7 +61,7 @@ export default function VerifyEmailForm({ email }: VerifyEmailFormProps) {
   };
 
   return (
-    <Card className="mx-auto max-w-sm">
+    <CardResponsive>
       <CardHeader className="space-y-1">
         <Image src="/images/logo.png" alt="Logo" height={71} width={384} />
         <br />
@@ -114,6 +114,6 @@ export default function VerifyEmailForm({ email }: VerifyEmailFormProps) {
           </a>
         </div>
       </CardContent>
-    </Card>
+    </CardResponsive>
   );
 }

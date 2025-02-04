@@ -8,7 +8,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
-import { Card, CardHeader, CardContent, Button } from '@/components/ui';
+import { CardHeader, CardContent, CardResponsive, Button } from '@/components/ui';
 
 interface VerifyEmailPageProps {
   token: string;
@@ -44,7 +44,7 @@ export default function VerifyEmailPage({ token, email }: VerifyEmailPageProps) 
   };
 
   return (
-    <Card className="mx-auto max-w-sm">
+    <CardResponsive>
       <CardHeader className="space-y-1">
         <Image src="/images/logo.png" alt="Logo" height={71} width={384} />
       </CardHeader>
@@ -81,6 +81,6 @@ export default function VerifyEmailPage({ token, email }: VerifyEmailPageProps) 
           )}
         </div>
       </CardContent>
-    </Card>
+    </CardResponsive>
   );
 }

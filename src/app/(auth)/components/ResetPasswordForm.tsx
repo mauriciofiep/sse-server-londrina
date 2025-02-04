@@ -10,11 +10,11 @@ import { useState } from 'react';
 import { resetPasswordFormSchema } from '~/validations/auth';
 
 import {
-  Card,
   CardHeader,
   CardContent,
   CardTitle,
   CardDescription,
+  CardResponsive,
   Form,
   FormControl,
   FormField,
@@ -73,7 +73,7 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
   }
 
   return (
-    <Card className="mx-auto max-w-sm">
+    <CardResponsive>
       <CardHeader className="space-y-1">
         <Image src="/images/logo.png" alt="Logo" height={71} width={384} />
         <br />
@@ -128,6 +128,6 @@ export default function ResetPasswordForm({ token, email }: ResetPasswordFormPro
           </Form>
         </div>
       </CardContent>
-    </Card>
+    </CardResponsive>
   );
 }
