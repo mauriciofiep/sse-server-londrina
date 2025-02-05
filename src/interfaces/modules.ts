@@ -39,10 +39,10 @@ export interface PublicLightingPoint {
   selected?: boolean;
   abnormality?: boolean;
   status: number;
-  pivot: Pivot;
+  pivot: ModulePublicLightingPoint;
 }
 
-export interface Pivot {
+export interface ModulePublicLightingPoint {
   remote_management_module_id: number;
   public_lighting_point_id: number;
   is_reuse: boolean;

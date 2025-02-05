@@ -11,6 +11,8 @@ import {
   Settings,
   Tv,
   Lock,
+  Clock,
+  Server,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -70,6 +72,26 @@ export const items: MenuItem[] = [
         url: ROUTES.PARAMETERS_PLATFORMA,
         icon: Lock,
         permission: 'config_platform_parameters',
+      },
+    ],
+  },
+  {
+    title: 'Modos de Operação',
+    url: 'operation-modes',
+    icon: Server,
+    permission: 'list_standard_operating_modes',
+    subItems: [
+      {
+        title: 'Padrão',
+        url: ROUTES.OPERATION_MODES_STANDARD,
+        icon: Tv,
+        permission: 'list_standard_operating_modes',
+      },
+      {
+        title: 'Temporário',
+        url: ROUTES.OPERATION_MODES_TEMPORARY,
+        icon: Clock,
+        permission: 'list_temporary_operation_modes',
       },
     ],
   },

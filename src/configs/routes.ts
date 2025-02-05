@@ -19,6 +19,10 @@ export type StaticRoutes = {
   MODULES_NEW: string;
   PARAMETERS_PLATFORMA: string;
   PARAMETERS_TELEGESTAO: string;
+  OPERATION_MODES_STANDARD: string;
+  OPERATION_MODES_STANDARD_NEW: string;
+  OPERATION_MODES_TEMPORARY: string;
+  OPERATION_MODES_TEMPORARY_NEW: string;
 };
 
 export type DynamicRoutes = {
@@ -35,6 +39,10 @@ export type DynamicRoutes = {
   LUMINAIRES_SHOW: (id: number | string) => string;
   MODULES_EDIT: (id: number | string) => string;
   MODULES_SHOW: (id: number | string) => string;
+  OPERATION_MODES_STANDARD_EDIT: (id: number | string) => string;
+  OPERATION_MODES_STANDARD_SHOW: (id: number | string) => string;
+  OPERATION_MODES_TEMPORARY_EDIT: (id: number | string) => string;
+  OPERATION_MODES_TEMPORARY_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -57,6 +65,10 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   MODULES_NEW: '/modules/new',
   PARAMETERS_PLATFORMA: '/parameters/platform',
   PARAMETERS_TELEGESTAO: '/parameters/telegestao',
+  OPERATION_MODES_STANDARD: '/operation-modes/standard',
+  OPERATION_MODES_STANDARD_NEW: '/operation-modes/standard/new',
+  OPERATION_MODES_TEMPORARY: '/operation-modes/temporary/',
+  OPERATION_MODES_TEMPORARY_NEW: '/operation-modes/temporary/new',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -74,4 +86,12 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   LUMINAIRES_SHOW: (id: number | string) => `/luminaires/${encodeURIComponent(id)}`,
   MODULES_EDIT: (id: number | string) => `/modules/${encodeURIComponent(id)}/edit`,
   MODULES_SHOW: (id: number | string) => `/modules/${encodeURIComponent(id)}`,
+  OPERATION_MODES_STANDARD_EDIT: (id: number | string) =>
+    `/operation-modes/standard/${encodeURIComponent(id)}/edit`,
+  OPERATION_MODES_STANDARD_SHOW: (id: number | string) =>
+    `/operation-modes/standard/${encodeURIComponent(id)}`,
+  OPERATION_MODES_TEMPORARY_EDIT: (id: number | string) =>
+    `/operation-modes/temporary/${encodeURIComponent(id)}/edit`,
+  OPERATION_MODES_TEMPORARY_SHOW: (id: number | string) =>
+    `/operation-modes/temporary/${encodeURIComponent(id)}`,
 };

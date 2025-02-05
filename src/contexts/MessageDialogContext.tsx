@@ -1,7 +1,7 @@
 // src/contexts/MessageDialogContext.tsx
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
 import MessageDialog from '~/components/MessageDialog';
 
 interface MessageDialogContextProps {
@@ -24,23 +24,23 @@ export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ child
     description: [],
   });
 
-  const showError = (title: string, description: string[]) => {
+  const showError = useCallback((title: string, description: string[]) => {
     setDialogState({
       open: true,
       type: 'error',
       title,
       description,
     });
-  };
+  }, []);
 
-  const showSuccess = (title: string, description: string[]) => {
+  const showSuccess = useCallback((title: string, description: string[]) => {
     setDialogState({
       open: true,
       type: 'success',
       title,
       description,
     });
-  };
+  }, []);
 
   const handleClose = () => {
     setDialogState((prev) => ({ ...prev, open: false }));
