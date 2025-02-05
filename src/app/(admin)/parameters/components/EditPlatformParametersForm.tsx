@@ -168,6 +168,28 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
 
               <Separator className="my-4 flex-shrink-0" />
 
+              {/* Luminárias Acesas Apagadas*/}
+              <h2 className="font-semibold text-md mb-4">Luminárias Acesas / Apagadas</h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                <NumericInputField
+                  control={form.control}
+                  name="time_consider_on_day"
+                  label="Tempo para considerar luminária acesa durante o dia"
+                  unit="segundos"
+                  disabled={isPending}
+                />
+
+                <NumericInputField
+                  control={form.control}
+                  name="time_consider_off_day"
+                  label="Tempo para considerar luminária apagada durante a noite"
+                  unit="segundos"
+                  disabled={isPending}
+                />
+              </div>
+
+              <Separator className="my-4 flex-shrink-0" />
+
               {/* Funcionamento de Luminárias */}
               <h2 className="font-semibold text-md mb-4">Funcionamento de Luminárias</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">

@@ -53,6 +53,8 @@ export const updateSchema = z
 
     manage_anomalies: z.boolean().refine((val) => val === true || val === false, 'Valor inválido'),
     manage_alerts: z.boolean().refine((val) => val === true || val === false, 'Valor inválido'),
+    time_consider_on_day: positiveInt,
+    time_consider_off_day: positiveInt,
   })
   .refine(
     (data) =>
