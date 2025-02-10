@@ -1,3 +1,5 @@
+// validations/luminaires.ts
+
 import { z } from 'zod';
 
 const positiveFloat = z

@@ -1,3 +1,5 @@
+// app/(admin)/luminaries/components/ViewLuminaireContent.tsx
+
 'use client';
 
 import React from 'react';

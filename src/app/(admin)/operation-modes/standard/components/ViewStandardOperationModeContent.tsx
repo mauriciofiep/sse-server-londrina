@@ -5,16 +5,16 @@ import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
 import { ROUTES } from '~/configs/routes';
 import { LoadingSpinner } from '@/components/ui';
-import { EditModuleForm } from './EditModuleForm';
-import { useModulePage } from '../contexts/ModulePageContext';
+import { EditStandardOperationModeForm } from './EditStandardOperationModeForm';
+import { useStandardOperationModePage } from '../../contexts/OperationModePageContext';
 
-const ViewModulePageContent: React.FC = () => {
-  const { module, loading, error } = useModulePage();
+const ViewStandardOperationModePageContent: React.FC = () => {
+  const { operation-mode, loading, error } = useStandardOperationModePage();
 
   if (loading) {
     return (
       <PageLayout
-        routeKey={ROUTES.MODULES_SHOW(module?.id ?? 0)}
+        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode?.id ?? 0)}
         title="Visualizar Módulo de Telegestão"
         description="Carregando dados do módulo..."
       >
@@ -25,17 +25,17 @@ const ViewModulePageContent: React.FC = () => {
     );
   }
 
-  if (error || !module) {
+  if (error || !operation-mode) {
     return (
       <PageLayout
-        routeKey={ROUTES.MODULES_SHOW(module?.id ?? 0)}
+        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode?.id ?? 0)}
         title="Visualizar Módulo de Telegestão"
         description="Não foi possível carregar os dados para visualizar o módulo de telegestão."
       >
         <ErrorCard
           title="Erro ao buscar daos"
           errorMessage={error || 'Erro desconhecido.'}
-          backRoute={ROUTES.MODULES}
+          backRoute={ROUTES.OPERATION_MODES_STANDARD}
         />
       </PageLayout>
     );
@@ -43,13 +43,13 @@ const ViewModulePageContent: React.FC = () => {
 
   return (
     <PageLayout
-      routeKey={ROUTES.MODULES_SHOW(module.id)}
+      routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode.id)}
       title="Visualizar Módulo de Telegestão"
       description="Visualize os dados do módulo de telegestão."
     >
-      <EditModuleForm module={module} read_only />
+      <EditStandardOperationModeForm operation-mode={operation-mode} read_only />
     </PageLayout>
   );
 };
 
-export default ViewModulePageContent;
+export default ViewStandardOperationModePageContent;

@@ -1,3 +1,5 @@
+// app/configs/routesDefinitions.ts
+
 import { ROUTES } from './routes';
 
 export interface RouteDefinition {
@@ -184,7 +186,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: ROUTES.OPERATION_MODES_STANDARD,
     label: 'Modos de Operação Padrão',
     parent: ROUTES.HOME,
-    permission: 'list_standard_operating_modess',
+    permission: 'list_standard_operating_modes',
     protected: true,
   },
   [ROUTES.OPERATION_MODES_STANDARD_NEW]: {

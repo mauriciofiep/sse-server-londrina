@@ -1,7 +1,7 @@
-// components/profiles/EditModulePageClient.tsx
+// components/profiles/EditStandardOperationModePageClient.tsx
 import React from 'react';
-import ViewModulePageClient from '../components/ViewModuleContent';
+import ViewStandardOperationModePageClient from '../components/ViewStandardOperationModeContent';
 
-export default function ViewModulePage() {
-  return <ViewModulePageClient />;
+export default function ViewStandardOperationModePage() {
+  return <ViewStandardOperationModePageClient />;
 }

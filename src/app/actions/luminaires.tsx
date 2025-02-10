@@ -1,3 +1,5 @@
+// app/actions/luminaires.tsx
+
 'use server';
 
 import { ActionResult } from '~/interfaces/api';

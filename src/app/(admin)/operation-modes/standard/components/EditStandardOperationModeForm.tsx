@@ -1,4 +1,4 @@
-// app/(admin)/modules/EditModuleForm.tsx
+// app/(admin)/operation-modes/EditStandardOperationModeForm.tsx
 
 'use client';
 
@@ -22,9 +22,9 @@ import {
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { updateAction as updateComponentAction } from '~/app/actions/modules';
-import { updateSchema } from '~/validations/modules';
-import { EditModuleFormProps } from '~/interfaces/modules';
+import { updateAction as updateComponentAction } from '~/app/actions/operation-modes';
+import { updateSchema } from '~/validations/operation-modes';
+import { EditStandardOperationModeFormProps } from '~/interfaces/operation-modes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '../../../../../components/form/StatusToggleField';
 import { InputMACField } from '../../../../../components/form/InputMACField';
@@ -35,7 +35,7 @@ import { FormActions } from '~/components/form/FormActions';
 
 type FormValues = z.infer<typeof updateSchema>;
 
-export function EditModuleForm({ module, read_only = false }: EditModuleFormProps) {
+export function EditStandardOperationModeForm({ operation-mode, read_only = false }: EditStandardOperationModeFormProps) {
   const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
@@ -43,8 +43,8 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
   const form = useForm<FormValues>({
     resolver: zodResolver(updateSchema),
     defaultValues: {
-      ...module,
-      status: module.status === 1 ? 1 : 0,
+      ...operation-mode,
+      status: operation-mode.status === 1 ? 1 : 0,
     },
   });
 
@@ -54,7 +54,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
     }
 
     startTransition(async () => {
-      const result = await updateComponentAction(module.id, {
+      const result = await updateComponentAction(operation-mode.id, {
         mac: cleanMacAddress(values.mac),
         status: values.status,
       });
@@ -70,13 +70,13 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
       msg.push(result.message || 'Atualizados com sucesso!');
       showSuccess('Sucesso', msg);
 
-      router.push(ROUTES.MODULES);
+      router.push(ROUTES.OPERATION_MODES_STANDARD);
     });
   }
 
   // Ordena os pontos por installation_date descendente
   const sortedPoints = useMemo(() => {
-    const points = module.public_lighting_points ?? [];
+    const points = operation-mode.public_lighting_points ?? [];
 
     return [...points].sort((a, b) => {
       const dateA = a.pivot.installation_date ? Date.parse(a.pivot.installation_date) : 0;
@@ -84,7 +84,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
 
       return dateB - dateA; // Ordem descendente: mais recente primeiro
     });
-  }, [module.public_lighting_points]);
+  }, [operation-mode.public_lighting_points]);
 
   // Definição das colunas para o DataTable de Histórico
   const columns: Column<(typeof sortedPoints)[0]>[] = [
@@ -159,7 +159,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
           </div>
 
           {/* Dados da Rede (apenas se existir) */}
-          {module.network_name && (
+          {operation-mode.network_name && (
             <>
               <Separator className="my-4 bg-green-600" />
               <Label className="text-lg" htmlFor="network_name">
@@ -169,7 +169,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
                 <div>
                   <Label htmlFor="network_name">Nome da Rede (Network Name)</Label>
                   <Input
-                    value={module.network_name}
+                    value={operation-mode.network_name}
                     id="network_name"
                     type="text"
                     disabled
@@ -179,7 +179,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
                 <div>
                   <Label htmlFor="pain_id">Pan ID</Label>
                   <Input
-                    value={module.pain_id}
+                    value={operation-mode.pain_id}
                     id="pain_id"
                     type="text"
                     disabled
@@ -191,7 +191,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
                 <div className="mt-4">
                   <Label htmlFor="device_global_ipv6">IPv6 do Dispositivo Global</Label>
                   <Input
-                    value={module.device_global_ipv6}
+                    value={operation-mode.device_global_ipv6}
                     id="device_global_ipv6"
                     type="text"
                     disabled
@@ -201,7 +201,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
                 <div className="mt-4">
                   <Label htmlFor="border_houter_ipv6">IPv6 do Gateway</Label>
                   <Input
-                    value={module.border_houter_ipv6}
+                    value={operation-mode.border_houter_ipv6}
                     id="border_houter_ipv6"
                     type="text"
                     disabled
@@ -213,7 +213,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
                 <div className="mt-4">
                   <Label htmlFor="primary_parent_ipv6">IPv6 do Parente Primário</Label>
                   <Input
-                    value={module.primary_parent_ipv6}
+                    value={operation-mode.primary_parent_ipv6}
                     id="primary_parent_ipv6"
                     type="text"
                     disabled
@@ -246,9 +246,9 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
           <FormActions
             readOnly={read_only}
             isPending={isPending}
-            cancelHref={ROUTES.MODULES}
-            backHref={ROUTES.MODULES}
-            editHref={ROUTES.MODULES_EDIT(module.id)}
+            cancelHref={ROUTES.OPERATION_MODES_STANDARD}
+            backHref={ROUTES.OPERATION_MODES_STANDARD}
+            editHref={ROUTES.OPERATION_MODES_STANDARD_EDIT(operation-mode.id)}
           />
 
           {isPending && <LoadingSpinner className="mx-auto mt-4" />}

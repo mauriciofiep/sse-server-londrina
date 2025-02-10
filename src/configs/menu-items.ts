@@ -1,4 +1,4 @@
-// Menu items.
+// configs/menu-items.ts
 
 import {
   Home,

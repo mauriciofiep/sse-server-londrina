@@ -18,7 +18,7 @@ export function AuthorizeRoute({ routeKey, children }: AuthorizeRouteProps) {
   const profile = useProfile();
   const [isCheckingPermission, setIsCheckingPermission] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(true);
 
   useEffect(() => {
     if (profile === null || profile === undefined) {

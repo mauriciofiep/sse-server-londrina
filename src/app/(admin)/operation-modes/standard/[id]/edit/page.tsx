@@ -1,6 +1,6 @@
 import React from 'react';
-import EditModulePageClient from '../../components/EditModuleContent';
+import EditStandardOperationModePageClient from '../../components/EditStandardOperationModeContent';
 
-export default function EditModulePage() {
-  return <EditModulePageClient />;
+export default function EditStandardOperationModePage() {
+  return <EditStandardOperationModePageClient />;
 }
