@@ -16,6 +16,10 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
+        outlineGreen:
+          // Cor de fundo branca, borda fina verde, texto verde,
+          // e hover levemente esverdeado
+          'border border-green-600 bg-white text-green-600 hover:bg-green-50 hover:text-green-700 focus-visible:ring-green-300',
       },
       size: {
         default: 'h-9 px-4 py-2',

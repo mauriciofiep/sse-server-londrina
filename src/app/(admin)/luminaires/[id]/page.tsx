@@ -1,35 +1,8 @@
-import { showAction as getComponentAction } from '~/app/actions/luminaires';
-import { ROUTES } from '~/configs/routes';
-import { EditLuminaireForm } from '@/components/luminaires/EditLuminaireForm';
-import { EditLuminairePageProps } from '~/interfaces/luminaires';
-import PageLayout from '~/components/layout/PageLayout';
-import ErrorCard from '~/components/ErrorCard';
+// components/profiles/EditLuminairePageClient.tsx
+import React from 'react';
+import ViewLuminairePageClient from '../components/ViewLuminaireContent';
 
-export default async function ViewLuminairePage({ params }: EditLuminairePageProps) {
-  const id = Number(params.id);
-
-  const result = await getComponentAction(id);
-
-  const luminaire = result.data!; // dados obtidos
-
-  if (!result.success) {
-    return (
-      <PageLayout
-        title="Visualizar Luminária"
-        description="Não foi possível carregar os dados para visualizar a luminária."
-      >
-        <ErrorCard
-          title="Erro ao buscar dados"
-          errorMessage={result.error}
-          backRoute={ROUTES.LUMINAIRES}
-        />
-      </PageLayout>
-    );
-  }
-
-  return (
-    <PageLayout title="Visualizar Luminária" description="Visualize os dados da luminária.">
-      <EditLuminaireForm luminaire={luminaire.data!} read_only />
-    </PageLayout>
-  );
+export default function ViewLuminairePage() {
+  // Page-level (server) code, se precisar. Normalmente basta retornar o client component.
+  return <ViewLuminairePageClient />;
 }

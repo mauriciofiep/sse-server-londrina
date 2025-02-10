@@ -1,5 +1,6 @@
 // src/components/ui/index.ts
 export { Card, CardHeader, CardContent, CardTitle, CardDescription } from './card';
+export { CardResponsive } from './card-responsive';
 export { Input } from './input';
 export { Button } from './button';
 export {
@@ -58,3 +59,5 @@ export { Calendar } from './calendar';
 export { DatePicker } from './date-picker';
 export { TimePicker } from './time-picker';
 export { TimePickerInput } from './time-picker-input';
+export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from './input-otp';
+export { ScrollArea } from './scroll-area';

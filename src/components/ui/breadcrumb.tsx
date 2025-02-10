@@ -3,6 +3,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { ChevronRight, MoreHorizontal } from 'lucide-react';
 
 import { cn } from '~/lib/utils';
+import Link from 'next/link';
 
 const Breadcrumb = React.forwardRef<
   HTMLElement,
@@ -33,17 +34,24 @@ const BreadcrumbItem = React.forwardRef<HTMLLIElement, React.ComponentPropsWitho
 );
 BreadcrumbItem.displayName = 'BreadcrumbItem';
 
+/**
+ * Aqui está a principal mudança:
+ * - Substituímos o "a" puro por Link do next/link, para navegação client-side.
+ * - Se "asChild" for true, continuamos usando o <Slot>, caso contrário usamos <Link>.
+ * - Assim podemos receber a prop "href" e passá-la ao Link.
+ */
 const BreadcrumbLink = React.forwardRef<
   HTMLAnchorElement,
-  React.ComponentPropsWithoutRef<'a'> & {
+  React.ComponentPropsWithoutRef<typeof Link> & {
     asChild?: boolean;
   }
->(({ asChild, className, ...props }, ref) => {
-  const Comp = asChild ? Slot : 'a';
+>(({ asChild, className, href, ...props }, ref) => {
+  const Comp = asChild ? Slot : Link;
 
   return (
     <Comp
       ref={ref}
+      href={href}
       className={cn('transition-colors hover:text-foreground', className)}
       {...props}
     />

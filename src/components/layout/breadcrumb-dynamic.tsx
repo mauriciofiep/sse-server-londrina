@@ -3,7 +3,7 @@
 
 import React from 'react';
 import { usePathname } from 'next/navigation';
-import { ROUTE_DEFINITIONS } from '~/configs/routesDefinitions';
+import { ROUTE_DEFINITIONS, RouteDefinition } from '~/configs/routesDefinitions';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,7 +12,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
-import { RouteDefinition } from '~/interfaces/routes';
 import { findRouteDefinition } from '~/misc/routes';
 
 export function DynamicBreadcrumb() {

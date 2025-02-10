@@ -2,7 +2,7 @@
 
 import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { ROUTES } from '~/configs/routes';
-import { NewUserForm } from '@/components/users/NewUserForm';
+import { NewUserForm } from '~/app/(admin)/users/components/NewUserForm';
 import ErrorCard from '@/components/ErrorCard';
 import PageLayout from '~/components/layout/PageLayout';
 
@@ -12,6 +12,7 @@ export default async function NewUserPage() {
   if (!result.success) {
     return (
       <PageLayout
+        routeKey={ROUTES.USERS_NEW}
         title="Cadastro de Usuário"
         description="Não foi possível carregar os perfis para criar um novo usuário."
       >
@@ -28,6 +29,7 @@ export default async function NewUserPage() {
 
   return (
     <PageLayout
+      routeKey={ROUTES.USERS_NEW}
       title="Cadastro de Usuário"
       description="Preencha os dados do usuário e selecione um perfil."
     >

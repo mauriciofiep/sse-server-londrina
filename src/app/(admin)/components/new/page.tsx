@@ -2,7 +2,7 @@
 
 import { listTypes } from '~/app/actions/components';
 import { ROUTES } from '~/configs/routes';
-import { NewComponentForm } from '@/components/components/NewComponentForm';
+import { NewComponentForm } from '~/app/(admin)/components/components/NewComponentForm';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
 
@@ -12,6 +12,7 @@ export default async function NewComponentPage() {
   if (!result.success) {
     return (
       <PageLayout
+        routeKey={ROUTES.COMPONENTS_NEW}
         title="Cadastro de Componente"
         description="Não foi possível carregar os tipos para criar um novo componente."
       >
@@ -28,6 +29,7 @@ export default async function NewComponentPage() {
 
   return (
     <PageLayout
+      routeKey={ROUTES.COMPONENTS_NEW}
       title="Cadastro de Componente"
       description="Preencha os dados do componente e selecione um tipo."
     >

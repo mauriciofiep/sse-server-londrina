@@ -1,5 +1,4 @@
-import { RouteDefinition } from '~/interfaces/routes';
-import { ROUTE_DEFINITIONS } from '~/configs/routesDefinitions';
+import { ROUTE_DEFINITIONS, RouteDefinition } from '~/configs/routesDefinitions';
 
 export function findRouteDefinition(path: string): RouteDefinition | undefined {
   const basePath = path.split('?')[0];

@@ -1,40 +1,24 @@
 // src/services/api.ts
-import { cookies } from 'next/headers';
 import { ApiOptions, ApiResponse } from '~/interfaces/api';
+import { buildHeaders, errorMessages, getErrorMessage, tryParseJSON } from '~/misc/api';
 
 const baseURL = process.env.NEXT_PUBLIC_API_URL as string;
-const publicRoutes = [
-  '/login',
-  '/forgot-password',
-  '/password-reset',
-  '/email/verification-notification',
-  '/email/verify',
-];
 
-const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiResponse<T>> => {
-  const storedToken = cookies().get('token')?.value || '';
-  const token = decodeURIComponent(storedToken);
+/**
+ * Função principal que faz a requisição.
+ */
+export default async function api<T>(
+  url: string,
+  options: ApiOptions = {},
+): Promise<ApiResponse<T>> {
+  const headers = buildHeaders(url, options);
 
-  const headers: HeadersInit = {
-    Accept: 'application/json',
-    'Content-Type': 'application/json',
-    ...options.headers,
-  };
-
-  // Adiciona o token apenas se a URL não estiver nas rotas públicas
-  if (!publicRoutes.includes(url)) {
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    } else {
-      console.log(
-        'Token não encontrado. Para rotas protegidas, é necessário um token de autenticação.',
-      );
-
-      return {
-        statusCode: 401,
-        error: 'Token de autenticação não encontrado',
-      };
-    }
+  // Se buildHeaders retornou null, significa que não temos token em rota privada
+  if (headers === null) {
+    return {
+      statusCode: 401,
+      error: 'Token de autenticação não encontrado',
+    };
   }
 
   try {
@@ -43,62 +27,59 @@ const api = async <T>(url: string, options: ApiOptions = {}): Promise<ApiRespons
       headers,
     });
 
-    const contentType = response.headers.get('content-type') || '';
+    // Tenta parsear a resposta como JSON
+    const responseData = await tryParseJSON<T>(response);
 
-    let responseData: T | null = null;
-
-    // Tentar analisar a resposta como JSON se o Content-Type for adequado
-    if (contentType.includes('application/json')) {
-      try {
-        responseData = await response.json();
-      } catch {
-        // Erro ao analisar JSON
-        return {
-          statusCode: response.status,
-          error: 'Resposta não está no formato JSON válido',
-        };
-      }
-    } else {
-      // Se a resposta não for JSON, obter o texto para possíveis mensagens de erro
-      const responseText = await response.text();
-      console.error('Resposta não JSON recebida:', responseText);
-      return {
-        statusCode: response.status,
-        error: 'Resposta não está no formato JSON esperado',
-      };
-    }
-
+    // Se a requisição não foi bem-sucedida (status >= 400)
     if (!response.ok) {
-      // Verificar se a resposta contém erros de validação
-      const errorData = responseData as unknown as {
-        message?: string;
-        errors?: Record<string, string[]>;
-      };
+      const messageFromDictionary = getErrorMessage(response);
 
-      if (errorData && errorData.errors) {
+      // Caso exista JSON com formato de erro do back-end
+      if (responseData && typeof responseData === 'object') {
+        const errorData = responseData as {
+          message?: string;
+          errors?: Record<string, string[]>;
+          statusCode?: number;
+        };
+
+        // Se o back-end retornar erros de validação
+        if (errorData.errors) {
+          return {
+            statusCode: response.status,
+            error: errorData.message || messageFromDictionary,
+            errors: errorData.errors,
+          };
+        }
+
         return {
           statusCode: response.status,
-          error: errorData.message || 'Erro na requisição',
-          errors: errorData.errors,
+          error: errorData.message || messageFromDictionary,
         };
       }
 
+      // Se não houver JSON válido, retorna apenas a mensagem padrão
       return {
         statusCode: response.status,
-        error: errorData.message || `Erro ${response.status}: ${response.statusText}`,
+        error: messageFromDictionary,
       };
     }
 
+    // Se chegou aqui, resposta OK (2xx). Retorna os dados.
     return {
       statusCode: response.status,
       data: responseData as T,
     };
-  } catch {
+  } catch (error) {
+    console.error('Erro na requisição ao servidor:', error);
+
+    // convert error to string
+    if (error instanceof Error) {
+      error = error.message;
+    }
+
     return {
       statusCode: 500,
-      error: 'Erro na requisição ao servidor',
+      error: (error as string) || errorMessages[500] || 'Erro interno do servidor',
     };
   }
-};
-
-export default api;
+}

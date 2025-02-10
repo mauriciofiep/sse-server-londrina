@@ -13,6 +13,7 @@ import { Separator } from '~/components/ui/separator';
 import { Sheet, SheetContent } from '~/components/ui/sheet';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '~/components/ui/tooltip';
+import { usePathname } from 'next/navigation';
 
 const SIDEBAR_COOKIE_NAME = 'sidebar:state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -29,6 +30,7 @@ type SidebarContext = {
   setOpenMobile: (open: boolean) => void;
   isMobile: boolean;
   toggleSidebar: () => void;
+  activeRoute: string;
 };
 
 const SidebarContext = React.createContext<SidebarContext | null>(null);
@@ -64,6 +66,7 @@ const SidebarProvider = React.forwardRef<
     },
     ref,
   ) => {
+    const pathname = usePathname();
     const isMobile = useIsMobile();
     const [openMobile, setOpenMobile] = React.useState(false);
 
@@ -117,8 +120,9 @@ const SidebarProvider = React.forwardRef<
         openMobile,
         setOpenMobile,
         toggleSidebar,
+        activeRoute: pathname,
       }),
-      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar],
+      [state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar, pathname],
     );
 
     return (

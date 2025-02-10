@@ -1,0 +1,13 @@
+.container {
+  height: 100vh; /* Ocupa toda a altura da tela */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0 1rem; /* Padding padrão para mobile */
+}
+
+@media (min-width: 768px) {
+  .container {
+    padding: 0; /* Em telas maiores, pode remover ou ajustar o padding */
+  }
+}
