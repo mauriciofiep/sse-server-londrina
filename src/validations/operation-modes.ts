@@ -1,5 +1,14 @@
 import { z } from 'zod';
 
+const positiveIntMax = z
+  .number({
+    required_error: 'Este campo é obrigatório',
+    invalid_type_error: 'Este campo deve ser um número inteiro positivo',
+  })
+  .int('Este campo deve ser um número inteiro positivo')
+  .positive('Este campo deve ser um número inteiro positivo')
+  .max(100, 'Este campo deve ser no máximo 100');
+
 export const createSchema = z.object({
   description: z.string().min(1, 'Descrição é obrigatória'),
   functioning_mode: z.string().min(1, 'Modo de funcionamento é obrigatório'),
@@ -7,8 +16,8 @@ export const createSchema = z.object({
   diming_periods: z
     .array(
       z.object({
-        time: z.number().int().min(1, 'Tempo é obrigatório e deve ser no mínimo 1'),
-        power: z.number().int().min(1, 'Potência é obrigatória e deve ser no mínimo 1'),
+        time: positiveIntMax,
+        power: positiveIntMax,
       }),
     )
     .min(1, 'Adicione ao menos um período.'),
@@ -21,8 +30,8 @@ export const updateSchema = z.object({
   diming_periods: z
     .array(
       z.object({
-        time: z.number().int().min(1, 'Tempo é obrigatório e deve ser no mínimo 1'),
-        power: z.number().int().min(1, 'Potência é obrigatória e deve ser no mínimo 1'),
+        time: positiveIntMax,
+        power: positiveIntMax,
       }),
     )
     .min(1, 'Adicione ao menos um período.'),
