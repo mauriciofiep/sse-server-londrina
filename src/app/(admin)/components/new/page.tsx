@@ -25,7 +25,7 @@ export default async function NewComponentPage() {
     );
   }
 
-  const component_types = result.data?.data || [];
+  const component_types = result.data || [];
 
   return (
     <PageLayout

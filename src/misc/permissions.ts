@@ -32,23 +32,3 @@ export function getPermissionForCurrentRoute(pathname: string): string | undefin
   // Se não encontrar nada, retorna undefined
   return undefined;
 }
-
-/*
-export async function checkAuthorizationForRoute(request: NextRequest): Promise<AuthCheckResult> {
-  const pathname = request.nextUrl.pathname;
-  const permissionNeeded = getPermissionForCurrentRoute(pathname);
-
-  // Se a rota não exige permissão, consideramos autorizada por padrão.
-  if (!permissionNeeded) {
-    return { authorized: true };
-  }
-
-  const profile = ?????;
-
-  if (!hasPermission(profile, permissionNeeded)) {
-    return { authorized: false, permissionNeeded, reason: 'No permission' };
-  }
-
-  return { authorized: true, permissionNeeded };
-}
-*/

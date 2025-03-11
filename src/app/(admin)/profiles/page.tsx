@@ -43,9 +43,9 @@ export default function ProfilesPage() {
         });
 
         if (response.success) {
-          setProfiles(response.data?.data ?? []);
-          setMeta(response.data?.meta ?? null);
-          setLinks(response.data?.links ?? null);
+          setProfiles(response.data ?? []);
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
           return;

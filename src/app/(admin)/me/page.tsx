@@ -35,7 +35,7 @@ export default async function EditUserPage() {
       description="Atualize os seus dados abaixo."
     >
       <Card className="p-4 flex flex-col h-full">
-        <EditUserMeForm userData={userData.data!} />
+        <EditUserMeForm userData={userData} />
       </Card>
     </PageLayout>
   );

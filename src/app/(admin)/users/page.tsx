@@ -41,8 +41,7 @@ export default function UsersPage() {
     async function loadProfiles() {
       const response = await getProfilesAction({ per_page: 100, page: 1 }); // Ajuste se necessário
       if (response.success && response.data) {
-        // response.data.data é a lista de perfis
-        setProfiles(response.data.data!);
+        setProfiles(response.data);
       } else {
         showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
         return;
@@ -66,9 +65,9 @@ export default function UsersPage() {
         });
 
         if (response.success) {
-          setUsers(response.data?.data ?? []);
-          setMeta(response.data?.meta ?? null);
-          setLinks(response.data?.links ?? null);
+          setUsers(response.data ?? []);
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
           return;

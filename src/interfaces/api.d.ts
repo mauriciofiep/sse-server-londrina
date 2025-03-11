@@ -4,22 +4,15 @@ export interface ApiOptions extends RequestInit {
   body?: BodyInit | null;
 }
 
-export interface ApiResponse<T> {
+export interface DefaultResponse<T> {
+  success: boolean;
   statusCode: number;
   data?: T;
-  error?: string;
-  errors?: {
-    [key: string]: string[];
-  };
-}
-
-export interface ActionResult<T> {
-  success: boolean;
   message?: string;
   error?: string;
   errors?: {
     [key: string]: string[];
   };
-  statusCode?: number;
-  data?: T;
+  meta?: PaginationMeta;
+  links?: PaginationLinks;
 }

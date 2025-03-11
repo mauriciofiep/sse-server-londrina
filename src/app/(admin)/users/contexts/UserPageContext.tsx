@@ -49,8 +49,8 @@ export const UserPageProvider: React.FC<UserPageProviderProps> = ({ userId, chil
         throw new Error(profileResult.error || userResult.error || 'Erro desconhecido');
       }
 
-      setProfile(profileResult.data!.data!);
-      setUserState(userResult.data!.data!);
+      setProfile(profileResult.data!);
+      setUserState(userResult.data!);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
