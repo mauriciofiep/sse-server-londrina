@@ -25,6 +25,8 @@ export default async function api<T>(
         success: true,
         statusCode: response.status,
         data: responseData!.data,
+        meta: responseData?.meta,
+        links: responseData?.links,
       };
     } else {
       return {

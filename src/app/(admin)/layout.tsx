@@ -43,23 +43,22 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const profile = responseProfile.data!;
 
   return (
-    <html lang="pt-BR">
-      <body className="flex h-screen overflow-hidden">
-        <ProfileProvider profile={profile}>
-          <SidebarProvider>
-            <AppSidebar />
-            <div className="flex flex-col w-full">
-              {/* Cabeçalho */}
-              <Header user={user} />
-              <div className="m-2">
-                <DynamicBreadcrumb />
-              </div>
-              {/* Conteúdo principal */}
-              <main className="flex flex-col p-2">{children}</main>
-            </div>
-          </SidebarProvider>
-        </ProfileProvider>
-      </body>
-    </html>
+    <ProfileProvider profile={profile}>
+      <div className="flex h-screen overflow-hidden">
+        <SidebarProvider>
+          <AppSidebar />
+          <div className="flex flex-col w-full">
+            {/* Cabeçalho */}
+            <Header user={user} />
+
+            {/* Conteúdo principal */}
+            <main className="min-h-[calc(100vh-65px)] w-full overflow-y-auto text-[0.9rem] bg-bg-main transition-all duration-300 ease-in-out px-4 pt-2">
+              <DynamicBreadcrumb />
+              <div className="w-full max-w-full pb-3 pt-2">{children}</div>
+            </main>
+          </div>
+        </SidebarProvider>
+      </div>
+    </ProfileProvider>
   );
 }

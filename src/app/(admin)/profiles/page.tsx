@@ -147,7 +147,7 @@ export default function ProfilesPage() {
         </div>
 
         {/* Área rolável da tabela */}
-        <div className="">
+        <div className="mt-4 overflow-auto">
           <DataTable<Profile>
             columns={columns}
             data={profiles}

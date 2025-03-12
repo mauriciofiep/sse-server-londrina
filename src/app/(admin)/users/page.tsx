@@ -139,7 +139,7 @@ export default function UsersPage() {
 
   return (
     <AuthorizeRoute routeKey={ROUTES.USERS}>
-      <div className="mx-4 flex flex-col flex-1 min-h-0">
+      <div className="flex flex-col flex-1 min-h-0">
         <PageHeader
           title={'Listagem de Usuários'}
           buttons={
@@ -155,61 +155,6 @@ export default function UsersPage() {
         {/* Card que envolve filtros, tabela e paginação */}
         <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
           {/* Filtros */}
-          <div className="flex flex-row space-x-4 mb-4">
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchName">
-                Pesquisar Nome
-              </label>
-              <Input
-                id="searchName"
-                placeholder="Pesquisar Nome"
-                value={name}
-                onChange={(e) => {
-                  setNameEmail(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchEmail">
-                Pesquisar Email
-              </label>
-              <Input
-                id="searchEmail"
-                placeholder="Pesquisar Email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            {/* Filtro de Perfil */}
-            <SelectFilter
-              label="Perfis"
-              value={profile_id}
-              onChange={(val) => {
-                setProfileId(val === '0' ? '' : val);
-                setPage(1);
-              }}
-              options={[
-                { value: '0', label: 'Todos' },
-                ...profiles.map((p) => ({ value: p.id.toString(), label: p.name })),
-              ]}
-              defaultValue="0"
-            />
-
-            {/* Filtro de Status */}
-            <SelectFilter
-              value={status}
-              onChange={(val) => {
-                setStatus(val);
-                setPage(1); // Resetar para a página 1
-              }}
-            />
-          </div>
 
           {/* Área rolável da tabela */}
           <div className="flex-1 overflow-auto">

@@ -128,7 +128,7 @@ export default function ComponentsPage() {
 
   return (
     <AuthorizeRoute routeKey={ROUTES.COMPONENTS}>
-      <div className="mx-4 flex flex-col flex-1 min-h-0">
+      <div className="flex flex-col flex-1 min-h-0">
         <PageHeader
           title={'Listagem de Componentes'}
           buttons={
@@ -186,7 +186,7 @@ export default function ComponentsPage() {
           </div>
 
           {/* Espaço rolável da tabela */}
-          <div className="mt-4 flex-1 overflow-auto">
+          <div className="mt-4 overflow-auto">
             <DataTable<Component>
               columns={columns}
               data={components}
