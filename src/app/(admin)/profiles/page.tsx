@@ -17,6 +17,7 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { AuthorizeRoute } from '~/components/AuthorizeRoute';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import PageHeader from '~/components/PageHeader';
+import { CardFilters } from '~/components/layout/card-filters';
 
 export default function ProfilesPage() {
   const [name, setName] = useState('');
@@ -120,7 +121,7 @@ export default function ProfilesPage() {
       {/* Card que envolve filtros, tabela e paginação */}
       <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
         {/* Filtros */}
-        <div className="flex gap-2 mb-3 flex-col sm:flex-row">
+        <CardFilters>
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1" htmlFor="searchName">
               Pesquisar Nome do Perfil
@@ -144,7 +145,7 @@ export default function ProfilesPage() {
               setPage(1);
             }}
           />
-        </div>
+        </CardFilters>
 
         {/* Área rolável da tabela */}
         <div className="mt-4 overflow-auto">
