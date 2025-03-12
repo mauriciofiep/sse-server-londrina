@@ -48,14 +48,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         <ProfileProvider profile={profile}>
           <SidebarProvider>
             <AppSidebar />
-            <div className="flex flex-1 flex-col">
+            <div className="flex flex-col w-full">
               {/* Cabeçalho */}
               <Header user={user} />
               <div className="m-2">
                 <DynamicBreadcrumb />
               </div>
               {/* Conteúdo principal */}
-              <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
+              <main className="flex flex-col p-2">{children}</main>
             </div>
           </SidebarProvider>
         </ProfileProvider>
