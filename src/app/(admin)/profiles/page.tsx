@@ -105,76 +105,74 @@ export default function ProfilesPage() {
 
   return (
     <AuthorizeRoute routeKey={ROUTES.PROFILES}>
-      <div className="mx-4 flex flex-col flex-1 min-h-0">
-        <PageHeader
-          title={'Listagem de Perfis'}
-          buttons={
-            <LinkButton
-              label="Novo Perfil"
-              href={ROUTES.PROFILES_NEW}
-              permission="create_profile" // Ajuste a permissão de acordo com sua lógica
-              icon={<CirclePlus />}
-            />
-          }
-        />
+      <PageHeader
+        title={'Listagem de Perfis'}
+        buttons={
+          <LinkButton
+            label="Novo Perfil"
+            href={ROUTES.PROFILES_NEW}
+            permission="create_profile" // Ajuste a permissão de acordo com sua lógica
+            icon={<CirclePlus />}
+          />
+        }
+      />
 
-        {/* Card que envolve filtros, tabela e paginação */}
-        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
-          {/* Filtros */}
-          <div className="flex flex-row space-x-4 mb-4">
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchName">
-                Pesquisar Nome do Perfil
-              </label>
-              <Input
-                id="searchName"
-                placeholder="Pesquisar Nome do Perfil"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            {/* Status */}
-            <SelectFilter
-              value={status}
-              onChange={(val) => {
-                setStatus(val);
-                setPage(1);
+      {/* Card que envolve filtros, tabela e paginação */}
+      <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
+        {/* Filtros */}
+        <div className="flex gap-2 mb-3 flex-col sm:flex-row">
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchName">
+              Pesquisar Nome do Perfil
+            </label>
+            <Input
+              id="searchName"
+              placeholder="Pesquisar Nome do Perfil"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setPage(1); // Resetar para a página 1
               }}
             />
           </div>
 
-          {/* Área rolável da tabela */}
-          <div className="flex-1 overflow-auto">
-            <DataTable<Profile>
-              columns={columns}
-              data={profiles}
-              loading={isPending}
-              noDataMessage="Nenhum perfil encontrado."
-              maxHeight="100%"
+          {/* Status */}
+          <SelectFilter
+            value={status}
+            onChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          />
+        </div>
+
+        {/* Área rolável da tabela */}
+        <div className="">
+          <DataTable<Profile>
+            columns={columns}
+            data={profiles}
+            loading={isPending}
+            noDataMessage="Nenhum perfil encontrado."
+            maxHeight="100%"
+          />
+        </div>
+
+        {/* Paginação sempre visível, fora do scroll */}
+        {meta && links && (
+          <div className="mt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
+                setPage(1);
+              }}
             />
           </div>
-
-          {/* Paginação sempre visível, fora do scroll */}
-          {meta && links && (
-            <div className="mt-4">
-              <Pagination
-                meta={meta}
-                links={links}
-                perPage={perPage}
-                onPageChange={(p) => setPage(p)}
-                onPerPageChange={(pp) => {
-                  setPerPage(pp);
-                  setPage(1);
-                }}
-              />
-            </div>
-          )}
-        </Card>
-      </div>
+        )}
+      </Card>
     </AuthorizeRoute>
   );
 }
