@@ -40,7 +40,7 @@ export const CardFilters: React.FC<CardFiltersProps> = ({ children, breakpoint =
   }, [handleResize]);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col mb-3">
       <Button
         className={breakpointClasses[breakpoint].hidden}
         variant="outlineGreen"
