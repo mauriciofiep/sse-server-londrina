@@ -183,7 +183,7 @@ export default function ModulesPage() {
 
   return (
     <AuthorizeRoute routeKey={ROUTES.MODULES}>
-      <div className="mx-4 flex flex-col flex-1 min-h-0">
+      <div className="">
         <PageHeader
           title={'Listagem de Módulos de Telegestão'}
           buttons={
