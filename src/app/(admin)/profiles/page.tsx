@@ -121,7 +121,7 @@ export default function ProfilesPage() {
       {/* Card que envolve filtros, tabela e paginação */}
       <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
         {/* Filtros */}
-        <CardFilters>
+        <CardFilters breakpoint="lg">
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1" htmlFor="searchName">
               Pesquisar Nome do Perfil

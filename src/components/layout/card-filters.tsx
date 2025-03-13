@@ -13,7 +13,7 @@ export const CardFilters: React.FC<CardFiltersProps> = ({ children, breakpoint =
   return (
     <div className="flex flex-col">
       <Button
-        className={`${breakpoint}:hidden`}
+        className={`${breakpoint ?? 'sm'}:hidden`}
         variant="outlineGreen"
         onClick={() => setShowFilters(!showFilters)}
       >
@@ -22,8 +22,8 @@ export const CardFilters: React.FC<CardFiltersProps> = ({ children, breakpoint =
       </Button>
 
       <div
-        className={`flex gap-2 flex-col p-2 ${breakpoint}:flex-row
-        ${showFilters ? 'block' : `hidden ${breakpoint}:flex`}`}
+        className={`flex flex-col gap-2 p-2 ${breakpoint ?? 'sm'}:flex-row
+        ${showFilters ? 'block' : `hidden ${breakpoint ?? 'sm'}:flex`}`}
       >
         {children}
       </div>
