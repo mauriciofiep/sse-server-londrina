@@ -19,6 +19,7 @@ import { DataTable, Column } from '~/components/DataTable';
 import { AuthorizeRoute } from '~/components/AuthorizeRoute';
 import PageHeader from '~/components/PageHeader';
 import { cleanMacAddress, formatMacAddress } from '~/misc/format';
+import { CardFilters } from '~/components/layout/card-filters';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -209,8 +210,8 @@ export default function ModulesPage() {
         {/* Card que envolve filtros, tabela e paginação */}
         <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
           {/* Filtros */}
-          <div className="flex flex-row space-x-4 mb-4">
-            <div className="flex-1">
+          <CardFilters>
+            <div className="flex-2">
               <label className="block text-sm font-medium mb-1" htmlFor="searchMac">
                 Pesquisar Código do Gateway
               </label>
@@ -277,7 +278,7 @@ export default function ModulesPage() {
                 { value: '0', label: 'Não' },
               ]}
             />
-          </div>
+          </CardFilters>
 
           {/* Área rolável da tabela */}
           <div className="flex-1 overflow-auto">

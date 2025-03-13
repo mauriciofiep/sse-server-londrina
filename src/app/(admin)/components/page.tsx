@@ -16,6 +16,7 @@ import { LinkAction, LinkButton } from '~/components/actions';
 import PageHeader from '~/components/PageHeader';
 import { AuthorizeRoute } from '~/components/AuthorizeRoute';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { CardFilters } from '~/components/layout/card-filters';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
@@ -144,7 +145,7 @@ export default function ComponentsPage() {
         {/* Card que envolve filtros, tabela e paginação */}
         <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
           {/* Filtros */}
-          <div className="flex flex-row space-x-4">
+          <CardFilters>
             <div className="flex-1">
               <label className="block text-sm font-medium mb-1" htmlFor="searchName">
                 Pesquisar
@@ -183,7 +184,7 @@ export default function ComponentsPage() {
                 setPage(1);
               }}
             />
-          </div>
+          </CardFilters>
 
           {/* Espaço rolável da tabela */}
           <div className="mt-4 overflow-auto">

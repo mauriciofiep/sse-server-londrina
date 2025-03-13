@@ -17,6 +17,7 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { AuthorizeRoute } from '~/components/AuthorizeRoute';
 import PageHeader from '~/components/PageHeader';
+import { CardFilters } from '~/components/layout/card-filters';
 
 export default function LuminairesPage() {
   const [model, setModel] = useState('');
@@ -138,7 +139,7 @@ export default function LuminairesPage() {
         {/* Card que envolve filtros, tabela e paginação */}
         <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
           {/* Filtros */}
-          <div className="flex flex-row space-x-4 mb-4">
+          <CardFilters>
             <div className="flex-1">
               <label className="block text-sm font-medium mb-1" htmlFor="searchModel">
                 Pesquisar
@@ -162,7 +163,7 @@ export default function LuminairesPage() {
                 setPage(1);
               }}
             />
-          </div>
+          </CardFilters>
 
           {/* Espaço rolável da tabela */}
           <div className="flex-1 overflow-auto">
