@@ -43,9 +43,9 @@ export default function LuminairesPage() {
         });
 
         if (response.success) {
-          setLuminaires(response.data?.data ?? []);
-          setMeta(response.data?.meta ?? null);
-          setLinks(response.data?.links ?? null);
+          setLuminaires(response.data ?? []);
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
           return;

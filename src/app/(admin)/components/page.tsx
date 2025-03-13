@@ -39,7 +39,7 @@ export default function ComponentsPage() {
     async function loadTypes() {
       const response = await listTypes();
       if (response.success && response.data) {
-        setTypes(response.data.data ?? []);
+        setTypes(response.data ?? []);
       } else {
         showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
         return;
@@ -60,9 +60,9 @@ export default function ComponentsPage() {
           per_page: perPage,
         });
         if (response.success && response.data) {
-          setComponents(response.data.data ?? []);
-          setMeta(response.data.meta ?? null);
-          setLinks(response.data.links ?? null);
+          setComponents(response.data ?? []);
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
           return;

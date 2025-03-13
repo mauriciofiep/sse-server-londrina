@@ -12,16 +12,12 @@ import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  // 1) Buscar usuário
   const responseUser = await getUserMeAction();
   if (!responseUser.success) {
-    // Se for 401 ou 403, redireciona
     if ([401, 403].includes(responseUser.statusCode!)) {
       redirect(ROUTES.LOGIN);
     }
-    // Senão, mostra a página de erro
-    // throw new Error(responseUser.error ?? 'Erro desconhecido ao buscar usuário');
-    //  return <div>Error: {responseUser.statusCode}</div>;
+
     return (
       <div className="flex flex-col items-center justify-center h-full">
         <h1 className="text-4xl font-semibold text-gray-800">Ops! Ocorreu um erro.</h1>
@@ -31,7 +27,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   // 2) Buscar profile
-  const user = responseUser.data!.data!;
+  const user = responseUser.data!;
   const responseProfile = await getProfileAction(user.profile_id);
 
   if (!responseProfile.success) {

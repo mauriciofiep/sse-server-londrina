@@ -45,7 +45,7 @@ export const LuminairePageProvider: React.FC<LuminairePageProviderProps> = ({
         throw new Error(luminaireResult.error || 'Erro desconhecido');
       }
 
-      setLuminaireState(luminaireResult.data!.data!);
+      setLuminaireState(luminaireResult.data!);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);

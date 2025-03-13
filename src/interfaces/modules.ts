@@ -1,12 +1,3 @@
-import { PaginationLinks, PaginationMeta } from './pagination';
-
-export interface ListModulesResponseData {
-  message?: string;
-  data?: Module[];
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
-}
-
 export interface Module {
   id: number;
   mac: string;
@@ -66,11 +57,6 @@ export interface GetModulesParams {
 
 export interface CreateModulePayload {
   mac: string;
-}
-
-export interface ModuleResponse {
-  data?: Module;
-  message?: string;
 }
 
 export interface UpdateModulePayload {

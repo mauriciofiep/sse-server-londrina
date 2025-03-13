@@ -1,12 +1,3 @@
-import { PaginationLinks, PaginationMeta } from './pagination';
-
-export interface ListLuminairesResponseData {
-  message?: string;
-  data?: Luminaire[];
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
-}
-
 export interface Luminaire {
   id: number;
   model: string;
@@ -36,11 +27,6 @@ export interface CreateLuminairePayload {
   maximum_input_current: number;
   potency: number;
   representative_color: string;
-}
-
-export interface LuminaireResponse {
-  data?: Luminaire;
-  message?: string;
 }
 
 export interface UpdateLuminairePayload {

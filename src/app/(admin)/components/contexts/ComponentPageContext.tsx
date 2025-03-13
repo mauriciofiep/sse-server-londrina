@@ -50,8 +50,8 @@ export const ComponentPageProvider: React.FC<ComponentPageProviderProps> = ({
         throw new Error(componentTypesResult.error || componentResult.error || 'Erro desconhecido');
       }
 
-      setTypes(componentTypesResult.data!.data!);
-      setComponentState(componentResult.data!.data!);
+      setTypes(componentTypesResult.data!);
+      setComponentState(componentResult.data!);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);

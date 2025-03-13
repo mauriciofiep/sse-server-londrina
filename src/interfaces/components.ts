@@ -1,12 +1,3 @@
-import { PaginationLinks, PaginationMeta } from './pagination';
-
-export interface ListComponentsResponseData {
-  message?: string;
-  data?: Component[];
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
-}
-
 export interface Component {
   id: number;
   name: string;
@@ -25,13 +16,6 @@ export interface GetComponentsParams {
   per_page?: number;
 }
 
-export interface ListComponentTypeResponseData {
-  message?: string;
-  data?: ComponentType[];
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
-}
-
 export interface ComponentType {
   id: number;
   name: string;
@@ -46,11 +30,6 @@ export interface CreateComponentPayload {
 
 export interface NewComponentFormProps {
   component_types: ComponentType[];
-}
-
-export interface ComponentResponse {
-  data?: Component;
-  message?: string;
 }
 
 export interface UpdateComponentPayload {

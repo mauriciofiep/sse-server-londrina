@@ -22,16 +22,6 @@ export interface PlatformParameters {
   manage_alerts: boolean;
 }
 
-export interface GetPlatformParametersResponseData {
-  message?: string;
-  data?: PlatformParameters[];
-}
-
-export interface UpsertPlatformParametersResponse {
-  message?: string;
-  data?: PlatformParameters;
-}
-
 export interface EditPlatformParametersFormProps {
   initialData: PlatformParameters;
 }
