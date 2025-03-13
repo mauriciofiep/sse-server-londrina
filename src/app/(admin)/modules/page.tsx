@@ -16,10 +16,9 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { CirclePlus, DownloadCloudIcon, Eye, Pencil } from 'lucide-react';
 import { Authorize } from '~/components/Authorize';
 import { DataTable, Column } from '~/components/DataTable';
-import { AuthorizeRoute } from '~/components/AuthorizeRoute';
-import PageHeader from '~/components/PageHeader';
 import { cleanMacAddress, formatMacAddress } from '~/misc/format';
 import { CardFilters } from '~/components/layout/card-filters';
+import PageLayout from '~/components/layout/PageLayout';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -182,132 +181,125 @@ export default function ModulesPage() {
   };
 
   return (
-    <AuthorizeRoute routeKey={ROUTES.MODULES}>
-      <div className="">
-        <PageHeader
-          title={'Listagem de Módulos de Telegestão'}
-          buttons={
-            <div className="flex items-center space-x-2">
-              {/* Botão para download de Excel */}
-              <Authorize permission={'export_management_module'}>
-                <Button variant="outlineGreen" onClick={handleDownload}>
-                  {/* Ícone à esquerda */}
-                  <DownloadCloudIcon />
-                  Baixar Excel
-                </Button>
-              </Authorize>
-              {/* Botão de criar novo módulo */}
-              <LinkButton
-                label="Novo Módulo"
-                href={ROUTES.MODULES_NEW}
-                permission="create_management_module"
-                icon={<CirclePlus />}
-              />
-            </div>
-          }
-        />
-
-        {/* Card que envolve filtros, tabela e paginação */}
-        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
-          {/* Filtros */}
-          <CardFilters>
-            <div className="flex-2">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchMac">
-                Pesquisar Código do Gateway
-              </label>
-              <Input
-                id="searchMac"
-                placeholder="Pesquisar MAC"
-                value={mac}
-                onChange={(e) => {
-                  setMac(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchAddress">
-                Pesquisar Endereço
-              </label>
-              <Input
-                id="searchAddress"
-                placeholder="Pesquisar Endereço"
-                value={address}
-                onChange={(e) => {
-                  setAddress(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchTag">
-                Pesquisar Ponto IP
-              </label>
-              <Input
-                id="searchTag"
-                placeholder="Pesquisar IP"
-                value={tag}
-                onChange={(e) => {
-                  setTag(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            {/* Status */}
-            <SelectFilter
-              value={status}
-              onChange={(val) => {
-                setStatus(val);
-                setPage(1);
+    <PageLayout
+      routeKey={ROUTES.MODULES}
+      title="Listagem de Módulos de Telegestão"
+      buttons={
+        <div className="flex items-center space-x-2">
+          {/* Botão para download de Excel */}
+          <Authorize permission={'export_management_module'}>
+            <Button variant="outlineGreen" onClick={handleDownload}>
+              {/* Ícone à esquerda */}
+              <DownloadCloudIcon />
+              Baixar Excel
+            </Button>
+          </Authorize>
+          {/* Botão de criar novo módulo */}
+          <LinkButton
+            label="Novo Módulo"
+            href={ROUTES.MODULES_NEW}
+            permission="create_management_module"
+            icon={<CirclePlus />}
+          />
+        </div>
+      }
+    >
+      <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
+        {/* Filtros */}
+        <CardFilters>
+          <div className="flex-2">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchMac">
+              Pesquisar Código do Gateway
+            </label>
+            <Input
+              id="searchMac"
+              placeholder="Pesquisar MAC"
+              value={mac}
+              onChange={(e) => {
+                setMac(e.target.value);
+                setPage(1); // Resetar para a página 1
               }}
-            />
-
-            <SelectFilter
-              label="Vinculado a Ponto IP"
-              value={linked}
-              onChange={(val) => {
-                setLinked(val);
-                setPage(1);
-              }}
-              options={[
-                { value: '2', label: 'Todos' },
-                { value: '1', label: 'Sim' },
-                { value: '0', label: 'Não' },
-              ]}
-            />
-          </CardFilters>
-
-          {/* Área rolável da tabela */}
-          <div className="flex-1 overflow-auto">
-            <DataTable<Module>
-              columns={columns}
-              data={modules}
-              loading={isPending}
-              noDataMessage="Nenhum módulo encontrado."
-              maxHeight="100%"
             />
           </div>
 
-          {/* Paginação sempre visível, fora do scroll */}
-          {meta && links && (
-            <div className="mt-4">
-              <Pagination
-                meta={meta}
-                links={links}
-                perPage={perPage}
-                onPageChange={(p) => setPage(p)}
-                onPerPageChange={(pp) => {
-                  setPerPage(pp);
-                  setPage(1);
-                }}
-              />
-            </div>
-          )}
-        </Card>
-      </div>
-    </AuthorizeRoute>
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchAddress">
+              Pesquisar Endereço
+            </label>
+            <Input
+              id="searchAddress"
+              placeholder="Pesquisar Endereço"
+              value={address}
+              onChange={(e) => {
+                setAddress(e.target.value);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
+          </div>
+
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchTag">
+              Pesquisar Ponto IP
+            </label>
+            <Input
+              id="searchTag"
+              placeholder="Pesquisar IP"
+              value={tag}
+              onChange={(e) => {
+                setTag(e.target.value);
+                setPage(1); // Resetar para a página 1
+              }}
+            />
+          </div>
+
+          {/* Status */}
+          <SelectFilter
+            value={status}
+            onChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          />
+
+          <SelectFilter
+            label="Vinculado a Ponto IP"
+            value={linked}
+            onChange={(val) => {
+              setLinked(val);
+              setPage(1);
+            }}
+            options={[
+              { value: '2', label: 'Todos' },
+              { value: '1', label: 'Sim' },
+              { value: '0', label: 'Não' },
+            ]}
+          />
+        </CardFilters>
+
+        {/* Área rolável da tabela */}
+        <DataTable<Module>
+          columns={columns}
+          data={modules}
+          loading={isPending}
+          noDataMessage="Nenhum módulo encontrado."
+        />
+
+        {/* Paginação sempre visível, fora do scroll */}
+        {meta && links && (
+          <div className="mt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
+                setPage(1);
+              }}
+            />
+          </div>
+        )}
+      </Card>
+    </PageLayout>
   );
 }

@@ -15,9 +15,8 @@ import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
-import { AuthorizeRoute } from '~/components/AuthorizeRoute';
-import PageHeader from '~/components/PageHeader';
 import { CardFilters } from '~/components/layout/card-filters';
+import PageLayout from '~/components/layout/PageLayout';
 
 export default function LuminairesPage() {
   const [model, setModel] = useState('');
@@ -122,77 +121,70 @@ export default function LuminairesPage() {
   ];
 
   return (
-    <AuthorizeRoute routeKey={ROUTES.LUMINAIRES}>
-      <div className="mx-4 flex flex-col flex-1 min-h-0">
-        <PageHeader
-          title={'Listagem de Luminárias'}
-          buttons={
-            <LinkButton
-              label="Nova Luminária"
-              href={ROUTES.LUMINAIRES_NEW}
-              permission="create_lighting_model"
-              icon={<CirclePlus />}
-            />
-          }
+    <PageLayout
+      routeKey={ROUTES.LUMINAIRES}
+      title="Listagem de Luminárias"
+      buttons={
+        <LinkButton
+          label="Nova Luminária"
+          href={ROUTES.LUMINAIRES_NEW}
+          permission="create_component"
+          icon={<CirclePlus />}
         />
-
-        {/* Card que envolve filtros, tabela e paginação */}
-        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
-          {/* Filtros */}
-          <CardFilters>
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchModel">
-                Pesquisar
-              </label>
-              <Input
-                id="searchModel"
-                placeholder="Pesquisar Modelo"
-                value={model}
-                onChange={(e) => {
-                  setModel(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            {/* Status */}
-            <SelectFilter
-              value={status}
-              onChange={(val) => {
-                setStatus(val);
-                setPage(1);
+      }
+    >
+      <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
+        {/* Filtros */}
+        <CardFilters>
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchModel">
+              Pesquisar
+            </label>
+            <Input
+              id="searchModel"
+              placeholder="Pesquisar Modelo"
+              value={model}
+              onChange={(e) => {
+                setModel(e.target.value);
+                setPage(1); // Resetar para a página 1
               }}
-            />
-          </CardFilters>
-
-          {/* Espaço rolável da tabela */}
-          <div className="flex-1 overflow-auto">
-            <DataTable<Luminaire>
-              columns={columns}
-              data={luminaires}
-              loading={isPending}
-              noDataMessage="Nenhuma luminária encontrada."
-              maxHeight="100%"
             />
           </div>
 
-          {/* Paginação sempre visível, fora do scroll */}
-          {meta && links && (
-            <div className="mt-4">
-              <Pagination
-                meta={meta}
-                links={links}
-                perPage={perPage}
-                onPageChange={(p) => setPage(p)}
-                onPerPageChange={(pp) => {
-                  setPerPage(pp);
-                  setPage(1);
-                }}
-              />
-            </div>
-          )}
-        </Card>
-      </div>
-    </AuthorizeRoute>
+          {/* Status */}
+          <SelectFilter
+            value={status}
+            onChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          />
+        </CardFilters>
+
+        {/* Espaço rolável da tabela */}
+        <DataTable<Luminaire>
+          columns={columns}
+          data={luminaires}
+          loading={isPending}
+          noDataMessage="Nenhuma luminária encontrada."
+        />
+
+        {/* Paginação sempre visível, fora do scroll */}
+        {meta && links && (
+          <div className="mt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
+                setPage(1);
+              }}
+            />
+          </div>
+        )}
+      </Card>
+    </PageLayout>
   );
 }

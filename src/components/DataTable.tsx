@@ -1,15 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  ScrollArea,
-} from '@/components/ui'; // Ajuste o import de acordo com seu setup shadcn
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui'; // Ajuste o import de acordo com seu setup shadcn
 
 /**
  * Definição de um objeto de coluna.
@@ -52,7 +44,6 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
     loading = false,
     error,
     noDataMessage = 'Nenhum registro encontrado.',
-    maxHeight = '100%',
   } = props;
 
   // Se estiver carregando
@@ -71,10 +62,10 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
   }
 
   return (
-    <ScrollArea className="h-full w-full" style={{ maxHeight }}>
+    <div className="relative overflow-x-auto">
       <Table>
         {/* Cabeçalho fixo */}
-        <TableHeader className="sticky top-0 bg-background z-10">
+        <TableHeader className="sticky top-0 bg-background z-10 text-nowrap">
           <TableRow>
             {columns.map((col) => (
               <TableHead
@@ -99,6 +90,6 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
           })}
         </TableBody>
       </Table>
-    </ScrollArea>
+    </div>
   );
 }
