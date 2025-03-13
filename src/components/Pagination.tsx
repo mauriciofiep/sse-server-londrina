@@ -12,6 +12,13 @@ import {
   SelectItem,
 } from '@/components/ui';
 
+import {
+  MdOutlineKeyboardArrowLeft,
+  MdOutlineKeyboardArrowRight,
+  MdOutlineKeyboardDoubleArrowLeft,
+  MdOutlineKeyboardDoubleArrowRight,
+} from 'react-icons/md';
+
 export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: PaginationProps) {
   const [goToPage, setGoToPage] = useState(meta.current_page.toString());
 
@@ -27,9 +34,10 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
   }
 
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center space-x-2">
-        <span>Linhas por página</span>
+    <div className="flex flex-col items-center justify-between lg:flex-row gap-2">
+      <div className="flex items-center gap-2">
+        <span className="hidden sm:flex">Linhas por página</span>
+        <span className=" flex sm:hidden">Linhas</span>
         <Select
           value={perPage.toString()}
           onValueChange={(val: string) => onPerPageChange(Number(val))}
@@ -47,30 +55,44 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
         </Select>
       </div>
 
-      <div className="flex items-center space-x-2">
-        <span>
+      <div className="flex items-center gap-2">
+        <span className="hidden sm:flex">
           Página {currentPage} de {lastPage}
         </span>
 
         {/* Botão Primeiro */}
-        <Button variant="outline" onClick={() => onPageChange(1)} disabled={currentPage === 1}>
-          {'<<'}
+        <Button
+          variant="outline"
+          onClick={() => {
+            setGoToPage('1');
+            onPageChange(1);
+          }}
+          disabled={currentPage === 1}
+          className="px-2"
+        >
+          <MdOutlineKeyboardDoubleArrowLeft />
         </Button>
 
         {/* Botão Anterior */}
         <Button
           variant="outline"
           onClick={() => {
-            if (currentPage > 1) onPageChange(currentPage - 1);
+            if (currentPage > 1) {
+              const page = currentPage - 1;
+              onPageChange(page);
+              setGoToPage(`${page}`);
+            }
           }}
           disabled={currentPage === 1}
+          className="px-2"
         >
-          {'<'}
+          <MdOutlineKeyboardArrowLeft />
         </Button>
 
         {/* Ir para a página */}
         <div className="flex items-center space-x-2">
-          <span>Ir para a página</span>
+          <span className="hidden sm:flex">Ir para a página</span>
+          <span className=" flex sm:hidden">Página</span>
           <Select
             value={goToPage}
             onValueChange={(val: string) => {
@@ -95,20 +117,29 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
         <Button
           variant="outline"
           onClick={() => {
-            if (currentPage < lastPage) onPageChange(currentPage + 1);
+            if (currentPage < lastPage) {
+              const page = currentPage + 1;
+              onPageChange(page);
+              setGoToPage(`${page}`);
+            }
           }}
           disabled={currentPage === lastPage}
+          className="px-2"
         >
-          {'>'}
+          <MdOutlineKeyboardArrowRight />
         </Button>
 
         {/* Botão Último */}
         <Button
           variant="outline"
-          onClick={() => onPageChange(lastPage)}
+          onClick={() => {
+            onPageChange(lastPage);
+            setGoToPage(`${lastPage}`);
+          }}
           disabled={currentPage === lastPage}
+          className="px-2"
         >
-          {'>>'}
+          <MdOutlineKeyboardDoubleArrowRight />
         </Button>
       </div>
     </div>
