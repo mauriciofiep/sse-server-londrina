@@ -139,7 +139,7 @@ export default function ComponentsPage() {
         />
       }
     >
-      <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
+      <Card className="component-card">
         {/* Filtros */}
         <CardFilters>
           <div className="flex-1">
