@@ -34,7 +34,7 @@ const Map = () => {
   };
 
   return (
-    <MapContainer center={position} zoom={5} style={{ height: '100vh', width: '100%' }}>
+    <MapContainer center={position} zoom={5} className="h-[calc(100vh-160px)] w-full">
       <MapEvents />
       <TileLayer
         attribution='Map data © <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'

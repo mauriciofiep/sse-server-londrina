@@ -21,10 +21,8 @@ const PageLayout: React.FC<PageLayoutProps> = ({
 }) => {
   return (
     <AuthorizeRoute routeKey={routeKey}>
-      <div className="flex-1 flex flex-col overflow-hidden mx-4">
-        <PageHeader title={title} description={description} buttons={buttons} />
-        <div className="flex-1 overflow-hidden">{children}</div>
-      </div>
+      <PageHeader title={title} description={description} buttons={buttons} />
+      <div className="flex-1 overflow-hidden">{children}</div>
     </AuthorizeRoute>
   );
 };
