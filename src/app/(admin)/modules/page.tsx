@@ -185,7 +185,7 @@ export default function ModulesPage() {
       routeKey={ROUTES.MODULES}
       title="Listagem de Módulos de Telegestão"
       buttons={
-        <div className="flex items-center space-x-2">
+        <div className="flex gap-2">
           {/* Botão para download de Excel */}
           <Authorize permission={'export_management_module'}>
             <Button variant="outlineGreen" onClick={handleDownload}>

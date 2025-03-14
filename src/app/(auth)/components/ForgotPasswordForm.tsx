@@ -24,6 +24,7 @@ import {
   Button,
   LoadingSpinner,
 } from '@/components/ui';
+import Link from 'next/link';
 
 export default function ForgotPasswordForm() {
   const [successMessage, setSuccessMessage] = useState('');
@@ -86,9 +87,9 @@ export default function ForgotPasswordForm() {
                 Enviar
               </Button>
               {loading && <LoadingSpinner className="mx-auto" />}
-              <a href={ROUTES.LOGIN} className="mt-4 block text-center text-primary">
+              <Link href={ROUTES.LOGIN} className="mt-4 block text-center text-primary">
                 Voltar para o login
-              </a>
+              </Link>
             </form>
           </Form>
         </div>

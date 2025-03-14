@@ -24,6 +24,7 @@ import {
   LoadingSpinner,
   PasswordInput,
 } from '@/components/ui';
+import Link from 'next/link';
 
 type FormValues = z.infer<typeof loginFormSchema>;
 
@@ -98,9 +99,9 @@ export default function LoginForm() {
                 Entrar
               </Button>
               {loading && <LoadingSpinner className="mx-auto" />}
-              <a href={ROUTES.FORGOT_PASSWORD} className="mt-4 block text-center text-primary">
+              <Link href={ROUTES.FORGOT_PASSWORD} className="mt-4 block text-center text-primary">
                 Esqueceu a senha?
-              </a>
+              </Link>
             </form>
           </Form>
         </div>

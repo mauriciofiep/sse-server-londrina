@@ -27,6 +27,7 @@ export default async function api<T>(
         data: responseData!.data,
         meta: responseData?.meta,
         links: responseData?.links,
+        message: responseData?.message,
       };
     } else {
       return {
