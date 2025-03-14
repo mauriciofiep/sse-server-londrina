@@ -1,12 +1,4 @@
 import { Module, PublicLightingPoint } from './modules';
-import { PaginationLinks, PaginationMeta } from './pagination';
-
-export interface ListOperationModesResponseData {
-  message?: string;
-  data?: OperationMode[];
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
-}
 
 export interface OperationMode {
   id: number;
@@ -75,11 +67,6 @@ export interface CreateOperationModePayload {
   confirm_dimming_mismatch: boolean;
   diming_periods: DimmingPeriod[];
   remote_management_modules_public_lighting_points?: ModulePublicLightingPoint[];
-}
-
-export interface OperationModeResponse {
-  data?: OperationMode;
-  message?: string;
 }
 
 export interface UpdateOperationModePayload {

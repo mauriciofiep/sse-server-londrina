@@ -15,8 +15,8 @@ import { getStatusLabel } from '~/misc/status-label';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { DataTable, Column } from '~/components/DataTable';
-import { AuthorizeRoute } from '~/components/AuthorizeRoute';
-import PageHeader from '~/components/PageHeader';
+import PageLayout from '~/components/layout/PageLayout';
+import { CardFilters } from '~/components/layout/card-filters';
 
 export default function OperationModesPage() {
   const [description, setDescription] = useState('');
@@ -43,9 +43,9 @@ export default function OperationModesPage() {
         });
 
         if (response.success) {
-          setOperationModes(response.data?.data ?? []);
-          setMeta(response.data?.meta ?? null);
-          setLinks(response.data?.links ?? null);
+          setOperationModes(response.data ?? []);
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
           return;
@@ -104,80 +104,74 @@ export default function OperationModesPage() {
   ];
 
   return (
-    <AuthorizeRoute routeKey={ROUTES.OPERATION_MODES_STANDARD}>
-      <div className="mx-4 flex flex-col flex-1 min-h-0">
-        <PageHeader
-          title={'Listagem de Modo de Operação Padrãos de Telegestão'}
-          buttons={
-            <div className="flex items-center space-x-2">
-              {/* Botão de criar novo modo de operação padrão */}
-              <LinkButton
-                label="Novo Modo de Operação Padrão"
-                href={ROUTES.OPERATION_MODES_STANDARD_NEW}
-                permission="create_standard_operating_modes"
-                icon={<CirclePlus />}
-              />
-            </div>
-          }
+    <PageLayout
+      routeKey={ROUTES.OPERATION_MODES_STANDARD}
+      title="Listagem de Modo de Operação Padrãos de Telegestão"
+      buttons={
+        <LinkButton
+          label="Novo Modo de Operação Padrão"
+          href={ROUTES.OPERATION_MODES_STANDARD_NEW}
+          permission="create_standard_operating_modes"
+          icon={<CirclePlus />}
         />
-
-        {/* Card que envolve filtros, tabela e paginação */}
-        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
-          {/* Filtros */}
-          <div className="flex flex-row space-x-4 mb-4">
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchDescription">
-                Pesquisar Descrição
-              </label>
-              <Input
-                id="searchDescription"
-                placeholder="Pesquisar Descrição"
-                value={description}
-                onChange={(e) => {
-                  setDescription(e.target.value);
-                  setPage(1); // Resetar para a página 1
-                }}
-              />
-            </div>
-
-            {/* Status */}
-            <SelectFilter
-              value={status}
-              onChange={(val) => {
-                setStatus(val);
-                setPage(1);
+      }
+    >
+      {/* Card que envolve filtros, tabela e paginação */}
+      <Card className="component-card">
+        {/* Filtros */}
+        <CardFilters>
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchDescription">
+              Pesquisar Descrição
+            </label>
+            <Input
+              id="searchDescription"
+              placeholder="Pesquisar Descrição"
+              value={description}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                setPage(1); // Resetar para a página 1
               }}
             />
           </div>
 
-          {/* Área rolável da tabela */}
-          <div className="flex-1 overflow-auto">
-            <DataTable<OperationMode>
-              columns={columns}
-              data={operation_modes_standard}
-              loading={isPending}
-              noDataMessage="Nenhum modo de operação padrão encontrado."
-              maxHeight="100%"
+          {/* Status */}
+          <SelectFilter
+            value={status}
+            onChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          />
+        </CardFilters>
+
+        {/* Área rolável da tabela */}
+        <div className="flex-1 overflow-auto">
+          <DataTable<OperationMode>
+            columns={columns}
+            data={operation_modes_standard}
+            loading={isPending}
+            noDataMessage="Nenhum modo de operação padrão encontrado."
+            maxHeight="100%"
+          />
+        </div>
+
+        {/* Paginação sempre visível, fora do scroll */}
+        {meta && links && (
+          <div className="mt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
+                setPage(1);
+              }}
             />
           </div>
-
-          {/* Paginação sempre visível, fora do scroll */}
-          {meta && links && (
-            <div className="mt-4">
-              <Pagination
-                meta={meta}
-                links={links}
-                perPage={perPage}
-                onPageChange={(p) => setPage(p)}
-                onPerPageChange={(pp) => {
-                  setPerPage(pp);
-                  setPage(1);
-                }}
-              />
-            </div>
-          )}
-        </Card>
-      </div>
-    </AuthorizeRoute>
+        )}
+      </Card>
+    </PageLayout>
   );
 }
