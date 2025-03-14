@@ -29,7 +29,9 @@ export const CardFilters: React.FC<CardFiltersProps> = ({ children, breakpoint =
     if (window.innerWidth >= minWidth) {
       setShowFilters(true);
     } else {
-      setShowFilters(false);
+      if (!document.activeElement?.tagName.toLowerCase().includes('input')) {
+        setShowFilters(false);
+      }
     }
   }, [breakpoint]);
 
