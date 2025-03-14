@@ -7,7 +7,7 @@ const Map = dynamic(() => import('./map'), { ssr: false });
 
 const MapWrapper = () => {
   return (
-    <Card className="p-2 flex flex-col h-full">
+    <Card className="p-2">
       <Map />
     </Card>
   );

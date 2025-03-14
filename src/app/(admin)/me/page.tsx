@@ -2,7 +2,6 @@
 
 import { showAction } from '~/app/actions/user-me';
 import { ROUTES } from '~/configs/routes';
-import { Card } from '@/components/ui';
 import { EditUserMeForm } from '~/app/(admin)/me/components/EditUserMeForm';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
@@ -34,9 +33,7 @@ export default async function EditUserPage() {
       title="Editar Meu Usuário"
       description="Atualize os seus dados abaixo."
     >
-      <Card className="p-4 flex flex-col h-full">
-        <EditUserMeForm userData={userData} />
-      </Card>
+      <EditUserMeForm userData={userData} />
     </PageLayout>
   );
 }
