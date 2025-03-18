@@ -7,6 +7,7 @@ import MessageDialog from '~/components/MessageDialog';
 interface MessageDialogContextProps {
   showError: (title: string, description: string[]) => void;
   showSuccess: (title: string, description: string[]) => void;
+  showConfirmation: (title: string, description: string[], onConfirm: () => void) => void;
 }
 
 export const MessageDialogContext = createContext<MessageDialogContextProps | undefined>(undefined);
@@ -14,9 +15,10 @@ export const MessageDialogContext = createContext<MessageDialogContextProps | un
 export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [dialogState, setDialogState] = useState<{
     open: boolean;
-    type: 'error' | 'success';
+    type: 'error' | 'success' | 'confirmation';
     title: string;
     description: string[];
+    onConfirm?: () => void;
   }>({
     open: false,
     type: 'success',
@@ -42,12 +44,25 @@ export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ child
     });
   }, []);
 
+  const showConfirmation = useCallback(
+    (title: string, description: string[], onConfirm: () => void) => {
+      setDialogState({
+        open: true,
+        type: 'confirmation',
+        title,
+        description,
+        onConfirm,
+      });
+    },
+    [],
+  );
+
   const handleClose = () => {
     setDialogState((prev) => ({ ...prev, open: false }));
   };
 
   return (
-    <MessageDialogContext.Provider value={{ showError, showSuccess }}>
+    <MessageDialogContext.Provider value={{ showError, showSuccess, showConfirmation }}>
       {children}
       <MessageDialog
         open={dialogState.open}
@@ -55,6 +70,7 @@ export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ child
         title={dialogState.title}
         description={dialogState.description}
         onClose={handleClose}
+        onConfirm={dialogState.onConfirm}
       />
     </MessageDialogContext.Provider>
   );

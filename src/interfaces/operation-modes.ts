@@ -65,7 +65,7 @@ export interface CreateOperationModePayload {
   time_turn_on?: string;
   time_turn_off?: string;
   confirm_dimming_mismatch: boolean;
-  diming_periods: DimmingPeriod[];
+  dimming_periods: DimmingPeriod[];
   remote_management_modules_public_lighting_points?: ModulePublicLightingPoint[];
 }
 
@@ -77,7 +77,7 @@ export interface UpdateOperationModePayload {
   time_turn_on?: string;
   time_turn_off?: string;
   confirm_dimming_mismatch: boolean;
-  diming_periods: DimmingPeriod[];
+  dimming_periods: DimmingPeriod[];
   remote_management_modules_public_lighting_points?: ModulePublicLightingPoint[];
   status: number;
 }

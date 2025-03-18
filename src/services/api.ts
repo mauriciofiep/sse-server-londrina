@@ -30,6 +30,7 @@ export default async function api<T>(
         message: responseData?.message,
       };
     } else {
+      console.log('o que chegou de fato:', responseData);
       return {
         success: false,
         statusCode: response.status,

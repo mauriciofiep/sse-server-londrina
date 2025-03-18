@@ -16,6 +16,11 @@ import {
   Input,
   Label,
   Button,
+  Table,
+  TableHeader,
+  TableHead,
+  TableBody,
+  TableRow,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
@@ -23,19 +28,20 @@ import { storeAction } from '~/app/actions/operation-modes-standard';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 import { DimmingPeriodRow } from './DimmingPeriodRow';
+import { setFormErrorsFromApi } from '~/lib/set-form-errors';
 
 type FormValues = z.infer<typeof createSchema>;
 
 export function NewStandardOperationModeForm() {
   const router = useRouter();
-  const { showError, showSuccess } = useMessageDialog();
+  const { showError, showSuccess, showConfirmation } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(createSchema),
     defaultValues: {
       description: '',
-      diming_periods: [],
+      dimming_periods: [],
       functioning_mode: 'P',
       confirm_dimming_mismatch: false,
     },
@@ -43,7 +49,7 @@ export function NewStandardOperationModeForm() {
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
-    name: 'diming_periods',
+    name: 'dimming_periods',
   });
 
   async function onSubmit(values: FormValues) {
@@ -51,15 +57,36 @@ export function NewStandardOperationModeForm() {
       const result = await storeAction({
         description: values.description,
         functioning_mode: 'P',
-        confirm_dimming_mismatch: false,
-        diming_periods: values.diming_periods,
+        confirm_dimming_mismatch: values?.confirm_dimming_mismatch ?? false,
+        dimming_periods: values.dimming_periods,
       });
 
       const msg = [] as string[];
 
       if (!result.success) {
         msg.push(result.error || 'Ocorreu um erro desconhecido.');
-        showError('Erro', msg);
+        if (result.errors) {
+          setFormErrorsFromApi(result.errors, form.setError);
+
+          if (result.errors?.dimming_periods) {
+            const exceededError = result.errors.dimming_periods.find((err) =>
+              err.includes('\"confirm_dimming_mismatch\": true'),
+            );
+            if (exceededError) {
+              showConfirmation(
+                'Confirmação necessária',
+                [String(result.errors.dimming_periods), 'Deseja continuar mesmo assim?'],
+                async () => {
+                  form.setValue('confirm_dimming_mismatch', true);
+                  form.handleSubmit(onSubmit)();
+                },
+              );
+              return;
+            }
+          }
+        } else {
+          showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);
+        }
         return;
       }
 
@@ -98,6 +125,7 @@ export function NewStandardOperationModeForm() {
           <div>
             <div className="flex flex-col">
               <Label className="font-semibold">Períodos de Dimerização</Label>
+
               {/* Botão para adicionar novo período, logo abaixo do Label */}
               <Button
                 type="button"
@@ -114,15 +142,31 @@ export function NewStandardOperationModeForm() {
             </div>
 
             {/* Renderiza cada período usando o componente */}
-            {fields.map((field, index) => (
-              <DimmingPeriodRow
-                key={field.id}
-                fieldId={field.id}
-                index={index}
-                control={form.control}
-                onRemove={remove}
-              />
-            ))}
+            {!!fields.length && (
+              <div className="min-w-[360px] w-full overflow-x-auto mt-3">
+                <Table className="w-[500px] border-collapse">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-20"></TableHead>
+                      <TableHead className="w-40 text-start">Tempo* (min)</TableHead>
+                      <TableHead className="w-40 text-start">Potência* (%)</TableHead>
+                      <TableHead className="w-12"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {fields.map((field, index) => (
+                      <DimmingPeriodRow
+                        key={field.id}
+                        fieldId={field.id}
+                        index={index}
+                        control={form.control}
+                        onRemove={remove}
+                      />
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
           </div>
 
           <SaveCancelFormActions

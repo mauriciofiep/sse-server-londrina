@@ -1,13 +1,5 @@
 import { Control } from 'react-hook-form';
-import {
-  Label,
-  Button,
-  FormField,
-  FormItem,
-  FormMessage,
-  FormControl,
-  Input,
-} from '@/components/ui';
+import { Label, Button, TableRow, TableCell } from '@/components/ui';
 import { createSchema } from '~/validations/operation-modes';
 import { z } from 'zod';
 import { Trash } from 'lucide-react';
@@ -31,58 +23,37 @@ export function DimmingPeriodRow({
   disabled,
 }: DimmingPeriodRowProps) {
   return (
-    <div key={fieldId} className="mt-4 flex items-end gap-4">
-      <Label className="mb-2">Período {index + 1}</Label>
-
-      {/* Campo para Time */}
-      <NumericInputField
-        control={control}
-        name={`diming_periods.${index}.time`}
-        label={index === 0 ? 'Tempo* (minutos)' : ''}
-        disabled={false}
-        placeholder="Ex: 50"
-      />
-
-      <FormField
-        control={control}
-        name={`diming_periods.${index}.power`}
-        render={({ field }) => (
-          <FormItem>
-            <Label>{index === 0 ? 'Tempo* (minutos)' : ''}</Label>
-            <FormControl>
-              <div className="flex items-center">
-                <Input
-                  type="number"
-                  step={1}
-                  {...field}
-                  className="max-w-24"
-                  disabled={disabled}
-                  placeholder={'Ex: 50'}
-                  onChange={(e) => {
-                    let value = 0;
-
-                    value = parseInt(e.target.value, 10);
-
-                    if (Number.isNaN(value)) {
-                      field.onChange('');
-                      return;
-                    }
-                    field.onChange(value);
-                  }}
-                />
-              </div>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
-      <FormMessage />
-
-      {/* Botão para remover período */}
-      <Button type="button" variant="ghost" onClick={() => onRemove(index)} aria-label="Remover">
-        <Trash size={16} />
-      </Button>
-    </div>
+    <TableRow key={fieldId} className=" border-none">
+      <TableCell className="align-middle p-1">
+        <Label className="mb-2">Período {index + 1}</Label>
+      </TableCell>
+      <TableCell className="align-middle  p-1">
+        {/* Campo para Time */}
+        <NumericInputField
+          control={control}
+          name={`dimming_periods.${index}.time`}
+          // label={index === 0 ? 'Tempo* (min)' : ''}
+          disabled={disabled}
+          placeholder="Ex: 50"
+          integer
+        />
+      </TableCell>
+      <TableCell className="align-middle  p-1">
+        {/* campo potencia */}
+        <NumericInputField
+          control={control}
+          name={`dimming_periods.${index}.power`}
+          // label={index === 0 ? 'Potência* (%)' : ''}
+          disabled={disabled}
+          placeholder="Ex: 50"
+        />
+      </TableCell>
+      <TableCell className="align-middle  p-1">
+        {/* Botão para remover período */}
+        <Button type="button" variant="ghost" onClick={() => onRemove(index)} aria-label="Remover">
+          <Trash size={16} />
+        </Button>
+      </TableCell>
+    </TableRow>
   );
 }

@@ -29,7 +29,7 @@ const NumericInputField = <TFormValues extends FieldValues>({
     <FormField
       control={control}
       name={name}
-      render={({ field }) => (
+      render={({ field, fieldState }) => (
         <FormItem className={className}>
           {label && <Label>{label}</Label>}
           <FormControl>
@@ -38,7 +38,7 @@ const NumericInputField = <TFormValues extends FieldValues>({
                 type="number"
                 step={step}
                 {...field}
-                className="max-w-24"
+                className={`max-w-24 ${fieldState.error?.message ? 'border-red-600' : ''}`}
                 disabled={disabled}
                 placeholder={placeholder}
                 onChange={(e) => {
