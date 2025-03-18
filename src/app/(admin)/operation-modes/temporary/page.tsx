@@ -54,9 +54,9 @@ export default function ModulesPage() {
         });
 
         if (response.success) {
-          setModules(response.data?.data ?? []);
-          setMeta(response.data?.meta ?? null);
-          setLinks(response.data?.links ?? null);
+          setModules(response.data ?? []);
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
           return;

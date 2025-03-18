@@ -42,7 +42,7 @@ export const ModulePageProvider: React.FC<ModulePageProviderProps> = ({ moduleId
         throw new Error(moduleResult.error || 'Erro desconhecido');
       }
 
-      setModuleState(moduleResult.data!.data!);
+      setModuleState(moduleResult.data!);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
