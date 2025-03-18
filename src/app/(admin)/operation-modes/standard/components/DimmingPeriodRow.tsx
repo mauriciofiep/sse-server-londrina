@@ -50,7 +50,13 @@ export function DimmingPeriodRow({
       </TableCell>
       <TableCell className="align-middle  p-1">
         {/* Botão para remover período */}
-        <Button type="button" variant="ghost" onClick={() => onRemove(index)} aria-label="Remover">
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => onRemove(index)}
+          aria-label="Remover"
+          disabled={disabled}
+        >
           <Trash size={16} />
         </Button>
       </TableCell>

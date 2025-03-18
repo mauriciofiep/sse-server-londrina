@@ -28,7 +28,7 @@ import { storeAction } from '~/app/actions/operation-modes-standard';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 import { DimmingPeriodRow } from './DimmingPeriodRow';
-import { setFormErrorsFromApi } from '~/lib/set-form-errors';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
 
 type FormValues = z.infer<typeof createSchema>;
 
@@ -166,6 +166,13 @@ export function NewStandardOperationModeForm() {
                   </TableBody>
                 </Table>
               </div>
+            )}
+
+            {/* Erros de Dimming Periods */}
+            {form.formState.errors.dimming_periods?.message && (
+              <p className="text-[0.8rem] font-medium text-destructive w-[500px]">
+                {form.formState.errors.dimming_periods?.message}
+              </p>
             )}
           </div>
 

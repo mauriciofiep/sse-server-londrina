@@ -6,15 +6,15 @@ import ErrorCard from '~/components/ErrorCard';
 import { ROUTES } from '~/configs/routes';
 import { LoadingSpinner } from '@/components/ui';
 import { EditStandardOperationModeForm } from './EditStandardOperationModeForm';
-import { useStandardOperationModePage } from '../../contexts/OperationModePageContext';
+import { useOperationModePage } from '../../contexts/OperationModePageContext';
 
 const EditStandardOperationModePageContent: React.FC = () => {
-  const { operation-mode, loading, error } = useStandardOperationModePage();
+  const { operation_mode, loading, error } = useOperationModePage();
 
   if (loading) {
     return (
       <PageLayout
-        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode?.id ?? 0)}
+        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
         title="Editar Módulo de Telegestão"
         description="Carregando dados do módulo..."
       >
@@ -25,10 +25,10 @@ const EditStandardOperationModePageContent: React.FC = () => {
     );
   }
 
-  if (error || !operation-mode) {
+  if (error || !operation_mode) {
     return (
       <PageLayout
-        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode?.id ?? 0)}
+        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
         title="Editar Módulo de Telegestão"
         description="Não foi possível carregar os dados para editar o módulo de telegestão."
       >
@@ -43,11 +43,11 @@ const EditStandardOperationModePageContent: React.FC = () => {
 
   return (
     <PageLayout
-      routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode.id)}
+      routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode.id)}
       title="Editar Módulo de Telegestão"
       description="Edite os dados do módulo de telegestão."
     >
-      <EditStandardOperationModeForm operation-mode={operation-mode} />
+      <EditStandardOperationModeForm operation_mode={operation_mode} />
     </PageLayout>
   );
 };

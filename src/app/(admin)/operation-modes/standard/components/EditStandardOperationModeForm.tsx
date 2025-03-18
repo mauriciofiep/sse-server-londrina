@@ -2,11 +2,10 @@
 
 'use client';
 
-import { useMemo, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { Control, useFieldArray, useForm } from 'react-hook-form';
 
 import {
   Card,
@@ -15,37 +14,51 @@ import {
   FormField,
   FormControl,
   FormMessage,
-  LoadingSpinner,
   Label,
   Input,
-  Separator,
+  Button,
+  Table,
+  TableHeader,
+  TableRow,
+  TableHead,
+  TableBody,
 } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { updateAction as updateComponentAction } from '~/app/actions/operation-modes';
 import { updateSchema } from '~/validations/operation-modes';
-import { EditStandardOperationModeFormProps } from '~/interfaces/operation-modes';
+import { EditOperationModeFormProps } from '~/interfaces/operation-modes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { StatusToggleField } from '../../../../../components/form/StatusToggleField';
-import { InputMACField } from '../../../../../components/form/InputMACField';
-import { getStatusLabel } from '~/misc/status-label';
-import { cleanMacAddress, formatDate } from '~/misc/format';
-import { DataTable, Column } from '~/components/DataTable';
+import { DimmingPeriodRow } from './DimmingPeriodRow';
 import { FormActions } from '~/components/form/FormActions';
+import { StatusToggleField } from '~/components/form/StatusToggleField';
+import { updateAction } from '~/app/actions/operation-modes-standard';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
+import { useRouter } from 'next/navigation';
 
 type FormValues = z.infer<typeof updateSchema>;
 
-export function EditStandardOperationModeForm({ operation-mode, read_only = false }: EditStandardOperationModeFormProps) {
+export function EditStandardOperationModeForm({
+  operation_mode,
+  read_only = false,
+}: EditOperationModeFormProps) {
   const router = useRouter();
-  const { showError, showSuccess } = useMessageDialog();
+  const { showError, showSuccess, showConfirmation } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(updateSchema),
     defaultValues: {
-      ...operation-mode,
-      status: operation-mode.status === 1 ? 1 : 0,
+      description: operation_mode?.description || '',
+      dimming_periods: operation_mode?.dimming_periods || [],
+      functioning_mode: operation_mode?.functioning_mode || '',
+      confirm_dimming_mismatch: operation_mode?.confirm_dimming_mismatch || false,
+      status: (operation_mode?.status ?? 0) as 0 | 1,
     },
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'dimming_periods',
   });
 
   async function onSubmit(values: FormValues) {
@@ -54,94 +67,63 @@ export function EditStandardOperationModeForm({ operation-mode, read_only = fals
     }
 
     startTransition(async () => {
-      const result = await updateComponentAction(operation-mode.id, {
-        mac: cleanMacAddress(values.mac),
-        status: values.status,
-      });
+      const result = await updateAction(operation_mode.id, values);
 
       const msg: string[] = [];
 
       if (!result.success) {
         msg.push(result.error || 'Ocorreu um erro desconhecido.');
-        showError('Erro', msg);
+        if (result.errors) {
+          setFormErrorsFromApi(result.errors, form.setError);
+
+          if (result.errors?.dimming_periods) {
+            const exceededError = result.errors.dimming_periods.find((err) =>
+              err.includes('\"confirm_dimming_mismatch\": true'),
+            );
+            if (exceededError) {
+              showConfirmation(
+                'Confirmação necessária',
+                [String(result.errors.dimming_periods), 'Deseja continuar mesmo assim?'],
+                async () => {
+                  form.setValue('confirm_dimming_mismatch', true);
+                  form.handleSubmit(onSubmit)();
+                },
+              );
+              return;
+            }
+          }
+        } else {
+          showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);
+        }
         return;
       }
 
-      msg.push(result.message || 'Atualizados com sucesso!');
+      msg.push(result.message || 'Atualizado com sucesso!');
       showSuccess('Sucesso', msg);
 
       router.push(ROUTES.OPERATION_MODES_STANDARD);
     });
   }
 
-  // Ordena os pontos por installation_date descendente
-  const sortedPoints = useMemo(() => {
-    const points = operation-mode.public_lighting_points ?? [];
-
-    return [...points].sort((a, b) => {
-      const dateA = a.pivot.installation_date ? Date.parse(a.pivot.installation_date) : 0;
-      const dateB = b.pivot.installation_date ? Date.parse(b.pivot.installation_date) : 0;
-
-      return dateB - dateA; // Ordem descendente: mais recente primeiro
-    });
-  }, [operation-mode.public_lighting_points]);
-
-  // Definição das colunas para o DataTable de Histórico
-  const columns: Column<(typeof sortedPoints)[0]>[] = [
-    {
-      key: 'installation_date',
-      header: 'Data de Instalação',
-      width: 'w-[200px]',
-      render: (point) =>
-        point.pivot.installation_date
-          ? formatDate(point.pivot.installation_date)
-          : 'Data não disponível',
-    },
-    {
-      key: 'tag',
-      header: 'Ponto IP Vinculado',
-      width: 'w-[200px]',
-      render: (point) => point.tag ?? '',
-    },
-    {
-      key: 'localizacao',
-      header: 'Localização',
-      width: 'w-[200px]',
-      render: (point) =>
-        `${point.public_place ?? ''} - ${point.number ?? ''} - ${point.neighborhood ?? ''}`,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      width: 'w-[100px]',
-      render: (point) => {
-        const label = getStatusLabel(point.pivot.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
-    },
-  ];
-
   return (
-    <Card className="p-4 flex flex-col h-full min-h-0">
+    <Card className="p-4">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full min-h-0">
-          {/* Formulário de Edição */}
-          <div className="grid grid-cols-2 gap-4">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <FormField
               control={form.control}
-              name="mac"
+              name="description"
               render={({ field }) => (
-                <FormItem>
-                  <Label htmlFor="mac">MAC*</Label>
+                <FormItem className="flex-1">
+                  <Label className="font-semibold" htmlFor="description">
+                    Descrição
+                  </Label>
                   <FormControl>
-                    <InputMACField
+                    <Input
                       value={field.value}
                       onChange={field.onChange}
-                      disabled={read_only || isPending}
+                      placeholder="Digite a descrição."
+                      disabled={read_only}
                     />
                   </FormControl>
                   <FormMessage />
@@ -158,100 +140,72 @@ export function EditStandardOperationModeForm({ operation-mode, read_only = fals
             />
           </div>
 
-          {/* Dados da Rede (apenas se existir) */}
-          {operation-mode.network_name && (
-            <>
-              <Separator className="my-4 bg-green-600" />
-              <Label className="text-lg" htmlFor="network_name">
-                Dados da Rede
-              </Label>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="network_name">Nome da Rede (Network Name)</Label>
-                  <Input
-                    value={operation-mode.network_name}
-                    id="network_name"
-                    type="text"
-                    disabled
-                    className="input mt-2"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="pain_id">Pan ID</Label>
-                  <Input
-                    value={operation-mode.pain_id}
-                    id="pain_id"
-                    type="text"
-                    disabled
-                    className="input mt-2"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="mt-4">
-                  <Label htmlFor="device_global_ipv6">IPv6 do Dispositivo Global</Label>
-                  <Input
-                    value={operation-mode.device_global_ipv6}
-                    id="device_global_ipv6"
-                    type="text"
-                    disabled
-                    className="input mt-2"
-                  />
-                </div>
-                <div className="mt-4">
-                  <Label htmlFor="border_houter_ipv6">IPv6 do Gateway</Label>
-                  <Input
-                    value={operation-mode.border_houter_ipv6}
-                    id="border_houter_ipv6"
-                    type="text"
-                    disabled
-                    className="input mt-2"
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="mt-4">
-                  <Label htmlFor="primary_parent_ipv6">IPv6 do Parente Primário</Label>
-                  <Input
-                    value={operation-mode.primary_parent_ipv6}
-                    id="primary_parent_ipv6"
-                    type="text"
-                    disabled
-                    className="input mt-2"
-                  />
-                </div>
-              </div>
-            </>
-          )}
+          {/* Lista dinâmica de períodos de dimerização */}
+          <div>
+            <div className="flex flex-col">
+              <Label className="font-semibold">Períodos de Dimerização</Label>
 
-          {/* Histórico de Locais de Instalação */}
-          {sortedPoints.length > 0 && (
-            <>
-              <Separator className="my-4 bg-green-600" />
-              <Label className="text-lg" htmlFor="installation_history">
-                Histórico de Locais de Instalação
-              </Label>
-              <div className="flex-1 overflow-auto mt-4">
-                <DataTable<(typeof sortedPoints)[0]>
-                  columns={columns}
-                  data={sortedPoints}
-                  loading={isPending}
-                  noDataMessage="Nenhum histórico encontrado."
-                  maxHeight="220px" // Define a altura máxima para a tabela de histórico
-                />
+              {/* Botão para adicionar novo período, logo abaixo do Label */}
+              <Button
+                type="button"
+                className="mt-2 w-48"
+                onClick={() =>
+                  append({
+                    time: 1, // valor padrão inicial
+                    power: 1, // valor padrão inicial
+                  })
+                }
+                disabled={read_only}
+              >
+                + Adicionar Período
+              </Button>
+            </div>
+
+            {/* Renderiza cada período usando o componente */}
+            {!!fields.length && (
+              <div className="min-w-[360px] w-full overflow-x-auto mt-3">
+                <Table className="w-[500px] border-collapse">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-20"></TableHead>
+                      <TableHead className="w-40 text-start">Tempo* (min)</TableHead>
+                      <TableHead className="w-40 text-start">Potência* (%)</TableHead>
+                      <TableHead className="w-12"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {fields.map((field, index) => (
+                      <DimmingPeriodRow
+                        key={field.id}
+                        fieldId={field.id}
+                        index={index}
+                        control={form.control as unknown as Control<Omit<FormValues, 'status'>>}
+                        onRemove={remove}
+                        disabled={read_only}
+                      />
+                    ))}
+                  </TableBody>
+                </Table>
               </div>
-            </>
-          )}
+            )}
+
+            {/* Erros de Dimming Periods */}
+            {form.formState.errors.dimming_periods?.message && (
+              <p className="text-[0.8rem] font-medium text-destructive w-[500px]">
+                {form.formState.errors.dimming_periods?.message}
+              </p>
+            )}
+          </div>
 
           <FormActions
             readOnly={read_only}
             isPending={isPending}
-            cancelHref={ROUTES.OPERATION_MODES_STANDARD}
+            cancelHref={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode.id)}
             backHref={ROUTES.OPERATION_MODES_STANDARD}
-            editHref={ROUTES.OPERATION_MODES_STANDARD_EDIT(operation-mode.id)}
+            editHref={ROUTES.OPERATION_MODES_STANDARD_EDIT(operation_mode.id)}
           />
 
-          {isPending && <LoadingSpinner className="mx-auto mt-4" />}
+          {isPending && <p className="text-center">Salvando...</p>}
         </form>
       </Form>
     </Card>

@@ -4,31 +4,16 @@ import React from 'react';
 import PageLayout from '~/components/layout/PageLayout';
 import ErrorCard from '~/components/ErrorCard';
 import { ROUTES } from '~/configs/routes';
-import { LoadingSpinner } from '@/components/ui';
 import { EditStandardOperationModeForm } from './EditStandardOperationModeForm';
-import { useStandardOperationModePage } from '../../contexts/OperationModePageContext';
+import { useOperationModePage } from '../../contexts/OperationModePageContext';
 
 const ViewStandardOperationModePageContent: React.FC = () => {
-  const { operation-mode, loading, error } = useStandardOperationModePage();
+  const { operation_mode, loading, error } = useOperationModePage();
 
-  if (loading) {
+  if (error) {
     return (
       <PageLayout
-        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode?.id ?? 0)}
-        title="Visualizar Módulo de Telegestão"
-        description="Carregando dados do módulo..."
-      >
-        <div className="flex justify-center items-center">
-          <LoadingSpinner />
-        </div>
-      </PageLayout>
-    );
-  }
-
-  if (error || !operation-mode) {
-    return (
-      <PageLayout
-        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode?.id ?? 0)}
+        routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
         title="Visualizar Módulo de Telegestão"
         description="Não foi possível carregar os dados para visualizar o módulo de telegestão."
       >
@@ -43,11 +28,12 @@ const ViewStandardOperationModePageContent: React.FC = () => {
 
   return (
     <PageLayout
-      routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation-mode.id)}
+      routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
       title="Visualizar Módulo de Telegestão"
       description="Visualize os dados do módulo de telegestão."
+      loading={loading}
     >
-      <EditStandardOperationModeForm operation-mode={operation-mode} read_only />
+      <EditStandardOperationModeForm operation_mode={operation_mode!} read_only />
     </PageLayout>
   );
 };

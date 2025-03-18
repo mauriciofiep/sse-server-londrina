@@ -197,17 +197,17 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     protected: true,
   },
   '/operation-modes/standard/:id/edit': {
-    path: '/standard-operation-mode/:id/edit',
+    path: '/operation-modes/standard/:id/edit',
     label: 'Editar Modo de Operação Padrão',
     parent: ROUTES.OPERATION_MODES_STANDARD,
-    permission: 'edit_standard_operation_modes',
+    permission: 'edit_standard_operating_modes',
     protected: true,
   },
   '/operation-modes/standard/:id': {
-    path: '/standard-operation-mode/:id',
+    path: '/operation-modes/standard/:id',
     label: 'Visualizar Modo de Operação Padrão',
     parent: ROUTES.OPERATION_MODES_STANDARD,
-    permission: 'view_standard_operation_modes',
+    permission: 'view_standard_operating_modes',
     protected: true,
   },
   [ROUTES.OPERATION_MODES_TEMPORARY]: {

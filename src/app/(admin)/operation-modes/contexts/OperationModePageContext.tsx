@@ -13,7 +13,7 @@ import { showAction as getOperationModeAction } from '~/app/actions/operation-mo
 import { OperationMode } from '~/interfaces/operation-modes';
 
 interface OperationModePageContextType {
-  operationMode: OperationMode | null;
+  operation_mode: OperationMode | null;
   loading: boolean;
   error: string | null;
   refreshOperationMode: () => void;
@@ -31,7 +31,7 @@ export const OperationModePageProvider: React.FC<OperationModePageProviderProps>
   operationModeId,
   children,
 }) => {
-  const [operationMode, setOperationModeState] = useState<OperationMode | null>(null);
+  const [operation_mode, setOperationModeState] = useState<OperationMode | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,8 +44,7 @@ export const OperationModePageProvider: React.FC<OperationModePageProviderProps>
       if (!operationModeResult.success) {
         throw new Error(operationModeResult.error || 'Erro desconhecido');
       }
-
-      setOperationModeState(operationModeResult.data!.data!);
+      setOperationModeState(operationModeResult.data!);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -71,7 +70,7 @@ export const OperationModePageProvider: React.FC<OperationModePageProviderProps>
 
   return (
     <OperationModePageContext.Provider
-      value={{ operationMode, loading, error, refreshOperationMode, setOperationMode }}
+      value={{ operation_mode, loading, error, refreshOperationMode, setOperationMode }}
     >
       {children}
     </OperationModePageContext.Provider>

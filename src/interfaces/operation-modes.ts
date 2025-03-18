@@ -11,6 +11,7 @@ export interface OperationMode {
   status: number;
   dimming_periods: ListDimmingPeriod[];
   remote_management_modules: ModulePublicLightingPoint[];
+  confirm_dimming_mismatch?: boolean;
 }
 
 export interface ModulePublicLightingPoint {
