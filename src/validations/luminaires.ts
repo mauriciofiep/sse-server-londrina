@@ -1,4 +1,19 @@
+// validations/luminaires.ts
+
 import { z } from 'zod';
+
+/*
+{
+	"model": "Model A5",
+	"additional_information": "Description of Model A1",
+	"minimum_input_voltage": "100",
+	"maximum_input_voltage": "240",
+	"minimum_input_current": "0.5",
+	"maximum_input_current": "1.5",
+	"potency": "50",
+	"representative_color": "#000000"
+}
+*/
 
 const positiveFloat = z
   .number({

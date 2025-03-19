@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createSchema } from '~/validations/modules'; // <-- schemas atualizados
 import { useForm } from 'react-hook-form';
-import { Card, Form, FormItem, FormField, FormControl, FormMessage } from '@/components/ui';
+import { Card, Form, FormItem, FormField, FormControl, FormMessage, Label } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
 import { storeAction } from '~/app/actions/modules';
@@ -62,9 +62,9 @@ export function NewModuleForm() {
               render={({ field }) => (
                 <FormItem>
                   {/* Label para MAC */}
-                  <label className="font-semibold" htmlFor="mac">
+                  <Label className="font-semibold" htmlFor="mac">
                     MAC*
-                  </label>
+                  </Label>
                   <FormControl>
                     <InputMACField value={field.value} onChange={field.onChange} />
                   </FormControl>

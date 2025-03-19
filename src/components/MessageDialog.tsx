@@ -12,10 +12,11 @@ import {
 
 interface MessageDialogProps {
   open: boolean;
-  type: 'error' | 'success';
+  type: 'error' | 'success' | 'confirmation';
   title: string;
   description: string[];
   onClose: () => void;
+  onConfirm?: () => void;
 }
 
 const MessageDialog: React.FC<MessageDialogProps> = ({
@@ -24,10 +25,16 @@ const MessageDialog: React.FC<MessageDialogProps> = ({
   title,
   description,
   onClose,
+  onConfirm,
 }) => {
   // Definindo estilos ou ícones baseados no tipo
   const isError = type === 'error';
-  const titleClass = isError ? 'text-red-600' : 'text-green-600';
+  const isConfirmation = type === 'confirmation';
+  const titleClass = isError
+    ? 'text-red-600'
+    : isConfirmation
+      ? 'text-yellow-600'
+      : 'text-green-600';
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
@@ -43,7 +50,24 @@ const MessageDialog: React.FC<MessageDialogProps> = ({
           ))}
         </div>
         <DialogFooter>
-          <Button onClick={onClose}>Fechar</Button>
+          {isConfirmation ? (
+            <>
+              <Button variant="outline" onClick={onClose}>
+                Cancelar
+              </Button>
+              <Button
+                variant="default"
+                onClick={() => {
+                  onConfirm?.();
+                  onClose();
+                }}
+              >
+                Confirmar
+              </Button>
+            </>
+          ) : (
+            <Button onClick={onClose}>Fechar</Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

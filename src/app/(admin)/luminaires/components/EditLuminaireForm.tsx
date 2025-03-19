@@ -1,3 +1,5 @@
+// app/(admin)/luminaries/components/EditLuminaireForm.tsx
+
 'use client';
 
 import { useTransition } from 'react';

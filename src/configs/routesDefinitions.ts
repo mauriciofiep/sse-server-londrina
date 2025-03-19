@@ -1,3 +1,5 @@
+// app/configs/routesDefinitions.ts
+
 import { ROUTES } from './routes';
 
 export interface RouteDefinition {
@@ -178,6 +180,62 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     label: 'Parâmetros de Telegestão',
     parent: ROUTES.HOME,
     permission: 'view_parameters_telemanagement',
+    protected: true,
+  },
+  [ROUTES.OPERATION_MODES_STANDARD]: {
+    path: ROUTES.OPERATION_MODES_STANDARD,
+    label: 'Modos de Operação Padrão',
+    parent: ROUTES.HOME,
+    permission: 'list_standard_operating_modes',
+    protected: true,
+  },
+  [ROUTES.OPERATION_MODES_STANDARD_NEW]: {
+    path: ROUTES.OPERATION_MODES_STANDARD_NEW,
+    label: 'Novo Modo de Operação Padrão',
+    parent: ROUTES.OPERATION_MODES_STANDARD,
+    permission: 'create_standard_operating_modes',
+    protected: true,
+  },
+  '/operation-modes/standard/:id/edit': {
+    path: '/operation-modes/standard/:id/edit',
+    label: 'Editar Modo de Operação Padrão',
+    parent: ROUTES.OPERATION_MODES_STANDARD,
+    permission: 'edit_standard_operating_modes',
+    protected: true,
+  },
+  '/operation-modes/standard/:id': {
+    path: '/operation-modes/standard/:id',
+    label: 'Visualizar Modo de Operação Padrão',
+    parent: ROUTES.OPERATION_MODES_STANDARD,
+    permission: 'view_standard_operating_modes',
+    protected: true,
+  },
+  [ROUTES.OPERATION_MODES_TEMPORARY]: {
+    path: ROUTES.OPERATION_MODES_TEMPORARY,
+    label: 'Modo de Operação Temporário',
+    parent: ROUTES.HOME,
+    permission: 'list_temporary_operation_modes',
+    protected: true,
+  },
+  [ROUTES.OPERATION_MODES_TEMPORARY_NEW]: {
+    path: ROUTES.OPERATION_MODES_TEMPORARY_NEW,
+    label: 'Novo Modo de Operação Temporário',
+    parent: ROUTES.OPERATION_MODES_TEMPORARY,
+    permission: 'create_temporary_operation_modes',
+    protected: true,
+  },
+  '/operation-modes/temporary/:id/edit': {
+    path: '/temporary-operation-mode/:id/edit',
+    label: 'Editar Modo de Operação Temporário',
+    parent: ROUTES.OPERATION_MODES_TEMPORARY,
+    permission: 'edit_temporary_operation_modes',
+    protected: true,
+  },
+  '/operation-modes/temporary/:id': {
+    path: '/temporary-operation-mode/:id',
+    label: 'Visualizar Modo de Operação Temporário',
+    parent: ROUTES.OPERATION_MODES_TEMPORARY,
+    permission: 'view_temporary_operation_modes',
     protected: true,
   },
   [ROUTES.MAP]: { path: ROUTES.MAP, label: 'Mapa', parent: ROUTES.HOME },

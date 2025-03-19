@@ -1,3 +1,5 @@
+// app/actions/luminaires.tsx
+
 'use server';
 
 import { DefaultResponse } from '~/interfaces/api';
@@ -44,6 +46,7 @@ export async function storeAction(
   return result;
 }
 
+// Método updateAction: chama o serviço da API via PUT, enviando id e payload, e verifica a resposta para retornar sucesso (com dados e mensagem) ou erro.
 export async function updateAction(
   id: number,
   payload: UpdateLuminairePayload,
