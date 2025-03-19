@@ -71,7 +71,7 @@ export default function TelemanagementPage() {
       header: 'Status',
       width: 'w-[100px]',
       render: (telemanagement) => {
-        const label = getStatusLabel(telemanagement.status);
+        const label = getStatusLabel(telemanagement.status!);
         return label === 'Ativo' ? (
           <span className="text-green-600 font-semibold">Ativo</span>
         ) : (
@@ -83,16 +83,16 @@ export default function TelemanagementPage() {
       key: 'operacoes',
       header: 'Operações',
       width: 'w-[150px]',
-      render: (user) => (
+      render: (item) => (
         <div className="text-right">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
-              href={ROUTES.PARAMETERS_TELEMANAGEMENT_SHOW(user.id)}
+              href={ROUTES.PARAMETERS_TELEMANAGEMENT_SHOW(item.id!)}
               permission="view_parameters_telemanagement"
               icon={<Eye className="cursor-pointer" />}
             />
             <LinkAction
-              href={ROUTES.PARAMETERS_TELEMANAGEMENT_EDIT(user.id)}
+              href={ROUTES.PARAMETERS_TELEMANAGEMENT_EDIT(item.id!)}
               permission="edit_parameters_telemanagement"
               icon={<Pencil className="cursor-pointer" />}
             />
