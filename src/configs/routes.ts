@@ -18,7 +18,8 @@ export type StaticRoutes = {
   MODULES: string;
   MODULES_NEW: string;
   PARAMETERS_PLATFORMA: string;
-  PARAMETERS_TELEGESTAO: string;
+  PARAMETERS_TELEMANAGEMENT: string;
+  PARAMETERS_TELEMANAGEMENT_NEW: string;
   OPERATION_MODES_STANDARD: string;
   OPERATION_MODES_STANDARD_NEW: string;
   OPERATION_MODES_TEMPORARY: string;
@@ -43,6 +44,8 @@ export type DynamicRoutes = {
   OPERATION_MODES_STANDARD_SHOW: (id: number | string) => string;
   OPERATION_MODES_TEMPORARY_EDIT: (id: number | string) => string;
   OPERATION_MODES_TEMPORARY_SHOW: (id: number | string) => string;
+  PARAMETERS_TELEMANAGEMENT_EDIT: (id: number | string) => string;
+  PARAMETERS_TELEMANAGEMENT_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -64,7 +67,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   MODULES: '/modules',
   MODULES_NEW: '/modules/new',
   PARAMETERS_PLATFORMA: '/parameters/platform',
-  PARAMETERS_TELEGESTAO: '/parameters/telegestao',
+  PARAMETERS_TELEMANAGEMENT: '/parameters/telegestao',
+  PARAMETERS_TELEMANAGEMENT_NEW: '/parameters/telegestao/new',
   OPERATION_MODES_STANDARD: '/operation-modes/standard',
   OPERATION_MODES_STANDARD_NEW: '/operation-modes/standard/new',
   OPERATION_MODES_TEMPORARY: '/operation-modes/temporary/',
@@ -94,4 +98,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
     `/operation-modes/temporary/${encodeURIComponent(id)}/edit`,
   OPERATION_MODES_TEMPORARY_SHOW: (id: number | string) =>
     `/operation-modes/temporary/${encodeURIComponent(id)}`,
+  PARAMETERS_TELEMANAGEMENT_EDIT: (id: number | string) =>
+    `/parameters/telegestao/${encodeURIComponent(id)}/edit`,
+  PARAMETERS_TELEMANAGEMENT_SHOW: (id: number | string) =>
+    `/parameters/telegestao/${encodeURIComponent(id)}`,
 };

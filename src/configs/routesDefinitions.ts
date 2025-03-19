@@ -175,8 +175,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'config_platform_parameters',
     protected: true,
   },
-  [ROUTES.PARAMETERS_TELEGESTAO]: {
-    path: ROUTES.PARAMETERS_TELEGESTAO,
+  [ROUTES.PARAMETERS_TELEMANAGEMENT]: {
+    path: ROUTES.PARAMETERS_TELEMANAGEMENT,
     label: 'Parâmetros de Telegestão',
     parent: ROUTES.HOME,
     permission: 'view_parameters_telemanagement',

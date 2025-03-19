@@ -73,6 +73,12 @@ export const items: MenuItem[] = [
         icon: Lock,
         permission: 'config_platform_parameters',
       },
+      {
+        title: 'Telegestão',
+        url: ROUTES.PARAMETERS_TELEMANAGEMENT,
+        icon: Lock,
+        permission: 'list_parameters_telemanagement',
+      },
     ],
   },
   {
