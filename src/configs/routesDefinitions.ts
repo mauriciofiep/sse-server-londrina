@@ -182,6 +182,27 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'view_parameters_telemanagement',
     protected: true,
   },
+  [ROUTES.PARAMETERS_TELEMANAGEMENT_NEW]: {
+    path: ROUTES.PARAMETERS_TELEMANAGEMENT_NEW,
+    label: 'Nova Configuração Parâmetro de Telegestão',
+    parent: ROUTES.PARAMETERS_TELEMANAGEMENT,
+    permission: 'create_parameters_telemanagement',
+    protected: true,
+  },
+  '/parameters/telemanagement/:id': {
+    path: '/parameters/telemanagement/:id',
+    label: 'Visualizar Configuração Parẫmetro de Telegestão',
+    parent: ROUTES.PARAMETERS_TELEMANAGEMENT,
+    permission: 'view_parameters_telemanagement',
+    protected: true,
+  },
+  '/parameters/telemanagement/:id/edit': {
+    path: '/parameters/telemanagement/:id/edit',
+    label: 'Editar Configuração Parẫmetro de Telegestão',
+    parent: ROUTES.PARAMETERS_TELEMANAGEMENT,
+    permission: 'edit_parameters_telemanagement',
+    protected: true,
+  },
   [ROUTES.OPERATION_MODES_STANDARD]: {
     path: ROUTES.OPERATION_MODES_STANDARD,
     label: 'Modos de Operação Padrão',

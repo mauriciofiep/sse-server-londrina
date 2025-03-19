@@ -8,10 +8,11 @@ import React, {
   ReactNode,
   useCallback,
 } from 'react';
+import { showTelemanagementAction } from '~/app/actions/telemanagement-parameters';
 import { Telemanagement } from '~/interfaces/telemanagement-params';
 
 interface TelemanagementPageContextType {
-  Telemanagement: Telemanagement | null;
+  telemanagement: Telemanagement | null;
   loading: boolean;
   error: string | null;
   refresh: () => void;
@@ -31,7 +32,7 @@ export const TelemanagementPageProvider: React.FC<TelemanagementPageProviderProp
   id,
   children,
 }) => {
-  const [Telemanagement, setTelemanagementState] = useState<Telemanagement | null>(null);
+  const [telemanagement, setTelemanagementState] = useState<Telemanagement | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,15 +40,8 @@ export const TelemanagementPageProvider: React.FC<TelemanagementPageProviderProp
     setLoading(true);
     setError(null);
     try {
-      // const [userResult, profileResult] = await Promise.all([
-      //   getUserAction(id),
-      //   listProfilesAction(),
-      // ]);
-      // if (!profileResult.success || !userResult.success) {
-      //   throw new Error(profileResult.error || userResult.error || 'Erro desconhecido');
-      // }
-      // setProfile(profileResult.data!);
-      // setUserState(userResult.data!);
+      const { data } = await showTelemanagementAction(id);
+      setTelemanagementState(data!);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -73,7 +67,7 @@ export const TelemanagementPageProvider: React.FC<TelemanagementPageProviderProp
 
   return (
     <TelemanagementPageContext.Provider
-      value={{ Telemanagement, loading, error, refresh, setTelemanagement }}
+      value={{ telemanagement, loading, error, refresh, setTelemanagement }}
     >
       {children}
     </TelemanagementPageContext.Provider>

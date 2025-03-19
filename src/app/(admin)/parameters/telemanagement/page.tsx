@@ -1,5 +1,3 @@
-// app/(admin)/users/page.tsx
-
 'use client';
 
 import PageLayout from '~/components/layout/PageLayout';
