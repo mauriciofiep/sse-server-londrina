@@ -114,7 +114,7 @@ export function TelemanagementForm({
                       <Input
                         id="description"
                         placeholder="Digite a descrição"
-                        readOnly={readOnly}
+                        disabled={readOnly}
                         {...field}
                       />
                     </FormControl>
@@ -148,7 +148,7 @@ export function TelemanagementForm({
                           field.onChange(e.target.value ? Number(e.target.value) : '')
                         }
                         onBlur={field.onBlur}
-                        readOnly={readOnly}
+                        disabled={readOnly}
                       />
                       <span>Segundos</span>
                     </div>
@@ -179,7 +179,7 @@ export function TelemanagementForm({
                             field.onChange(e.target.value ? Number(e.target.value) : '')
                           }
                           onBlur={field.onBlur}
-                          readOnly={readOnly}
+                          disabled={readOnly}
                         />
                         <span>Lux</span>
                       </div>
@@ -208,7 +208,7 @@ export function TelemanagementForm({
                             field.onChange(e.target.value ? Number(e.target.value) : '')
                           }
                           onBlur={field.onBlur}
-                          readOnly={readOnly}
+                          disabled={readOnly}
                         />
                         <span>Lux</span>
                       </div>
