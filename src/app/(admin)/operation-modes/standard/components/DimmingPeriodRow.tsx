@@ -24,10 +24,12 @@ export function DimmingPeriodRow({
 }: DimmingPeriodRowProps) {
   return (
     <TableRow key={fieldId} className=" border-none">
-      <TableCell className="align-middle p-1">
-        <Label className="mb-2">Período {index + 1}</Label>
+      <TableCell className="align-top p-1">
+        <div className="py-2">
+          <Label>Período {index + 1}</Label>
+        </div>
       </TableCell>
-      <TableCell className="align-middle  p-1">
+      <TableCell className="align-top  p-1">
         {/* Campo para Time */}
         <NumericInputField
           control={control}
@@ -38,7 +40,7 @@ export function DimmingPeriodRow({
           integer
         />
       </TableCell>
-      <TableCell className="align-middle  p-1">
+      <TableCell className="align-top  p-1">
         {/* campo potencia */}
         <NumericInputField
           control={control}
@@ -48,7 +50,7 @@ export function DimmingPeriodRow({
           placeholder="Ex: 50"
         />
       </TableCell>
-      <TableCell className="align-middle  p-1">
+      <TableCell className="align-top  p-1">
         {/* Botão para remover período */}
         <Button
           type="button"

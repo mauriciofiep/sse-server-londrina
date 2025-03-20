@@ -106,7 +106,7 @@ export default function OperationModesPage() {
   return (
     <PageLayout
       routeKey={ROUTES.OPERATION_MODES_STANDARD}
-      title="Listagem de Modo de Operação Padrãos de Telegestão"
+      title="Listagem de Modos de Operação Padrão"
       buttons={
         <LinkButton
           label="Novo Modo de Operação Padrão"
