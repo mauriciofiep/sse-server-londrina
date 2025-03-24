@@ -97,7 +97,7 @@ export const items: MenuItem[] = [
         title: 'Temporário',
         url: ROUTES.OPERATION_MODES_TEMPORARY,
         icon: Clock,
-        permission: 'list_temporary_operation_modes',
+        permission: 'list_temporary_operating_modes',
       },
     ],
   },

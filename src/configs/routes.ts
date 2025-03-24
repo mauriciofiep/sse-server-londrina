@@ -71,7 +71,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PARAMETERS_TELEMANAGEMENT_NEW: '/parameters/telemanagement/new',
   OPERATION_MODES_STANDARD: '/operation-modes/standard',
   OPERATION_MODES_STANDARD_NEW: '/operation-modes/standard/new',
-  OPERATION_MODES_TEMPORARY: '/operation-modes/temporary/',
+  OPERATION_MODES_TEMPORARY: '/operation-modes/temporary',
   OPERATION_MODES_TEMPORARY_NEW: '/operation-modes/temporary/new',
 
   // Rotas Dinâmicas

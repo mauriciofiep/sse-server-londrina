@@ -53,8 +53,8 @@ export const CardFilters: React.FC<CardFiltersProps> = ({ children, breakpoint =
       </Button>
 
       <div
-        className={`flex flex-col gap-2 p-2 ${breakpointClasses[breakpoint].flexRow}
-        ${showFilters ? 'flex' : `hidden `}`}
+        className={`flex flex-col gap-4 p-2 ${breakpointClasses[breakpoint].flexRow}
+        ${showFilters ? 'flex' : `hidden `} flex-wrap`}
       >
         {children}
       </div>
