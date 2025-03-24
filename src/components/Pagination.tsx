@@ -1,7 +1,7 @@
 // src/components/Pagination.tsx
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PaginationProps } from '~/interfaces/pagination';
 import {
   Button,
@@ -32,6 +32,12 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
       onPageChange(pageNum);
     }
   }
+
+  useEffect(() => {
+    if (meta && meta.current_page) {
+      setGoToPage(meta.current_page.toString());
+    }
+  }, [meta]);
 
   return (
     <div className="flex flex-col items-center justify-between lg:flex-row gap-2">

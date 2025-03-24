@@ -14,7 +14,7 @@ export function LinkAction({ href, permission, icon }: LinkActionProps) {
   return (
     <Authorize permission={permission}>
       <Link href={href} className="inline-flex items-center text-gray-600 hover:text-gray-800">
-        {icon}
+        {icon && <span className="w-5 h-5 flex items-center justify-center">{icon}</span>}
       </Link>
     </Authorize>
   );
