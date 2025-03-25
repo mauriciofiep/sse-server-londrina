@@ -242,7 +242,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: ROUTES.OPERATION_MODES_TEMPORARY_NEW,
     label: 'Novo Modo de Operação Temporário',
     parent: ROUTES.OPERATION_MODES_TEMPORARY,
-    permission: 'create_temporary_operation_modes',
+    permission: 'create_temporary_operating_modes',
     protected: true,
   },
   '/operation-modes/temporary/:id/edit': {
