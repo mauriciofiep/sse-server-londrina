@@ -16,15 +16,15 @@ import {
   OperationModeOption,
   OperationModeTemporary,
   TemporaryFiltersProps,
-} from '~/interfaces/operation-modes-temporary';
+} from '~/interfaces/operation-mode-temporary';
 import { Label } from '@radix-ui/react-dropdown-menu';
 import {
   DeleteTemporaryAction,
   listTemporaryAction,
 } from '~/app/actions/operation-modes-temporary';
 import { format } from 'date-fns';
-import { Badge } from '~/components/ui/badge';
 import { FaRegTrashCan } from 'react-icons/fa6';
+import { BadgeCase } from '~/components/badge';
 
 export default function ModulesPage() {
   const { showError, showSuccess, showConfirmation } = useMessageDialog();
@@ -124,16 +124,16 @@ export default function ModulesPage() {
       width: 'w-[100px]',
       className: 'text-center',
       render: (item) => {
-        const statusMap: {
-          [key: number]: { label: string; variant: 'danger' | 'warning' | 'success' };
-        } = {
-          0: { label: 'Inativo', variant: 'danger' },
-          2: { label: 'Não executado', variant: 'warning' },
-          3: { label: 'Executado', variant: 'success' },
-        };
-        const status = statusMap[item?.status];
-
-        return <Badge variant={status.variant}>{status.label}</Badge>;
+        return (
+          <BadgeCase
+            value={item?.status}
+            cases={{
+              0: { label: 'Inativo', variant: 'danger' },
+              2: { label: 'Não executado', variant: 'warning' },
+              3: { label: 'Executado', variant: 'success' },
+            }}
+          />
+        );
       },
     },
     {
@@ -157,6 +157,7 @@ export default function ModulesPage() {
               permission="delete_temporary_operating_modes"
               icon={<FaRegTrashCan className="cursor-pointer w-10 h-12" />}
               className="p-0"
+              variant="actionLink"
               onClick={() => handleDelete(item)}
             />
           </div>

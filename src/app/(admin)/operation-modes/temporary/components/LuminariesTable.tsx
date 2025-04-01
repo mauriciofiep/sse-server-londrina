@@ -1,93 +1,139 @@
 'use client';
 
-import * as React from 'react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui';
+import React, { useMemo } from 'react';
+import {
+  Button,
+  Checkbox,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui';
+import { PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 
-/**
- * Definição de um objeto de coluna.
- * @property key: Identificador único da coluna
- * @property header: Nome que aparece no header
- * @property width?: Largura opcional (ex: "w-[200px]")
- * @property className?: Classes extras na <th>
- * @property render: Função que recebe o item e retorna conteúdo React para a célula
- */
-export interface Column<T> {
-  key: string;
-  header: string | React.ReactNode;
-  width?: string;
-  className?: string;
-  render: (item: T) => React.ReactNode;
-}
-
-/**
- * Props do componente DataTable
- * @property columns: Array de colunas
- * @property data: Array de dados tipados
- * @property loading?: Se está carregando
- * @property error?: Mensagem de erro (string ou ReactNode)
- * @property noDataMessage?: Mensagem quando data.length === 0
- * @property maxHeight?: Altura máxima do ScrollArea (padrão "100%")
- */
 interface DataTableProps<T> {
   data: T[];
   loading?: boolean;
   error?: React.ReactNode | string;
   noDataMessage?: string;
   maxHeight?: string;
+  readOnly?: boolean;
+  selectedModules: Set<string | number>;
+  onSelectionChange: (newSelectionArray: Array<string | number>) => void;
 }
 
-/**
- * Componente LuminariesTable com cabeçalhos dinâmicos por ponto IP e luminárias nas linhas.
- */
-export function LuminariesTable<
-  T extends { id?: number | string; description?: string; lights?: string[] },
->(props: DataTableProps<T>) {
-  const { data, loading = false, error, noDataMessage = 'Nenhum registro encontrado.' } = props;
+export function LuminariesTable<T extends PublicLightingPoint>({
+  data,
+  loading = false,
+  error,
+  noDataMessage = 'Nenhum registro encontrado.',
+  readOnly = false,
+  selectedModules,
+  onSelectionChange,
+}: DataTableProps<T>) {
+  // Memoize derived data to avoid recalculating on every render
+  const { ipDescriptions, maxModules, allModuleIds } = useMemo(() => {
+    const descriptions = data.map((item) => item.tag);
+    const maxMods = Math.max(...data.map((item) => item.remote_management_module?.length ?? 0), 0);
+    const allIds = data.flatMap(
+      (item) => item.remote_management_module?.map((module) => module.id) || [],
+    );
+    return { ipDescriptions: descriptions, maxModules: maxMods, allModuleIds: allIds };
+  }, [data]);
 
-  // Se estiver carregando
-  if (loading) {
-    return <div className="p-4 text-center">Carregando...</div>;
-  }
+  const toggleModuleSelection = (moduleId: string | number, checked: boolean) => {
+    const newSelection = new Set(selectedModules); // Cria cópia do Set atual
+    if (checked) {
+      newSelection.add(moduleId);
+    } else {
+      newSelection.delete(moduleId);
+    }
+    // Chama a prop onSelectionChange passando um ARRAY
+    onSelectionChange(Array.from(newSelection));
+  };
 
-  // Se houve erro
-  if (error) {
-    return <div className="p-4 text-center text-red-500">{error}</div>;
-  }
+  const toggleSelectAll = () => {
+    const allCurrentlySelected =
+      allModuleIds.length > 0 && allModuleIds.every((id) => selectedModules.has(id));
+    const newSelection = allCurrentlySelected ? new Set<string | number>() : new Set(allModuleIds);
+    // Chama a prop onSelectionChange passando um ARRAY
+    onSelectionChange(Array.from(newSelection));
+  };
 
-  // Se não há dados
+  // Early returns for loading, error and empty states
+  if (loading) return <div className="p-4 text-center">Carregando...</div>;
+  if (error) return <div className="p-4 text-center text-red-500">{error}</div>;
   if (!data || data.length === 0) {
     return <div className="p-4 text-center text-gray-500">{noDataMessage}</div>;
   }
 
-  // Preparar os pontos de IP (descrição) como colunas
-  const ipDescriptions = data.map((item) => item.description);
-  const maxLights = Math.max(...data.map((item) => item.lights?.length || 0)); // Verificar quantas luminárias há no máximo
+  const allSelected =
+    selectedModules.size > 0 && allModuleIds.every((id) => selectedModules.has(id));
 
   return (
-    <div className="relative overflow-x-auto">
-      <Table>
-        {/* Cabeçalho fixo com pontos de IP como colunas */}
-        <TableHeader className="sticky top-0 bg-background z-10 text-nowrap">
-          <TableRow>
-            {ipDescriptions.map((description, index) => (
-              <TableHead key={index} className="font-semibold">
-                {description}
-              </TableHead>
-            ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {/* Para cada linha, vamos renderizar as luminárias */}
-          {Array.from({ length: maxLights }).map((_, lightIndex) => (
-            <TableRow key={lightIndex}>
-              {data.map((item, ipIndex) => {
-                const light = item.lights ? item.lights[lightIndex] : null;
-                return <TableCell key={ipIndex}>{light ? light : ''}</TableCell>;
-              })}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+    <div className="grid grid-cols-12 gap-4">
+      <div className="col-span-12 md:col-span-2 flex flex-col pt-8">
+        <span className="text-nowrap pb-2">Direção da luminária</span>
+        <div className="pt-3">
+          <Button
+            aria-label={
+              allSelected ? 'Desmarcar todas as luminárias' : 'Selecionar todas as luminárias'
+            }
+            onClick={toggleSelectAll}
+            type="button"
+            disabled={readOnly || allModuleIds.length === 0}
+          >
+            {allSelected ? 'Desmarcar todos' : 'Selecionar todos'}
+          </Button>
+        </div>
+      </div>
+
+      <div className="col-span-12 md:col-span-10">
+        <div className="font-bold text-gray-500">Pontos IP com múltiplos módulos</div>
+        <div className="overflow-x-auto">
+          <div className="relative">
+            <Table>
+              <TableHeader className="sticky top-0 bg-background z-10 text-nowrap">
+                <TableRow>
+                  {ipDescriptions.map((description, index) => (
+                    <TableHead key={`head-${index}`} className="font-semibold">
+                      {description}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {Array.from({ length: maxModules }).map((_, moduleIndex) => (
+                  <TableRow key={`row-${moduleIndex}`}>
+                    {data.map((item) => {
+                      const moduleItem = item.remote_management_module?.[moduleIndex];
+                      if (!moduleItem) return <TableCell key={`empty-${item.id}-${moduleIndex}`} />;
+
+                      return (
+                        <TableCell key={`cell-${item.id}-${moduleItem.id}`}>
+                          <label className="flex gap-2 text-nowrap items-center">
+                            <Checkbox
+                              disabled={readOnly}
+                              checked={selectedModules.has(moduleItem.id)}
+                              onCheckedChange={(checked) =>
+                                toggleModuleSelection(moduleItem.id, checked as boolean)
+                              }
+                              aria-label={`Selecionar ${moduleItem.luminaire_model?.direction || moduleItem.mac}`}
+                            />
+                            {moduleItem.luminaire_model?.direction || moduleItem.mac}
+                          </label>
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

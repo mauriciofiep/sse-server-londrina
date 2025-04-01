@@ -1,48 +1,76 @@
-// src/components/Map.tsx
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup, useMapEvents } from 'react-leaflet';
-import { useState } from 'react';
-import L, { LatLngExpression } from 'leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
+import { useEffect } from 'react';
+import L, { LatLngExpression, LatLngBounds } from 'leaflet';
 
+type LightingPoint = {
+  id: number;
+  latitude: string;
+  longitude: string;
+  tag: number | string;
+};
+
+type MarkerType = {
+  position: LatLngExpression;
+  popup: string;
+  id?: number;
+};
+
+// Configuração do ícone
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: '/leaflet/images/marker-icon-2x.png',
   iconUrl: '/leaflet/images/marker-icon.png',
   shadowUrl: '/leaflet/images/marker-shadow.png',
 });
 
-const position: LatLngExpression = [-23.55052, -46.633308]; // São Paulo
+const MapContent = ({ markers }: { markers: MarkerType[] }) => {
+  const map = useMap();
 
-const TemporaryMap = () => {
-  const [markers, setMarkers] = useState([
-    { position: [-23.55052, -46.633308], popup: 'São Paulo' },
-    { position: [-22.9068, -43.1729], popup: 'Rio de Janeiro' },
-    { position: [-15.7942, -47.8822], popup: 'Brasília' },
-  ]);
+  useEffect(() => {
+    if (markers.length > 0) {
+      // Cria um bounds que contém todos os marcadores
+      const bounds = new LatLngBounds(markers.map((marker) => marker.position));
 
-  const MapEvents = () => {
-    useMapEvents({
-      click(e) {
-        const newMarker = {
-          position: [e.latlng.lat, e.latlng.lng],
-          popup: 'Novo marcador',
-        };
-        setMarkers((prev) => [...prev, newMarker]);
-      },
-    });
-    return null;
-  };
+      // Ajusta a visualização para mostrar todos os marcadores
+      map.fitBounds(bounds, {
+        padding: [50, 50], // Padding opcional para não colar nas bordas
+        maxZoom: 18, // Zoom máximo permitido
+      });
+    }
+  }, [markers, map]);
+
+  return null;
+};
+
+const TemporaryMap = ({ lightingPoints }: { lightingPoints: LightingPoint[] }) => {
+  const markers = lightingPoints.map((point) => ({
+    position: [parseFloat(point.latitude), parseFloat(point.longitude)] as LatLngExpression,
+    popup: point.tag.toString(),
+    id: point.id,
+  }));
+
+  console.log(markers);
+
+  // Posição inicial (será sobrescrita pelo fitBounds)
+  const defaultPosition: LatLngExpression = markers[0]?.position || [-23.303373, -51.160219];
 
   return (
-    <MapContainer center={position} zoom={5} className="h-full w-full">
-      <MapEvents />
+    <MapContainer
+      center={defaultPosition}
+      zoom={15}
+      className="h-full w-full"
+      style={{ minHeight: '400px' }}
+    >
       <TileLayer
-        attribution='Map data © <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      {markers.map((marker, idx) => (
-        <Marker key={idx} position={marker.position as LatLngExpression}>
+      <MapContent markers={markers} />
+
+      {markers.map((marker) => (
+        <Marker key={marker.id || marker.popup} position={marker.position}>
           <Popup>{marker.popup}</Popup>
         </Marker>
       ))}

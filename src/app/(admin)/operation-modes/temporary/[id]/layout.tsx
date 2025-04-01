@@ -1,17 +1,17 @@
-// app/modules/layout.tsx
 'use client';
 import React from 'react';
 import { useParams } from 'next/navigation';
-import { ModulePageProvider } from '../contexts/ModulePageContext';
 
-export default function ModulesLayout({ children }: { children: React.ReactNode }) {
+import { OperationModeTemporaryProvider } from '../../contexts/OperationModeTemporaryContext';
+
+export default function ProfilesLayout({ children }: { children: React.ReactNode }) {
   const params = useParams() as { id?: string };
-  const moduleId = params.id ? parseInt(params.id, 10) : 0;
-
-  // Se for zero, pode significar que estamos em alguma rota que não tem ID
-  if (!moduleId) {
+  const id: number = params.id ? parseInt(params.id, 10) : 0;
+  if (!id) {
     return <>{children}</>;
   }
 
-  return <ModulePageProvider moduleId={moduleId}>{children}</ModulePageProvider>;
+  return (
+    <OperationModeTemporaryProvider operationModeId={id}>{children}</OperationModeTemporaryProvider>
+  );
 }

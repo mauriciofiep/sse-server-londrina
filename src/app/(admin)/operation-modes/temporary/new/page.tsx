@@ -1,14 +1,20 @@
+'use client';
+
 import PageLayout from '~/components/layout/PageLayout';
 import { ROUTES } from '~/configs/routes';
 import TemporaryModuleForm from '../components/TemporaryModuleForm';
+import { Card } from '~/components/ui';
+import { CreateOperationModeTemporarySchema } from '~/validations/operation-mode-temporary';
 
-export default async function NewModulePage() {
+export default function NewModulePage() {
   return (
     <PageLayout
       routeKey={ROUTES.OPERATION_MODES_TEMPORARY_NEW}
       title="Cadastrar modo de operação temporária"
     >
-      <TemporaryModuleForm />
+      <Card className="p-4 flex flex-col h-full">
+        <TemporaryModuleForm schema={CreateOperationModeTemporarySchema} />
+      </Card>
     </PageLayout>
   );
 }
