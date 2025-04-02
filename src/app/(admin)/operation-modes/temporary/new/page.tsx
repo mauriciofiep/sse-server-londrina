@@ -5,15 +5,20 @@ import { ROUTES } from '~/configs/routes';
 import TemporaryModuleForm from '../components/TemporaryModuleForm';
 import { Card } from '~/components/ui';
 import { CreateOperationModeTemporarySchema } from '~/validations/operation-mode-temporary';
+import { PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 
 export default function NewModulePage() {
+  const lightingPoints: PublicLightingPoint[] = [];
   return (
     <PageLayout
       routeKey={ROUTES.OPERATION_MODES_TEMPORARY_NEW}
       title="Cadastrar modo de operação temporária"
     >
       <Card className="p-4 flex flex-col h-full">
-        <TemporaryModuleForm schema={CreateOperationModeTemporarySchema} />
+        <TemporaryModuleForm
+          schema={CreateOperationModeTemporarySchema}
+          lightingPoints={lightingPoints}
+        />
       </Card>
     </PageLayout>
   );
