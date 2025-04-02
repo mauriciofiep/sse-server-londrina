@@ -32,9 +32,9 @@ type MarkerData = {
 };
 
 const lampIcon = L.icon({
-  iconRetinaUrl: '/leaflet/images/street-lamp-2x.png',
-  iconUrl: '/leaflet/images/street-lamp.png',
-  shadowUrl: '/leaflet/images/street-lamp-shadow.png',
+  iconRetinaUrl: '/leaflet/images/street-lamp/street-lamp-2x.png',
+  iconUrl: '/leaflet/images/street-lamp/street-lamp.png',
+  shadowUrl: '/leaflet/images/street-lamp/street-lamp-shadow.png',
 
   iconSize: [32, 32], // size of the icon
   shadowSize: [32, 32], // size of the shadow
@@ -44,9 +44,9 @@ const lampIcon = L.icon({
 });
 
 const energyIcon = L.icon({
-  iconRetinaUrl: '/leaflet/images/no-energy-lamp-2x.png',
-  iconUrl: '/leaflet/images/no-energy-lamp.png',
-  shadowUrl: '/leaflet/images/street-lamp-shadow.png',
+  iconRetinaUrl: '/leaflet/images/no-energy/no-energy-lamp-2x.png',
+  iconUrl: '/leaflet/images/no-energy/no-energy-lamp.png',
+  shadowUrl: '/leaflet/images/no-energy/street-lamp-shadow.png',
 
   iconSize: [32, 32], // size of the icon
   shadowSize: [32, 32], // size of the shadow
@@ -56,9 +56,9 @@ const energyIcon = L.icon({
 });
 
 const alertIcon = L.icon({
-  iconRetinaUrl: '/leaflet/images/alert-lamp-2x.png',
-  iconUrl: '/leaflet/images/alert-lamp.png',
-  shadowUrl: '/leaflet/images/street-lamp-shadow.png',
+  iconRetinaUrl: '/leaflet/images/alert/alert-lamp-2x.png',
+  iconUrl: '/leaflet/images/alert/alert-lamp.png',
+  shadowUrl: '/leaflet/images/alert/street-lamp-shadow.png',
 
   iconSize: [32, 32], // size of the icon
   shadowSize: [32, 32], // size of the shadow
