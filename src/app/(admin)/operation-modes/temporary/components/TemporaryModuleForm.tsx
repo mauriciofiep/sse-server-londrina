@@ -1,6 +1,6 @@
 'use client';
 import React, { useEffect, useState, useTransition } from 'react';
-import TemporaryMap from './TemporaryMap';
+// import TemporaryMap from './TemporaryMap';
 import {
   Button,
   Form,
@@ -36,6 +36,8 @@ import { format, parseISO } from 'date-fns';
 import { DimmingPeriodRow } from '../../standard/components/DimmingPeriodRow';
 import { FormActions } from '~/components/form/FormActions';
 import { ROUTES } from '~/configs/routes';
+import dynamic from 'next/dynamic';
+const TemporaryMap = dynamic(() => import('./TemporaryMap'), { ssr: false });
 
 interface TemporaryFormProps {
   temporary?: OperationModeTemporary;
@@ -155,7 +157,7 @@ export default function TemporaryModuleForm({
               <div className="col-span-12 md:col-span-9 xl:col-span-10">
                 <div className="font-semibold">Pontos IP selecionados</div>
                 <div className="p-2 h-[600px]">
-                  <TemporaryMap lightingPoints={lightingPoints} />
+                  {!lightingPoints.length && <TemporaryMap lightingPoints={lightingPoints} />}
                 </div>
               </div>
 

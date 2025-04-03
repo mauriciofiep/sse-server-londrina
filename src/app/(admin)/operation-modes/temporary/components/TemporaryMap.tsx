@@ -44,6 +44,17 @@ const MapContent = ({ markers }: { markers: MarkerType[] }) => {
 };
 
 const TemporaryMap = ({ lightingPoints }: { lightingPoints: LightingPoint[] }) => {
+  if (!lightingPoints || lightingPoints.length === 0) {
+    return (
+      <div
+        className="h-full w-full flex items-center justify-center bg-gray-100"
+        style={{ minHeight: '400px' }}
+      >
+        <p className="text-gray-500">Nenhum ponto de iluminação disponível.</p>
+      </div>
+    );
+  }
+
   const markers = lightingPoints.map((point) => ({
     position: [parseFloat(point.latitude), parseFloat(point.longitude)] as LatLngExpression,
     popup: point.tag.toString(),
