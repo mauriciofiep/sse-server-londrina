@@ -57,6 +57,7 @@ export default function TemporaryModuleForm({
   // const { showError, showSuccess } = useMessageDialog();
 
   const [multipleModules, setMultipleModules] = useState<PublicLightingPoint[]>([]);
+
   // Function modes Options
   const functionModeOptions = [
     { id: 'P', name: 'Configurar dimerização' },
@@ -94,41 +95,18 @@ export default function TemporaryModuleForm({
   });
 
   async function onSubmit(values: OperationModeTemporary) {
-    console.log('salvar');
     if (readOnly) {
       return;
     }
 
     startTransition(async () => {
       console.log('teste', values, lightingPoints);
-      // let result = null;
-      // let successMessage = '';
-      // if (telemanagement) {
-      //   result = await updateTelemanagementAction(telemanagement.id!, values);
-      //   successMessage = `Configuração de Telegestão foi atualizada com sucesso!`;
-      // } else {
-      //   result = await storeTelemanagementAction(values);
-      //   successMessage = `Configuração de Telegestão cadastrada com sucesso!`;
-      // }
-
-      // const msg = [] as string[];
-
-      // if (!result.success) {
-      //   msg.push(result.error || 'Ocorreu um erro desconhecido.');
-      //   showError('Erro', msg);
-      //   return;
-      // }
-
-      // msg.push(result.message || successMessage);
-      // showSuccess('Sucesso', msg);
-
-      // router.push(ROUTES.PARAMETERS_TELEMANAGEMENT);
     });
   }
 
   useEffect(() => {
     if (temporary) {
-      form.reset({
+      const resetData = {
         description: temporary.description,
         functioning_mode: temporary.functioning_mode,
         date_turn_on: format(parseISO(temporary.date_turn_on), 'yyyy-MM-dd'),
@@ -136,7 +114,8 @@ export default function TemporaryModuleForm({
         time_turn_on: temporary.time_turn_on.slice(0, 5),
         time_turn_off: temporary.time_turn_off.slice(0, 5),
         dimming_periods: temporary.dimming_periods,
-      });
+        selected_module_ids: temporary.selected_module_ids,
+      };
 
       if (lightingPoints) {
         const multiples = lightingPoints.filter(
@@ -144,6 +123,12 @@ export default function TemporaryModuleForm({
         );
         setMultipleModules(multiples);
       }
+
+      const timer = setTimeout(() => {
+        form.reset(resetData);
+      }, 0);
+
+      return () => clearTimeout(timer);
     }
   }, [temporary, lightingPoints, form]);
 
@@ -157,7 +142,7 @@ export default function TemporaryModuleForm({
               <div className="col-span-12 md:col-span-9 xl:col-span-10">
                 <div className="font-semibold">Pontos IP selecionados</div>
                 <div className="p-2 h-[600px]">
-                  {!lightingPoints.length && <TemporaryMap lightingPoints={lightingPoints} />}
+                  {lightingPoints.length > 0 && <TemporaryMap lightingPoints={lightingPoints} />}
                 </div>
               </div>
 
@@ -190,20 +175,12 @@ export default function TemporaryModuleForm({
                     onSelectionChange={(newSelectedModuleIdsArray) => {
                       field.onChange(newSelectedModuleIdsArray);
                     }}
+                    error={form?.formState?.errors?.selected_module_ids?.message}
                   />
                 )}
               />
-              {form.formState.errors.selected_module_ids && (
-                <p className="text-[0.8rem] font-medium text-destructive mt-1">
-                  {form.formState.errors.selected_module_ids.message}
-                </p>
-              )}
 
-              <div className="p-2 mt-3 border-b-2">
-                <span className="font-bold text-red-500 text-sm">Atenção: </span>Quando o usuário
-                não configurar direções, o sistema apresenta o código do módulo (mac) vinculado ao
-                ponto ip.
-              </div>
+              <div className="p-2 mt-3 border-b-2" />
             </div>
           )}
 

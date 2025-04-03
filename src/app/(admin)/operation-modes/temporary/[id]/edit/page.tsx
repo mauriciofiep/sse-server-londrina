@@ -9,10 +9,10 @@ import TemporaryModuleForm from '~/app/(admin)/operation-modes/temporary/compone
 
 export default function ViewTempraryPage() {
   const { operation_mode, lightingPoints } = useOperationModeTemporary();
-  console.log(operation_mode);
+
   return (
     <PageLayout
-      routeKey={ROUTES.OPERATION_MODES_TEMPORARY_SHOW(operation_mode?.id ?? 0)}
+      routeKey={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(operation_mode?.id ?? 0)}
       title="Visualizar modo de operação temporária"
     >
       <Card className="p-4 flex flex-col h-full">

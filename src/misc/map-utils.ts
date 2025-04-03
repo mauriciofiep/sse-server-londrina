@@ -2,7 +2,7 @@
 import { LatLngExpression, LatLngBoundsExpression } from 'leaflet';
 
 // Define um tipo para seus marcadores para melhor clareza
-type MarkerData = {
+export type MarkerData = {
   position: [number, number];
   popup?: string;
   id?: number | string;

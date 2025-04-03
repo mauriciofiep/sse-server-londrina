@@ -64,7 +64,6 @@ export function LuminariesTable<T extends PublicLightingPoint>({
 
   // Early returns for loading, error and empty states
   if (loading) return <div className="p-4 text-center">Carregando...</div>;
-  if (error) return <div className="p-4 text-center text-red-500">{error}</div>;
   if (!data || data.length === 0) {
     return <div className="p-4 text-center text-gray-500">{noDataMessage}</div>;
   }
@@ -133,6 +132,7 @@ export function LuminariesTable<T extends PublicLightingPoint>({
             </Table>
           </div>
         </div>
+        {error && <p className="text-[0.8rem] font-medium text-destructive mt-1">{error}</p>}
       </div>
     </div>
   );
