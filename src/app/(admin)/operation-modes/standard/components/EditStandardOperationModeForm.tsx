@@ -200,7 +200,7 @@ export function EditStandardOperationModeForm({
           <FormActions
             readOnly={read_only}
             isPending={isPending}
-            cancelHref={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode.id)}
+            cancelHref={ROUTES.OPERATION_MODES_STANDARD}
             backHref={ROUTES.OPERATION_MODES_STANDARD}
             editHref={ROUTES.OPERATION_MODES_STANDARD_EDIT(operation_mode.id)}
           />

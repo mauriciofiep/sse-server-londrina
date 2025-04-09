@@ -137,6 +137,26 @@ export default function ModulesPage() {
       },
     },
     {
+      key: 'functioning_mode',
+      header: 'Tipo de operação',
+      width: 'w-[100px]',
+      className: 'text-center',
+      render: (item) => {
+        return (
+          <div className="flex justify-center">
+            <BadgeCase
+              value={item?.functioning_mode}
+              cases={{
+                L: { label: 'Liga', variant: 'secondary' },
+                D: { label: 'Desliga', variant: 'secondary' },
+                P: { label: 'Dimerização', variant: 'secondary' },
+              }}
+            />
+          </div>
+        );
+      },
+    },
+    {
       key: 'operacoes',
       header: 'Operações',
       width: 'w-[150px]',
