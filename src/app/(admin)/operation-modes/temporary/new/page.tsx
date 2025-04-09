@@ -20,10 +20,7 @@ export default function NewModulePage() {
       title="Cadastrar modo de operação temporária"
     >
       <Card className="p-4 flex flex-col h-full">
-        <TemporaryModuleForm
-          schema={CreateOperationModeTemporarySchema}
-          lightingPoints={lightingPoints}
-        />
+        <TemporaryModuleForm schema={CreateOperationModeTemporarySchema} />
       </Card>
     </PageLayout>
   );

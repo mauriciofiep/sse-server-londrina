@@ -8,7 +8,7 @@ import { useOperationModeTemporary } from '~/app/(admin)/operation-modes/context
 import TemporaryModuleForm from '~/app/(admin)/operation-modes/temporary/components/TemporaryModuleForm';
 
 export default function ViewTempraryPage() {
-  const { operation_mode, lightingPoints } = useOperationModeTemporary();
+  const { operation_mode } = useOperationModeTemporary();
 
   return (
     <PageLayout
@@ -18,7 +18,6 @@ export default function ViewTempraryPage() {
       <Card className="p-4 flex flex-col h-full">
         <TemporaryModuleForm
           temporary={operation_mode!}
-          lightingPoints={lightingPoints}
           schema={UpdateOperationModeTemporarySchema}
         />
       </Card>
