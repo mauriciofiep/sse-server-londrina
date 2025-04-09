@@ -10,12 +10,10 @@ import React, {
 } from 'react';
 
 import { showTemporaryAction } from '~/app/actions/operation-modes-temporary';
-import { OperationModeTemporary, PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
-import { groupLightingPoints } from '../temporary/helpers/group-lighting-points-helper';
+import { OperationModeTemporary } from '~/interfaces/operation-mode-temporary';
 
 interface OperationModeTemporaryContextType {
   operation_mode: OperationModeTemporary | null;
-  lightingPoints: PublicLightingPoint[];
   loading: boolean;
   error: string | null;
   refreshOperationMode: () => void;
@@ -27,34 +25,28 @@ const OperationModeTemporaryContext = createContext<OperationModeTemporaryContex
 );
 
 interface OperationModeTemporaryProviderProps {
-  operationModeId: number;
+  operation_mode_id: number;
   children: ReactNode;
 }
 
 export const OperationModeTemporaryProvider: React.FC<OperationModeTemporaryProviderProps> = ({
-  operationModeId,
+  operation_mode_id,
   children,
 }) => {
   const [operation_mode, setOperationModeState] = useState<OperationModeTemporary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-  const [lightingPoints, setLightingPoints] = useState<PublicLightingPoint[]>([]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await showTemporaryAction(operationModeId);
+      const response = await showTemporaryAction(operation_mode_id);
 
       if (!response.success) {
         throw new Error(response.error || 'Erro desconhecido');
       }
 
-      // reorganiza em um novo objeto
-      const transformedData = groupLightingPoints(
-        response.data?.remote_management_modules_public_lighting_points || [],
-      );
-      setLightingPoints(transformedData);
       setOperationModeState(response.data!);
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -65,11 +57,11 @@ export const OperationModeTemporaryProvider: React.FC<OperationModeTemporaryProv
     } finally {
       setLoading(false);
     }
-  }, [operationModeId]);
+  }, [operation_mode_id]);
 
   useEffect(() => {
     fetchData();
-  }, [operationModeId, fetchData]);
+  }, [operation_mode_id, fetchData]);
 
   const refreshOperationMode = () => {
     fetchData();
@@ -83,7 +75,6 @@ export const OperationModeTemporaryProvider: React.FC<OperationModeTemporaryProv
     <OperationModeTemporaryContext.Provider
       value={{
         operation_mode,
-        lightingPoints,
         loading,
         error,
         refreshOperationMode,

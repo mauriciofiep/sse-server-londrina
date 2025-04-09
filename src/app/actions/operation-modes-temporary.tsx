@@ -4,6 +4,7 @@ import { DefaultResponse } from '~/interfaces/api';
 import {
   OperationModeTemporary,
   TemporaryFiltersProps,
+  UpdateModeTemporaryPayload,
 } from '~/interfaces/operation-mode-temporary';
 import { BuildUrlParams } from '~/misc/build-url-params';
 import api from '~/services/api';
@@ -51,27 +52,27 @@ export async function showTemporaryAction(
   return result;
 }
 
+export async function updateTemporaryAction(
+  id: number,
+  payload: UpdateModeTemporaryPayload,
+): Promise<DefaultResponse<OperationModeTemporary>> {
+  const result = await api<OperationModeTemporary>(`/operating-mode/temporary/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return result;
+}
+
 // export async function storeAction(
 //   payload: CreateOperationModePayload,
 // ): Promise<DefaultResponse<OperationMode>> {
 //   const result = await api<OperationMode>('/operating-mode/standard/store', {
 //     method: 'POST',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Accept: 'application/json',
-//     },
-//     body: JSON.stringify(payload),
-//   });
-
-//   return result;
-// }
-
-// export async function updateAction(
-//   id: number,
-//   payload: UpdateOperationModePayload,
-// ): Promise<DefaultResponse<OperationMode>> {
-//   const result = await api<OperationMode>(`/operating-mode/standard/${id}`, {
-//     method: 'PUT',
 //     headers: {
 //       'Content-Type': 'application/json',
 //       Accept: 'application/json',

@@ -1,6 +1,5 @@
 import { DefaultFiltersProps } from './default-filters-props';
 import { Luminaire } from './luminaires';
-import { Module } from './modules';
 import { DimmingPeriod } from './operation-modes';
 
 interface DimmingPeriods extends DimmingPeriod {
@@ -18,11 +17,15 @@ export interface OperationModeTemporary {
   date_turn_off: string;
   time_turn_on: string;
   time_turn_off: string;
-  confirm_dimming_mismatch?: number;
-  dimming_periods: DimmingPeriods[];
-  selected_module_ids?: number[];
-  remote_management_modules_public_lighting_points: number[];
   status: number;
+  dimming_periods: DimmingPeriods[];
+  confirm_dimming_mismatch?: number;
+  public_lighting_points: PublicLightingPoint[];
+  remote_management_modules_public_lighting_points: number[];
+}
+
+export interface OperationModeTemporaryForm extends OperationModeTemporary {
+  selected_module_ids: number[];
 }
 
 export interface TemporaryFiltersProps extends DefaultFiltersProps {
@@ -41,36 +44,29 @@ export interface OperationModeOption {
 
 export type CreateModeTemporaryPayload = Omit<OperationModeTemporary, 'id' | 'status'>;
 
-// componente luminaries table (Interfaces temporaria)
-export interface IpPOintProps {
-  id: string | number;
-  ip?: string;
-}
-
-export interface Light {
-  id: string | number;
-  name: string;
-}
-
-export interface MultipleLuminariesProps {
-  id: string | number;
-  description: string;
-  lights: Light[];
-}
+export type UpdateModeTemporaryPayload = Omit<OperationModeTemporary, 'id'> & {
+  remote_management_modules_public_lighting_points: number[];
+};
 
 //
 export interface LuminaireModel extends Luminaire {
   direction: string | null;
 }
 
-export interface RemoteManagementModule extends Module {
-  luminaire_model: LuminaireModel;
+export interface RemoteManagementModule {
+  remote_management_modules_public_lighting_point_id: number;
+  remote_management_module_id: number;
+  mac: string;
+  status: number;
+  luminaireModel: LuminaireModel;
+  operating_modes_remote_management_modules_public_lighting_points: OperationModeTemporary[];
 }
 
 export interface PublicLightingPoint {
   id: number;
-  tag: number;
   group_id: number;
+  citie_id: number;
+  tag: number;
   point_type: string;
   is_risk_area_for_wining_theft: boolean;
   consumer_unit_code: number;
@@ -82,17 +78,9 @@ export interface PublicLightingPoint {
   public_place: string;
   number: number;
   neighborhood: string;
-  city: {
-    id: number;
-    name: string;
-    state_id: number;
-    created_at: string | null;
-    updated_at: string | null;
-  };
-  state: string | null;
-  selected: boolean;
   observation: string;
-  status: number;
+  selected: boolean;
   abnormality: boolean;
-  remote_management_module: RemoteManagementModule[];
+  status: number;
+  remote_management_modules: RemoteManagementModule[];
 }

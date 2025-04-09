@@ -12,6 +12,8 @@ export default function ProfilesLayout({ children }: { children: React.ReactNode
   }
 
   return (
-    <OperationModeTemporaryProvider operationModeId={id}>{children}</OperationModeTemporaryProvider>
+    <OperationModeTemporaryProvider operation_mode_id={id}>
+      {children}
+    </OperationModeTemporaryProvider>
   );
 }

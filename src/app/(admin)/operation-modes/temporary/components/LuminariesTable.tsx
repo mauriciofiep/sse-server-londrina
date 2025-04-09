@@ -36,9 +36,10 @@ export function LuminariesTable<T extends PublicLightingPoint>({
   // Memoize derived data to avoid recalculating on every render
   const { ipDescriptions, maxModules, allModuleIds } = useMemo(() => {
     const descriptions = data.map((item) => item.tag);
-    const maxMods = Math.max(...data.map((item) => item.remote_management_module?.length ?? 0), 0);
+    const maxMods = Math.max(...data.map((item) => item.remote_management_modules?.length ?? 0), 0);
     const allIds = data.flatMap(
-      (item) => item.remote_management_module?.map((module) => module.id) || [],
+      (item) =>
+        item.remote_management_modules?.map((module) => module.remote_management_module_id) || [],
     );
     return { ipDescriptions: descriptions, maxModules: maxMods, allModuleIds: allIds };
   }, [data]);
@@ -107,21 +108,28 @@ export function LuminariesTable<T extends PublicLightingPoint>({
                 {Array.from({ length: maxModules }).map((_, moduleIndex) => (
                   <TableRow key={`row-${moduleIndex}`}>
                     {data.map((item) => {
-                      const moduleItem = item.remote_management_module?.[moduleIndex];
+                      const moduleItem = item.remote_management_modules?.[moduleIndex];
                       if (!moduleItem) return <TableCell key={`empty-${item.id}-${moduleIndex}`} />;
 
                       return (
-                        <TableCell key={`cell-${item.id}-${moduleItem.id}`}>
+                        <TableCell
+                          key={`cell-${item.id}-${moduleItem.remote_management_modules_public_lighting_point_id}`}
+                        >
                           <label className="flex gap-2 text-nowrap items-center">
                             <Checkbox
                               disabled={readOnly}
-                              checked={selectedModules.has(moduleItem.id)}
+                              checked={selectedModules.has(
+                                moduleItem.remote_management_modules_public_lighting_point_id,
+                              )}
                               onCheckedChange={(checked) =>
-                                toggleModuleSelection(moduleItem.id, checked as boolean)
+                                toggleModuleSelection(
+                                  moduleItem.remote_management_modules_public_lighting_point_id,
+                                  checked as boolean,
+                                )
                               }
-                              aria-label={`Selecionar ${moduleItem.luminaire_model?.direction || moduleItem.mac}`}
+                              aria-label={`Selecionar ${moduleItem.luminaireModel?.direction || moduleItem.mac}`}
                             />
-                            {moduleItem.luminaire_model?.direction || moduleItem.mac}
+                            {moduleItem.luminaireModel?.direction || moduleItem.mac}
                           </label>
                         </TableCell>
                       );

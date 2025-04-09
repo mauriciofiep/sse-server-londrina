@@ -28,33 +28,41 @@ import { Column, DataTable } from '~/components/DataTable';
 import { LuminariesTable } from './LuminariesTable';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { z } from 'zod';
-// import { useRouter } from 'next/navigation';
-// import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { useRouter } from 'next/navigation';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { OperationModeTemporary, PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
+import {
+  OperationModeTemporary,
+  OperationModeTemporaryForm,
+  PublicLightingPoint,
+  UpdateModeTemporaryPayload,
+} from '~/interfaces/operation-mode-temporary';
 import { format, parseISO } from 'date-fns';
 import { DimmingPeriodRow } from '../../standard/components/DimmingPeriodRow';
 import { FormActions } from '~/components/form/FormActions';
 import { ROUTES } from '~/configs/routes';
 import dynamic from 'next/dynamic';
+import {
+  getAllSingleModuleIds,
+  getSelectedModuleIdsFromMultipleModules,
+} from '../helpers/remote-management-selection-helpers';
+import { updateTemporaryAction } from '~/app/actions/operation-modes-temporary';
 const TemporaryMap = dynamic(() => import('./TemporaryMap'), { ssr: false });
 
 interface TemporaryFormProps {
   temporary?: OperationModeTemporary;
-  lightingPoints: PublicLightingPoint[];
   schema: z.ZodSchema<unknown>;
   readOnly?: boolean;
 }
 
 export default function TemporaryModuleForm({
   temporary,
-  lightingPoints,
   schema,
   readOnly = false,
 }: TemporaryFormProps) {
-  // const router = useRouter();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  // const { showError, showSuccess } = useMessageDialog();
+  const { showError, showSuccess } = useMessageDialog();
 
   const [multipleModules, setMultipleModules] = useState<PublicLightingPoint[]>([]);
 
@@ -70,11 +78,11 @@ export default function TemporaryModuleForm({
     {
       key: 'tag',
       header: 'Etiquetas dos pontos IP',
-      render: (item) => `#${item.tag}`,
+      render: (item) => item.tag,
     },
   ];
 
-  const form = useForm<OperationModeTemporary>({
+  const form = useForm<OperationModeTemporaryForm>({
     resolver: zodResolver(schema),
     defaultValues: {
       description: '',
@@ -85,7 +93,6 @@ export default function TemporaryModuleForm({
       time_turn_off: '',
       dimming_periods: [],
       selected_module_ids: [],
-      remote_management_modules_public_lighting_points: [],
     },
   });
 
@@ -94,18 +101,60 @@ export default function TemporaryModuleForm({
     name: 'dimming_periods',
   });
 
-  async function onSubmit(values: OperationModeTemporary) {
-    if (readOnly) {
+  async function onSubmit(values: OperationModeTemporaryForm) {
+    if (readOnly || !temporary) {
       return;
     }
 
     startTransition(async () => {
-      console.log('teste', values, lightingPoints);
+      const { selected_module_ids, ...rest } = values;
+
+      /**
+       * Obtém os IDs dos módulos de telegestão associados a pontos de
+       * iluminação pública que possuem exatamente um módulo e que já estão
+       * vinculados a algum modo de operação — esses módulos devem sempre
+       * ser incluídos no envio.
+       */
+      const single_module_ids = getAllSingleModuleIds(temporary.public_lighting_points);
+
+      const payload: UpdateModeTemporaryPayload = {
+        ...rest,
+        remote_management_modules_public_lighting_points: [
+          ...single_module_ids,
+          ...selected_module_ids,
+        ],
+      };
+
+      const successMessage = '';
+      const result = await updateTemporaryAction(temporary.id, payload);
+
+      const msg = [] as string[];
+
+      if (!result?.success) {
+        msg.push(result.error || 'Ocorreu um erro desconhecido.');
+        showError('Erro', msg);
+        return;
+      }
+
+      msg.push(result?.message || successMessage);
+      showSuccess('Sucesso', msg);
+
+      router.push(ROUTES.PARAMETERS_TELEMANAGEMENT);
     });
   }
 
   useEffect(() => {
     if (temporary) {
+      if (!!temporary.public_lighting_points.length) {
+        const multiples = temporary.public_lighting_points.filter(
+          (point) => point.remote_management_modules.length > 1,
+        );
+        setMultipleModules(multiples);
+      }
+
+      const selected_module_ids: number[] = getSelectedModuleIdsFromMultipleModules(
+        temporary.public_lighting_points,
+      );
       const resetData = {
         description: temporary.description,
         functioning_mode: temporary.functioning_mode,
@@ -114,15 +163,8 @@ export default function TemporaryModuleForm({
         time_turn_on: temporary.time_turn_on.slice(0, 5),
         time_turn_off: temporary.time_turn_off.slice(0, 5),
         dimming_periods: temporary.dimming_periods,
-        selected_module_ids: temporary.selected_module_ids,
+        selected_module_ids,
       };
-
-      if (lightingPoints) {
-        const multiples = lightingPoints.filter(
-          (point) => point.remote_management_module.length > 1,
-        );
-        setMultipleModules(multiples);
-      }
 
       const timer = setTimeout(() => {
         form.reset(resetData);
@@ -130,7 +172,7 @@ export default function TemporaryModuleForm({
 
       return () => clearTimeout(timer);
     }
-  }, [temporary, lightingPoints, form]);
+  }, [temporary, form]);
 
   return (
     <Form {...form}>
@@ -142,7 +184,9 @@ export default function TemporaryModuleForm({
               <div className="col-span-12 md:col-span-9 xl:col-span-10">
                 <div className="font-semibold">Pontos IP selecionados</div>
                 <div className="p-2 h-[600px]">
-                  {lightingPoints.length > 0 && <TemporaryMap lightingPoints={lightingPoints} />}
+                  {temporary && temporary.public_lighting_points.length > 0 && (
+                    <TemporaryMap lightingPoints={temporary?.public_lighting_points} />
+                  )}
                 </div>
               </div>
 
@@ -151,7 +195,7 @@ export default function TemporaryModuleForm({
                   <div className="h-[600px] overflow-y-auto">
                     <DataTable<PublicLightingPoint>
                       columns={columns}
-                      data={lightingPoints}
+                      data={temporary?.public_lighting_points ?? []}
                       noDataMessage="Nenhum ponto selecionado."
                     />
                   </div>
