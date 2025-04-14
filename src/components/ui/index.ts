@@ -61,3 +61,4 @@ export { TimePicker } from './time-picker';
 export { TimePickerInput } from './time-picker-input';
 export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from './input-otp';
 export { ScrollArea } from './scroll-area';
+export { Badge } from './badge';

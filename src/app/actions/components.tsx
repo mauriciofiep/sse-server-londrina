@@ -1,19 +1,18 @@
 'use server';
 
-import { ActionResult } from '~/interfaces/api';
+import { DefaultResponse } from '~/interfaces/api';
 import {
-  ListComponentsResponseData,
   GetComponentsParams,
   CreateComponentPayload,
-  ComponentResponse,
   UpdateComponentPayload,
-  ListComponentTypeResponseData,
+  ComponentType,
+  Component,
 } from '~/interfaces/components';
 import api from '~/services/api';
 
 export async function listAction(
   params: GetComponentsParams = {},
-): Promise<ActionResult<ListComponentsResponseData>> {
+): Promise<DefaultResponse<Component[]>> {
   const { name = '', status = '', component_type_id = 0, page = 1, per_page = 10 } = params;
   const query = new URLSearchParams();
   if (name) query.set('name', name);
@@ -22,57 +21,32 @@ export async function listAction(
   query.set('page', page.toString());
   query.set('per_page', per_page.toString());
 
-  const { statusCode, data, error } = await api<ListComponentsResponseData>(
-    `/components?${query.toString()}`,
-    {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-    },
-  );
-
-  if (error) {
-    // Retorne o erro e o statusCode
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Busca bem-sucedida', statusCode, data: data };
-  } else {
-    // Captura a mensagem de erro da API
-    const errorMessage = data?.message || error || 'Falha ao buscar componentes';
-    return { success: false, error: errorMessage, statusCode };
-  }
-}
-
-export async function listTypes(): Promise<ActionResult<ListComponentTypeResponseData>> {
-  const { statusCode, data, error } = await api<ListComponentTypeResponseData>(`/component-types`, {
+  const result = await api<Component[]>(`/components?${query.toString()}`, {
     method: 'GET',
     headers: {
       Accept: 'application/json',
     },
   });
 
-  if (error) {
-    // Retorne o erro e o statusCode
-    return { success: false, error, statusCode };
-  }
+  return result;
+}
 
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Busca bem-sucedida', statusCode, data: data };
-  } else {
-    // Captura a mensagem de erro da API
-    const errorMessage = data?.message || error || 'Falha ao buscar componentes';
-    return { success: false, error: errorMessage, statusCode };
-  }
+export async function listTypes(): Promise<DefaultResponse<ComponentType[]>> {
+  const result = await api<ComponentType[]>(`/component-types`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  return result;
 }
 
 export async function storeAction(
   payload: CreateComponentPayload,
-): Promise<ActionResult<ComponentResponse>> {
+): Promise<DefaultResponse<Component>> {
   const { name, additional_information, component_type_id } = payload;
-  const { statusCode, data, error } = await api<ComponentResponse>('/components/store', {
+  const result = await api<Component>('/components/store', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -81,24 +55,15 @@ export async function storeAction(
     body: JSON.stringify({ name, additional_information, component_type_id }),
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 201 && data) {
-    return { success: true, message: 'Componente criado com sucesso', statusCode, data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao criar componente';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }
 
 export async function updateAction(
   id: number,
   payload: UpdateComponentPayload,
-): Promise<ActionResult<ComponentResponse>> {
+): Promise<DefaultResponse<Component>> {
   const { name, additional_information, component_type_id, status } = payload;
-  const { statusCode, data, error } = await api<ComponentResponse>(`/components/${id}`, {
+  const result = await api<Component>(`/components/${id}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -107,34 +72,16 @@ export async function updateAction(
     body: JSON.stringify({ name, additional_information, component_type_id, status }),
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Componente atualizado com sucesso', statusCode, data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao atualizar componente';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }
 
-export async function showAction(id: number): Promise<ActionResult<ComponentResponse>> {
-  const { statusCode, data, error } = await api<ComponentResponse>(`/components/${id}`, {
+export async function showAction(id: number): Promise<DefaultResponse<Component>> {
+  const result = await api<Component>(`/components/${id}`, {
     method: 'GET',
     headers: {
       Accept: 'application/json',
     },
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Componente encontrado', statusCode, data: data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao buscar componente';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }

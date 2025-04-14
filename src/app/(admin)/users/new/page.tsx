@@ -25,7 +25,7 @@ export default async function NewUserPage() {
     );
   }
 
-  const profiles = result.data?.data || [];
+  const profiles = result.data || [];
 
   return (
     <PageLayout

@@ -3,6 +3,7 @@
 import { ReactNode } from 'react';
 import PageHeader from '../PageHeader';
 import { AuthorizeRoute } from '../AuthorizeRoute';
+import { LoadingSpinner } from '../ui';
 
 interface PageLayoutProps {
   title: string;
@@ -10,6 +11,7 @@ interface PageLayoutProps {
   children: ReactNode;
   routeKey: string;
   buttons?: ReactNode;
+  loading?: boolean;
 }
 
 const PageLayout: React.FC<PageLayoutProps> = ({
@@ -18,13 +20,20 @@ const PageLayout: React.FC<PageLayoutProps> = ({
   children,
   routeKey,
   buttons,
+  loading = false,
 }) => {
+  const newDescription = loading ? 'Carregando dados do módulo...' : description;
+
   return (
     <AuthorizeRoute routeKey={routeKey}>
-      <div className="flex-1 flex flex-col overflow-hidden mx-4">
-        <PageHeader title={title} description={description} buttons={buttons} />
+      <PageHeader title={title} description={newDescription} buttons={buttons} />
+      {loading ? (
+        <div className="flex justify-center items-center">
+          <LoadingSpinner />
+        </div>
+      ) : (
         <div className="flex-1 overflow-hidden">{children}</div>
-      </div>
+      )}
     </AuthorizeRoute>
   );
 };

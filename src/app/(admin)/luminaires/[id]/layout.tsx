@@ -1,4 +1,5 @@
-// app/luminaires/layout.tsx
+// app/luminaires/[id]/layout.tsx
+
 'use client';
 import React from 'react';
 import { useParams } from 'next/navigation';

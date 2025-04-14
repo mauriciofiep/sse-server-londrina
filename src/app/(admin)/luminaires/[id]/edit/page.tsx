@@ -1,3 +1,5 @@
+// app/(admin)/luminaires/[id]/edit/page.tsx
+
 import React from 'react';
 import EditLuminairePageClient from '../../components/EditLuminaireContent';
 

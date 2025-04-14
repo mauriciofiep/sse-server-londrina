@@ -13,9 +13,9 @@ import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { LinkAction, LinkButton } from '~/components/actions';
-import PageHeader from '~/components/PageHeader';
-import { AuthorizeRoute } from '~/components/AuthorizeRoute';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { CardFilters } from '~/components/layout/card-filters';
+import PageLayout from '~/components/layout/PageLayout';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
@@ -39,7 +39,7 @@ export default function ComponentsPage() {
     async function loadTypes() {
       const response = await listTypes();
       if (response.success && response.data) {
-        setTypes(response.data.data ?? []);
+        setTypes(response.data ?? []);
       } else {
         showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
         return;
@@ -60,9 +60,9 @@ export default function ComponentsPage() {
           per_page: perPage,
         });
         if (response.success && response.data) {
-          setComponents(response.data.data ?? []);
-          setMeta(response.data.meta ?? null);
-          setLinks(response.data.links ?? null);
+          setComponents(response.data ?? []);
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
           return;
@@ -127,92 +127,85 @@ export default function ComponentsPage() {
   ];
 
   return (
-    <AuthorizeRoute routeKey={ROUTES.COMPONENTS}>
-      <div className="mx-4 flex flex-col flex-1 min-h-0">
-        <PageHeader
-          title={'Listagem de Componentes'}
-          buttons={
-            <LinkButton
-              label="Novo Componente"
-              href={ROUTES.COMPONENTS_NEW}
-              permission="create_component"
-              icon={<CirclePlus />}
+    <PageLayout
+      routeKey={ROUTES.COMPONENTS}
+      title="Listagem de Perfis"
+      buttons={
+        <LinkButton
+          label="Novo Componente"
+          href={ROUTES.COMPONENTS_NEW}
+          permission="create_component"
+          icon={<CirclePlus />}
+        />
+      }
+    >
+      <Card className="component-card">
+        {/* Filtros */}
+        <CardFilters>
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchName">
+              Pesquisar
+            </label>
+            <Input
+              id="searchName"
+              placeholder="Pesquisar Modelo"
+              value={name}
+              onChange={(e) => {
+                setName(e.target.value);
+                setPage(1);
+              }}
             />
-          }
+          </div>
+
+          {/* Tipo do Componente */}
+          <SelectFilter
+            label="Tipo do Componente"
+            value={component_type_id}
+            onChange={(val) => {
+              setComponentTypeId(val === '0' ? '' : val);
+              setPage(1);
+            }}
+            options={[
+              { value: '0', label: 'Todos' },
+              ...types.map((p) => ({ value: p.id.toString(), label: p.name })),
+            ]}
+            defaultValue="0"
+          />
+
+          {/* Status */}
+          <SelectFilter
+            value={status}
+            onChange={(val) => {
+              setStatus(val);
+              setPage(1);
+            }}
+          />
+        </CardFilters>
+
+        {/* Espaço rolável da tabela */}
+        <DataTable<Component>
+          columns={columns}
+          data={components}
+          loading={isPending}
+          noDataMessage="Nenhum componente encontrado."
         />
 
-        {/* Card que envolve filtros, tabela e paginação */}
-        <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
-          {/* Filtros */}
-          <div className="flex flex-row space-x-4">
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1" htmlFor="searchName">
-                Pesquisar
-              </label>
-              <Input
-                id="searchName"
-                placeholder="Pesquisar Modelo"
-                value={name}
-                onChange={(e) => {
-                  setName(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            {/* Tipo do Componente */}
-            <SelectFilter
-              label="Tipo do Componente"
-              value={component_type_id}
-              onChange={(val) => {
-                setComponentTypeId(val === '0' ? '' : val);
-                setPage(1);
-              }}
-              options={[
-                { value: '0', label: 'Todos' },
-                ...types.map((p) => ({ value: p.id.toString(), label: p.name })),
-              ]}
-              defaultValue="0"
-            />
-
-            {/* Status */}
-            <SelectFilter
-              value={status}
-              onChange={(val) => {
-                setStatus(val);
+        {/* Paginação sempre visível, fora do scroll */}
+        {meta && links && (
+          <div className="mt-4">
+            <Pagination
+              meta={meta}
+              links={links}
+              perPage={perPage}
+              onPageChange={(p) => setPage(p)}
+              onPerPageChange={(pp) => {
+                setPerPage(pp);
                 setPage(1);
               }}
             />
           </div>
-
-          {/* Espaço rolável da tabela */}
-          <div className="mt-4 flex-1 overflow-auto">
-            <DataTable<Component>
-              columns={columns}
-              data={components}
-              loading={isPending}
-              noDataMessage="Nenhum componente encontrado."
-              maxHeight="100%"
-            />
-          </div>
-
-          {/* Paginação sempre visível, fora do scroll */}
-          {meta && links && (
-            <div className="mt-4">
-              <Pagination
-                meta={meta}
-                links={links}
-                perPage={perPage}
-                onPageChange={(p) => setPage(p)}
-                onPerPageChange={(pp) => {
-                  setPerPage(pp);
-                  setPage(1);
-                }}
-              />
-            </div>
-          )}
-        </Card>
-      </div>
-    </AuthorizeRoute>
+        )}
+      </Card>
+    </PageLayout>
   );
 }

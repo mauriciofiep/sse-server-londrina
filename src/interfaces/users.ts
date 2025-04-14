@@ -1,12 +1,4 @@
-import { PaginationLinks, PaginationMeta } from './pagination';
 import { Profile } from './profiles';
-
-export interface ListUsersResponseData {
-  message?: string;
-  data?: User[];
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
-}
 
 export interface User {
   id: number;
@@ -50,11 +42,6 @@ export interface UpdateUserMePayload {
   password_confirmation: string;
 }
 
-export interface UserResponse {
-  data?: User;
-  message?: string;
-}
-
 export interface EditUserPageProps {
   params: {
     id: string;
@@ -64,7 +51,7 @@ export interface EditUserPageProps {
 export interface EditUserFormProps {
   userData: User;
   profiles: Profile[];
-  read_only?: boolean; // se true, campos desabilitados e sem botão de salvar
+  read_only?: boolean;
 }
 
 export interface EditUserMeFormProps {

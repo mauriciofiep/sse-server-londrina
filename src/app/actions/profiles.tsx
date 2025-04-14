@@ -1,18 +1,17 @@
 'use server';
 
-import { ActionResult } from '~/interfaces/api';
+import { DefaultResponse } from '~/interfaces/api';
 import {
-  ListProfilesResponseData,
   GetProfilesParams,
   CreateProfilePayload,
-  UpsertProfileResponse,
   UpdateProfilePayload,
+  Profile,
 } from '~/interfaces/profiles';
 import api from '~/services/api';
 
 export async function listAction(
   params: GetProfilesParams = {},
-): Promise<ActionResult<ListProfilesResponseData>> {
+): Promise<DefaultResponse<Profile[]>> {
   const { name = '', status = '', page = 1, per_page = 10 } = params;
   const query = new URLSearchParams();
   if (name) query.set('name', name);
@@ -20,38 +19,22 @@ export async function listAction(
   query.set('page', page.toString());
   query.set('per_page', per_page.toString());
 
-  const { statusCode, data, error } = await api<ListProfilesResponseData>(
-    `/profiles?${query.toString()}`,
-    {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
+  const result = await api<Profile[]>(`/profiles?${query.toString()}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
     },
-  );
+  });
 
-  if (error) {
-    // Retorne o erro e o statusCode
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Busca bem-sucedida', statusCode, data: data };
-  } else {
-    // Captura a mensagem de erro da API
-    const errorMessage = data?.message || error || 'Falha ao buscar perfis';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }
 
 export async function storeAction(
   payload: CreateProfilePayload,
-): Promise<ActionResult<UpsertProfileResponse>> {
-  const { name, permissions } = payload;
-
-  const response = await api<UpsertProfileResponse>('/profiles/store', {
+): Promise<DefaultResponse<Profile>> {
+  const response = await api<Profile>('/profiles/store', {
     method: 'POST',
-    body: JSON.stringify({ name, permissions }),
+    body: JSON.stringify(payload),
   });
 
   if (response.error) {
@@ -63,9 +46,9 @@ export async function storeAction(
 
 export async function updateAction(
   payload: UpdateProfilePayload,
-): Promise<ActionResult<UpsertProfileResponse>> {
+): Promise<DefaultResponse<Profile>> {
   const { id, name, status, permissions } = payload;
-  const { statusCode, data, error } = await api<UpsertProfileResponse>(`/profiles/${id}`, {
+  const result = await api<Profile>(`/profiles/${id}`, {
     method: 'PUT',
     headers: {
       Accept: 'application/json',
@@ -73,40 +56,17 @@ export async function updateAction(
     body: JSON.stringify({ name, status, permissions }),
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return {
-      success: true,
-      message: data.message || 'Atualizado com sucesso',
-      statusCode,
-      data: data,
-    };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao atualizar perfil';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }
 
 // Buscar perfil pelo id
-export async function showAction(id: number): Promise<ActionResult<UpsertProfileResponse['data']>> {
-  const { statusCode, data, error } = await api<UpsertProfileResponse>(`/profiles/${id}`, {
+export async function showAction(id: number): Promise<DefaultResponse<Profile>> {
+  const result = await api<Profile>(`/profiles/${id}`, {
     method: 'GET',
     headers: {
       Accept: 'application/json',
     },
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Perfil obtido com sucesso', statusCode, data: data.data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao obter o perfil';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }

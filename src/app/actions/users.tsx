@@ -1,18 +1,10 @@
 'use server';
 
-import { ActionResult } from '~/interfaces/api';
-import {
-  ListUsersResponseData,
-  GetUsersParams,
-  CreateUserPayload,
-  UserResponse,
-  UpdateUserPayload,
-} from '~/interfaces/users';
+import { DefaultResponse } from '~/interfaces/api';
+import { GetUsersParams, CreateUserPayload, User, UpdateUserPayload } from '~/interfaces/users';
 import api from '~/services/api';
 
-export async function listAction(
-  params: GetUsersParams = {},
-): Promise<ActionResult<ListUsersResponseData>> {
+export async function listAction(params: GetUsersParams = {}): Promise<DefaultResponse<User[]>> {
   const { name = '', email = '', status = '', profile_id = 0, page = 1, per_page = 10 } = params;
   const query = new URLSearchParams();
   if (name) query.set('name', name);
@@ -22,33 +14,19 @@ export async function listAction(
   query.set('page', page.toString());
   query.set('per_page', per_page.toString());
 
-  const { statusCode, data, error } = await api<ListUsersResponseData>(
-    `/users?${query.toString()}`,
-    {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
+  const result = await api<User[]>(`/users?${query.toString()}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
     },
-  );
+  });
 
-  if (error) {
-    // Retorne o erro e o statusCode
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Busca bem-sucedida', statusCode, data: data };
-  } else {
-    // Captura a mensagem de erro da API
-    const errorMessage = data?.message || error || 'Falha ao buscar usuários';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }
 
-export async function storeAction(payload: CreateUserPayload): Promise<ActionResult<UserResponse>> {
+export async function storeAction(payload: CreateUserPayload): Promise<DefaultResponse<User>> {
   const { name, email, profile_id } = payload;
-  const { statusCode, data, error } = await api<UserResponse>('/users/store', {
+  const result = await api<User>('/users/store', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -57,24 +35,15 @@ export async function storeAction(payload: CreateUserPayload): Promise<ActionRes
     body: JSON.stringify({ name, email, profile_id }),
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 201 && data) {
-    return { success: true, message: 'Usuário criado com sucesso', statusCode, data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao criar usuário';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }
 
 export async function updateAction(
   id: number,
   payload: UpdateUserPayload,
-): Promise<ActionResult<UserResponse>> {
+): Promise<DefaultResponse<User>> {
   const { name, email, profile_id, status } = payload;
-  const { statusCode, data, error } = await api<UserResponse>(`/users/${id}`, {
+  const result = await api<User>(`/users/${id}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -83,34 +52,16 @@ export async function updateAction(
     body: JSON.stringify({ name, email, profile_id, status }),
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Usuário atualizado com sucesso', statusCode, data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao atualizar usuário';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }
 
-export async function showAction(id: number): Promise<ActionResult<UserResponse>> {
-  const { statusCode, data, error } = await api<UserResponse>(`/users/${id}`, {
+export async function showAction(id: number): Promise<DefaultResponse<User>> {
+  const result = await api<User>(`/users/${id}`, {
     method: 'GET',
     headers: {
       Accept: 'application/json',
     },
   });
 
-  if (error) {
-    return { success: false, error, statusCode };
-  }
-
-  if (statusCode === 200 && data) {
-    return { success: true, message: 'Usuário encontrado', statusCode, data: data };
-  } else {
-    const errorMessage = data?.message || error || 'Falha ao buscar usuário';
-    return { success: false, error: errorMessage, statusCode };
-  }
+  return result;
 }

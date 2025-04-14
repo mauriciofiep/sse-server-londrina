@@ -12,16 +12,12 @@ import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  // 1) Buscar usuário
   const responseUser = await getUserMeAction();
   if (!responseUser.success) {
-    // Se for 401 ou 403, redireciona
     if ([401, 403].includes(responseUser.statusCode!)) {
       redirect(ROUTES.LOGIN);
     }
-    // Senão, mostra a página de erro
-    // throw new Error(responseUser.error ?? 'Erro desconhecido ao buscar usuário');
-    //  return <div>Error: {responseUser.statusCode}</div>;
+
     return (
       <div className="flex flex-col items-center justify-center h-full">
         <h1 className="text-4xl font-semibold text-gray-800">Ops! Ocorreu um erro.</h1>
@@ -31,7 +27,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
 
   // 2) Buscar profile
-  const user = responseUser.data!.data!;
+  const user = responseUser.data!;
   const responseProfile = await getProfileAction(user.profile_id);
 
   if (!responseProfile.success) {
@@ -47,23 +43,22 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   const profile = responseProfile.data!;
 
   return (
-    <html lang="pt-BR">
-      <body className="flex h-screen overflow-hidden">
-        <ProfileProvider profile={profile}>
-          <SidebarProvider>
-            <AppSidebar />
-            <div className="flex flex-1 flex-col">
-              {/* Cabeçalho */}
-              <Header user={user} />
-              <div className="m-2">
-                <DynamicBreadcrumb />
-              </div>
-              {/* Conteúdo principal */}
-              <main className="flex-1 flex flex-col overflow-hidden">{children}</main>
-            </div>
-          </SidebarProvider>
-        </ProfileProvider>
-      </body>
-    </html>
+    <ProfileProvider profile={profile}>
+      <div className="flex h-screen overflow-hidden">
+        <SidebarProvider>
+          <AppSidebar />
+          <div className="flex flex-col w-full">
+            {/* Cabeçalho */}
+            <Header user={user} />
+
+            {/* Conteúdo principal */}
+            <main className="min-h-[calc(100vh-65px)] w-full overflow-y-auto text-[0.9rem] bg-bg-main transition-all duration-300 ease-in-out px-4 pt-2">
+              <DynamicBreadcrumb />
+              <div className="w-full max-w-full pb-3 pt-2">{children}</div>
+            </main>
+          </div>
+        </SidebarProvider>
+      </div>
+    </ProfileProvider>
   );
 }

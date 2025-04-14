@@ -50,7 +50,7 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader>
         <div className="centered-image">
-          <Image src="/images/icon.png" alt="Logo" height={50} width={50} />
+          <Image src="/images/icon.png" alt="Logo" height={38} width={38} />
         </div>
       </SidebarHeader>
       <Separator className="t-4 bg-green-600" />

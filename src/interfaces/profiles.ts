@@ -1,25 +1,8 @@
-// src/types/api.ts
-import { PaginationLinks, PaginationMeta } from './pagination';
-
-export interface ListProfilesResponseData {
-  message?: string;
-  data?: Profile[];
-  meta?: PaginationMeta;
-  links?: PaginationLinks;
-}
-
 export interface Permission {
   name: string;
   label: string;
   group: string;
   group_identifier: string;
-}
-
-export interface PermissionsResponse {
-  message?: string;
-  data?: Permission[];
-  links?: PaginationLinks;
-  meta?: PaginationMeta;
 }
 
 export interface GroupedPermission {
@@ -45,11 +28,6 @@ export interface GetProfilesParams {
 export interface CreateProfilePayload {
   name: string;
   permissions: string[];
-}
-
-export interface UpsertProfileResponse {
-  data?: Profile;
-  message?: string;
 }
 
 export interface GroupedPermissions {

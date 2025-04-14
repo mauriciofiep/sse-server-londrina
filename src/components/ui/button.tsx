@@ -20,6 +20,7 @@ const buttonVariants = cva(
           // Cor de fundo branca, borda fina verde, texto verde,
           // e hover levemente esverdeado
           'border border-green-600 bg-white text-green-600 hover:bg-green-50 hover:text-green-700 focus-visible:ring-green-300',
+        actionLink: 'text-gray-600 hover:text-gray-800',
       },
       size: {
         default: 'h-9 px-4 py-2',

@@ -23,7 +23,7 @@ export function StatusToggleField<TFieldValues extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <Label>{label}</Label>
+          <Label className="font-semibold">{label}</Label>
           <div className="mt-2 flex items-center space-x-2">
             <Toggle
               pressed={field.value === 1}
