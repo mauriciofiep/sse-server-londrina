@@ -13,6 +13,7 @@ import {
   Lock,
   Clock,
   Server,
+  Network,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -54,6 +55,12 @@ export const items: MenuItem[] = [
     url: ROUTES.LUMINAIRES,
     icon: Lightbulb,
     permission: 'view_lighting_model',
+  },
+  {
+    title: 'Gateways',
+    url: ROUTES.GATEWAYS,
+    icon: Network,
+    permission: 'view_gateway',
   },
   {
     title: 'Módulo Telegestão',

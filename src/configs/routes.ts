@@ -15,6 +15,8 @@ export type StaticRoutes = {
   COMPONENTS_NEW: string;
   LUMINAIRES: string;
   LUMINAIRES_NEW: string;
+  GATEWAYS: string;
+  GATEWAYS_NEW: string;
   MODULES: string;
   MODULES_NEW: string;
   PARAMETERS_PLATFORMA: string;
@@ -38,6 +40,8 @@ export type DynamicRoutes = {
   COMPONENTS_SHOW: (id: number | string) => string;
   LUMINAIRES_EDIT: (id: number | string) => string;
   LUMINAIRES_SHOW: (id: number | string) => string;
+  GATEWAYS_EDIT: (id: number | string) => string;
+  GATEWAYS_SHOW: (id: number | string) => string;
   MODULES_EDIT: (id: number | string) => string;
   MODULES_SHOW: (id: number | string) => string;
   OPERATION_MODES_STANDARD_EDIT: (id: number | string) => string;
@@ -64,6 +68,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   COMPONENTS_NEW: '/components/new',
   LUMINAIRES: '/luminaires',
   LUMINAIRES_NEW: '/luminaires/new',
+  GATEWAYS: '/gateways',
+  GATEWAYS_NEW: '/gateways/new',
   MODULES: '/modules',
   MODULES_NEW: '/modules/new',
   PARAMETERS_PLATFORMA: '/parameters/platform',
@@ -88,6 +94,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   COMPONENTS_SHOW: (id: number | string) => `/components/${encodeURIComponent(id)}`,
   LUMINAIRES_EDIT: (id: number | string) => `/luminaires/${encodeURIComponent(id)}/edit`,
   LUMINAIRES_SHOW: (id: number | string) => `/luminaires/${encodeURIComponent(id)}`,
+  GATEWAYS_EDIT: (id: number | string) => `/gateways/${encodeURIComponent(id)}/edit`,
+  GATEWAYS_SHOW: (id: number | string) => `/gateways/${encodeURIComponent(id)}`,
   MODULES_EDIT: (id: number | string) => `/modules/${encodeURIComponent(id)}/edit`,
   MODULES_SHOW: (id: number | string) => `/modules/${encodeURIComponent(id)}`,
   OPERATION_MODES_STANDARD_EDIT: (id: number | string) =>

@@ -140,6 +140,35 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'view_lighting_model',
     protected: true,
   },
+
+  [ROUTES.GATEWAYS]: {
+    path: ROUTES.GATEWAYS,
+    label: 'Gateways',
+    parent: ROUTES.HOME,
+    permission: 'list_gateway',
+    protected: true,
+  },
+  [ROUTES.GATEWAYS_NEW]: {
+    path: ROUTES.GATEWAYS_NEW,
+    label: 'Novo Gateway',
+    parent: ROUTES.GATEWAYS,
+    permission: 'create_gateway',
+    protected: true,
+  },
+  '/gateways/:id/edit': {
+    path: '/gateways/:id/edit',
+    label: 'Editar Gateway',
+    parent: ROUTES.GATEWAYS,
+    permission: 'edit_gateway',
+    protected: true,
+  },
+  '/gateways/:id': {
+    path: '/gateways/:id',
+    label: 'Visualizar Gateway',
+    parent: ROUTES.GATEWAYS,
+    permission: 'view_gateway',
+    protected: true,
+  },
   [ROUTES.MODULES]: {
     path: ROUTES.MODULES,
     label: 'Módulo Telegestão',
