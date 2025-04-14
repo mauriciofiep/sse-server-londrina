@@ -6,7 +6,7 @@ import { BuildUrlParams } from '~/misc/build-url-params';
 // import api from '~/services/api';
 
 export async function getGatewaysAction(
-  params: GatewayFiltersProps = {},
+  params: GatewayFiltersProps = { page: 1, per_page: 10 },
 ): Promise<DefaultResponse<Gateway[]>> {
   const query = BuildUrlParams({ ...params });
   console.log(query);

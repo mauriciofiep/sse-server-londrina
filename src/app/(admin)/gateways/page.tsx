@@ -17,7 +17,7 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { Gateway, GatewayFiltersProps } from '~/interfaces/gateways';
 import { getGatewaysAction } from '~/app/actions/gateways';
 import { Authorize } from '~/components/Authorize';
-import { Badge, BadgeCase } from '~/components/badge';
+import { BadgeCase } from '~/components/badge';
 
 export default function GatewayPage() {
   const [gateways, setGateways] = useState<Gateway[]>([]);
