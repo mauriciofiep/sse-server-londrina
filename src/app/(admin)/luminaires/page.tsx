@@ -11,12 +11,12 @@ import { listAction as getLuminairesAction } from '~/app/actions/luminaires';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Luminaire } from '~/interfaces/luminaires';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
+import { BadgeCase } from '~/components/badge';
 
 export default function LuminairesPage() {
   const [model, setModel] = useState('');
@@ -87,14 +87,15 @@ export default function LuminairesPage() {
       key: 'status',
       header: 'Status',
       width: 'w-[100px]',
-      render: (luminaire) => {
-        const label = getStatusLabel(luminaire.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      render: (luminaire) => (
+        <BadgeCase
+          value={luminaire.status}
+          cases={{
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'warning' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',
@@ -146,7 +147,7 @@ export default function LuminairesPage() {
               value={model}
               onChange={(e) => {
                 setModel(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>
