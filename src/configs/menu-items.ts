@@ -13,6 +13,7 @@ import {
   Lock,
   Clock,
   Server,
+  TriangleAlert,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -105,5 +106,11 @@ export const items: MenuItem[] = [
     title: 'Mapa',
     url: ROUTES.MAP,
     icon: Map,
+  },
+  {
+    title: 'Alertas',
+    url: ROUTES.ALERTS,
+    icon: TriangleAlert,
+    permission: 'view_alert',
   },
 ];
