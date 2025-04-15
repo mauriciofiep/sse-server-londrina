@@ -12,13 +12,13 @@ import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { User } from '~/interfaces/users';
 import { Profile } from '~/interfaces/profiles';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { LinkAction, LinkButton } from '~/components/actions';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
+import { BadgeCase } from '~/components/badge';
 
 export default function UsersPage() {
   const [name, setNameEmail] = useState('');
@@ -36,10 +36,9 @@ export default function UsersPage() {
 
   const [isPending, startTransition] = useTransition();
 
-  // Carregar perfis para o select
   useEffect(() => {
     async function loadProfiles() {
-      const response = await getProfilesAction({ per_page: 100, page: 1 }); // Ajuste se necessário
+      const response = await getProfilesAction({ per_page: 100, page: 1 });
       if (response.success && response.data) {
         setProfiles(response.data);
       } else {
@@ -51,7 +50,6 @@ export default function UsersPage() {
     loadProfiles();
   }, [showError]);
 
-  // Carrega a lista de usuários
   useEffect(() => {
     startTransition(async () => {
       try {
@@ -80,7 +78,6 @@ export default function UsersPage() {
     });
   }, [name, status, email, profile_id, perPage, page, showError]);
 
-  // Defina as colunas para o DataTable
   const columns: Column<User>[] = [
     {
       key: 'nome',
@@ -98,20 +95,21 @@ export default function UsersPage() {
       key: 'perfil',
       header: 'Perfil',
       width: 'w-[100px]',
-      render: (user) => user.profile, // Assumindo que user.profile contém o nome do perfil
+      render: (user) => user.profile,
     },
     {
       key: 'status',
       header: 'Status',
       width: 'w-[100px]',
-      render: (user) => {
-        const label = getStatusLabel(user.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      render: (user) => (
+        <BadgeCase
+          value={user.status}
+          cases={{
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'warning' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',
@@ -163,7 +161,7 @@ export default function UsersPage() {
               value={name}
               onChange={(e) => {
                 setNameEmail(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>
@@ -178,7 +176,7 @@ export default function UsersPage() {
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>
@@ -203,7 +201,7 @@ export default function UsersPage() {
             value={status}
             onChange={(val) => {
               setStatus(val);
-              setPage(1); // Resetar para a página 1
+              setPage(1);
             }}
           />
         </CardFilters>
@@ -226,7 +224,7 @@ export default function UsersPage() {
               onPageChange={(p) => setPage(p)}
               onPerPageChange={(pp) => {
                 setPerPage(pp);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>

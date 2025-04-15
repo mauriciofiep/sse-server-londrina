@@ -121,7 +121,7 @@ export default function ModulesPage() {
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[150px]',
       className: 'text-center',
       render: (item) => {
         return (
@@ -216,11 +216,6 @@ export default function ModulesPage() {
           </div>
 
           {/* Filtro de Status */}
-          {/* 
-            Inativo (I): 0
-            Executado (N): 3
-            Não executado (E):  2
-          */}
           <SelectFilter
             value={filters?.status ?? ''}
             onChange={(val) => {

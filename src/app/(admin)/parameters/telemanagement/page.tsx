@@ -6,7 +6,6 @@ import { useEffect, useState, useTransition } from 'react';
 import { Card, Input } from '@/components/ui';
 import { Pagination } from '~/components/Pagination';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { DataTable, Column } from '~/components/DataTable';
 import { LinkAction, LinkButton } from '~/components/actions';
@@ -16,6 +15,7 @@ import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 import { SelectFilter } from '~/components/SelectFilter';
 import { getTelemanagementsAction } from '~/app/actions/telemanagement-parameters';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { BadgeCase } from '~/components/badge';
 
 interface FiltersProps {
   status: string;
@@ -63,21 +63,21 @@ export default function TelemanagementPage() {
     {
       key: 'description',
       header: 'Descrição',
-      width: 'w-[200px]',
       render: (telemanagement) => telemanagement.description,
     },
     {
       key: 'status',
       header: 'Status',
       width: 'w-[100px]',
-      render: (telemanagement) => {
-        const label = getStatusLabel(telemanagement.status!);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      render: (telemanagement) => (
+        <BadgeCase
+          value={telemanagement.status as number}
+          cases={{
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'warning' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',

@@ -9,13 +9,13 @@ import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Component, ComponentType } from '~/interfaces/components';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { LinkAction, LinkButton } from '~/components/actions';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
+import { BadgeCase } from '~/components/badge';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
@@ -93,14 +93,15 @@ export default function ComponentsPage() {
       key: 'status',
       header: 'Status',
       width: 'w-[100px]',
-      render: (component) => {
-        const label = getStatusLabel(component.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      render: (component) => (
+        <BadgeCase
+          value={component.status}
+          cases={{
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'warning' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',
