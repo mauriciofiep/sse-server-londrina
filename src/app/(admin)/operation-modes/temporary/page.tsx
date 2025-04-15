@@ -23,8 +23,8 @@ import {
   listTemporaryAction,
 } from '~/app/actions/operation-modes-temporary';
 import { format } from 'date-fns';
-import { Badge } from '~/components/ui/badge';
 import { FaRegTrashCan } from 'react-icons/fa6';
+import { BadgeCase } from '~/components/badge';
 
 export default function ModulesPage() {
   const { showError, showSuccess, showConfirmation } = useMessageDialog();
@@ -121,20 +121,18 @@ export default function ModulesPage() {
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[118px]',
       className: 'text-center',
-      render: (item) => {
-        const statusMap: {
-          [key: number]: { label: string; variant: 'danger' | 'warning' | 'success' };
-        } = {
-          0: { label: 'Inativo', variant: 'danger' },
-          2: { label: 'Não executado', variant: 'warning' },
-          3: { label: 'Executado', variant: 'success' },
-        };
-        const status = statusMap[item?.status];
-
-        return <Badge variant={status.variant}>{status.label}</Badge>;
-      },
+      render: (item) => (
+        <BadgeCase
+          value={item.status}
+          cases={{
+            0: { label: 'Inativo', variant: 'danger' },
+            2: { label: 'Não executado', variant: 'warning' },
+            3: { label: 'Executado', variant: 'primary' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',
@@ -195,11 +193,6 @@ export default function ModulesPage() {
           </div>
 
           {/* Filtro de Status */}
-          {/* 
-            Inativo (I): 0
-            Executado (N): 3
-            Não executado (E):  2
-          */}
           <SelectFilter
             value={filters?.status ?? ''}
             onChange={(val) => {
