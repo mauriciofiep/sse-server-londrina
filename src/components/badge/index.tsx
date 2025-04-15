@@ -1,4 +1,11 @@
-type Variant = 'primary' | 'secondary' | 'success' | 'danger' | 'warning';
+type Variant =
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'danger'
+  | 'warning'
+  | 'textSuccess'
+  | 'textDanger';
 
 type Rounded = 'none' | 'sm' | 'md' | 'lg' | 'full';
 
@@ -26,6 +33,8 @@ export const Badge = ({
     danger:
       'border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80',
     warning: 'border-transparent bg-yellow-300 text-yellow-700 shadow hover:bg-yellow-400',
+    textSuccess: 'text-green-600 font-semibold border-none',
+    textDanger: 'text-red-600 font-semibold border-none',
   };
 
   const roundedClasses = {

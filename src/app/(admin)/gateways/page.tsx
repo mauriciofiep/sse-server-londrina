@@ -18,14 +18,18 @@ import { Gateway, GatewayFiltersProps } from '~/interfaces/gateways';
 import { getGatewaysAction } from '~/app/actions/gateways';
 import { Authorize } from '~/components/Authorize';
 import { BadgeCase } from '~/components/badge';
+import { formatMacAddress } from '~/misc/format';
 
 export default function GatewayPage() {
   const [gateways, setGateways] = useState<Gateway[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
   const [filters, setFilters] = useState<GatewayFiltersProps>({
-    search: '',
+    mac: '',
+    tag: '',
+    address: '',
     status: '',
+    linked: '',
     page: 1,
     per_page: 10,
   });
@@ -57,21 +61,37 @@ export default function GatewayPage() {
   // Defina as colunas para o DataTable
   const columns: Column<Gateway>[] = [
     {
-      key: 'code',
+      key: 'mac',
       header: 'Código (Endereço MAC)',
       width: 'w-[200px]',
-      render: (item) => item.code,
+      render: (item) => formatMacAddress(item.mac),
     },
     {
       key: 'location',
       header: 'Localização',
-      render: (item) => `AV DEZ DE DEZEMBRO - SUL - ${item.public_lighting_point.tag}...`,
+      width: 'w-[400px]',
+      render: (item) => {
+        const lastPublicLightingPoint = item.public_lighting_points.at(-1);
+        if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
+          const publicPlace = lastPublicLightingPoint.public_place ?? '';
+          const number = lastPublicLightingPoint.number ?? '';
+          const neighborhood = lastPublicLightingPoint.neighborhood ?? '';
+          return `${publicPlace} - ${number} - ${neighborhood}`;
+        }
+        return '';
+      },
     },
     {
       key: 'public_lighting_point',
       header: 'Ponto IP Vinculado',
       width: 'w-[100px]',
-      render: (item) => item.public_lighting_point.code,
+      render: (item) => {
+        const lastPublicLightingPoint = item.public_lighting_points.at(-1);
+        if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
+          return lastPublicLightingPoint.tag ?? '';
+        }
+        return '';
+      },
     },
     {
       key: 'status',
@@ -81,8 +101,8 @@ export default function GatewayPage() {
         <BadgeCase
           value={item.status}
           cases={{
-            1: { label: 'Ativo', variant: 'success' },
-            0: { label: 'Inativo', variant: 'danger' },
+            1: { label: 'Ativo', variant: 'textSuccess' },
+            0: { label: 'Inativo', variant: 'textDanger' },
           }}
           rounded="md"
         />
@@ -118,7 +138,7 @@ export default function GatewayPage() {
   return (
     <PageLayout
       routeKey={ROUTES.GATEWAYS}
-      title="Listagem de configurações de Gateways"
+      title="Listagem de Gateways"
       buttons={
         <div className="flex gap-2">
           <Authorize permission={'export_edit_gateway'}>
@@ -139,20 +159,58 @@ export default function GatewayPage() {
     >
       <Card className="component-card">
         {/* Filtros */}
-        <CardFilters>
-          {/* Filtro descrição */}
+        <CardFilters breakpoint="lg">
+          {/* Filtro mac */}
           <div className="flex-1">
-            <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="searchName">
-              Pesquisar
+            <label className="block text-sm font-medium mb-1 tex-nowrap" htmlFor="searchMac">
+              Pesquisar Código do Gateway
             </label>
             <Input
-              id="search"
-              placeholder="código do gateway, Código do ponto IP ou Endereço"
-              value={filters?.search}
+              id="searchMac"
+              placeholder="Pesquisar MAC"
+              value={filters?.mac}
               onChange={(e) => {
                 setFilters((prev) => ({
                   ...prev,
-                  search: e.target.value,
+                  mac: e.target.value,
+                  page: 1,
+                }));
+              }}
+            />
+          </div>
+
+          {/* Filtro Endereço */}
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchAddress">
+              Pesquisar Endereço
+            </label>
+            <Input
+              id="searchAddress"
+              placeholder="Pesquisar Endereço"
+              value={filters?.address}
+              onChange={(e) => {
+                setFilters((prev) => ({
+                  ...prev,
+                  address: e.target.value,
+                  page: 1,
+                }));
+              }}
+            />
+          </div>
+
+          {/* Filtro Ponto IP */}
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="searchTag">
+              Pesquisar Ponto IP
+            </label>
+            <Input
+              id="searchTag"
+              placeholder="Pesquisar IP"
+              value={filters?.tag}
+              onChange={(e) => {
+                setFilters((prev) => ({
+                  ...prev,
+                  tag: e.target.value,
                   page: 1,
                 }));
               }}
@@ -162,25 +220,6 @@ export default function GatewayPage() {
           {/* Filtro de Status */}
           <SelectFilter
             value={filters?.status ?? ''}
-            onChange={(val) => {
-              setFilters((prev) => ({
-                ...prev,
-                status: val,
-                page: 1,
-              }));
-            }}
-          />
-
-          {/* Filtro de Status */}
-          <SelectFilter
-            placeholder="Pontos ip"
-            value={filters?.status ?? ''}
-            options={[
-              { value: '00', label: 'Todos' },
-              { value: '1', label: 'Ponto 1' },
-              { value: '2', label: 'Ponto 2' },
-            ]}
-            defaultValue="00"
             onChange={(val) => {
               setFilters((prev) => ({
                 ...prev,

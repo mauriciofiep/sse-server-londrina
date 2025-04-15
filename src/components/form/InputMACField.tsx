@@ -67,7 +67,7 @@ export function InputMACField({ value = '', onChange, disabled = false }: InputM
   return (
     <InputOTP value={rawValue} maxLength={12} onChange={handleChange} disabled={disabled}>
       {/* Você pode agrupar e inserir Label ":" manualmente */}
-      <div className="flex items-center space-x-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2 w-full">
         {/* Grupo 1 */}
         <InputOTPGroup>
           <InputOTPSlot index={0} />

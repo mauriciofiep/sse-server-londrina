@@ -1,9 +1,10 @@
 'use client';
+
 import React from 'react';
 import { useParams } from 'next/navigation';
-import { TelemanagementPageProvider } from '../contexts/TelemanagementPageContext';
+import { GatewayPageProvider } from '../contexts/GatewayPageContext';
 
-export default function ProfilesLayout({ children }: { children: React.ReactNode }) {
+export default function GatewaysLayout({ children }: { children: React.ReactNode }) {
   const params = useParams() as { id?: string };
   const id = params.id ? parseInt(params.id, 10) : 0;
 
@@ -11,5 +12,5 @@ export default function ProfilesLayout({ children }: { children: React.ReactNode
     return <>{children}</>;
   }
 
-  return <TelemanagementPageProvider id={id}>{children}</TelemanagementPageProvider>;
+  return <GatewayPageProvider id={id}>{children}</GatewayPageProvider>;
 }

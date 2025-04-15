@@ -1,17 +1,13 @@
-'use client';
+// app/(admin)/components/new/page.tsx
 
-import { ROUTES } from '~/configs/routes';
 import PageLayout from '~/components/layout/PageLayout';
-import { TelemanagementForm } from '../components/Telemanagement-form';
-import { CreateTelemanagementSchema } from '~/validations/telemanagement-parameters';
+import { ROUTES } from '~/configs/routes';
+import { NewGatewayForm } from '../components/NewGatewayForm';
 
-export default function NewTelemanagementPage() {
+export default async function NewModulePage() {
   return (
-    <PageLayout
-      routeKey={ROUTES.PARAMETERS_TELEMANAGEMENT_NEW}
-      title="Nova Configuração Parâmetro de Telegestão"
-    >
-      <TelemanagementForm schema={CreateTelemanagementSchema} />
+    <PageLayout routeKey={ROUTES.GATEWAYS_NEW} title="Cadastro de Gateway">
+      <NewGatewayForm />
     </PageLayout>
   );
 }
