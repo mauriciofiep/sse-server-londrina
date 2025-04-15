@@ -17,6 +17,7 @@ import { SelectFilter } from '~/components/SelectFilter';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { AlertProps, AlertFiltersProps } from '~/interfaces/alerts';
 import { getAlertsAction } from '~/app/actions/alerts';
+import { BadgeCase } from '~/components/badge';
 
 export default function AlertPage() {
   const [alerts, setAlerts] = useState<AlertProps[]>([]);
@@ -68,14 +69,15 @@ export default function AlertPage() {
       key: 'status',
       header: 'Status',
       width: 'w-[100px]',
-      render: (telemanagement) => {
-        const label = getStatusLabel(telemanagement.status!);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      render: (item) => (
+        <BadgeCase
+          value={item.status as number}
+          cases={{
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'danger' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',
@@ -85,7 +87,7 @@ export default function AlertPage() {
         <div className="text-right">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
-              href={ROUTES.ALERTS_SHOW(item.id!)}
+              href={ROUTES.ALERTS_SHOW(item?.id as number)}
               permission="view_alert"
               icon={<Eye className="cursor-pointer" />}
             />
@@ -131,6 +133,49 @@ export default function AlertPage() {
               }));
             }}
           />
+          <div className="flex flex-col sm:flex-row gap-4">
+            {/* Data Inicial */}
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="startDate">
+                Data Inicial
+              </label>
+              <Input
+                id="startDate"
+                placeholder="Data Inicial"
+                type="date"
+                value={filters?.date_turn_on}
+                onChange={(e) => {
+                  setFilters((prev) => ({
+                    ...prev,
+                    date_turn_on: e.target.value,
+                    page: 1,
+                  }));
+                }}
+                className="w-[150px]"
+              />
+            </div>
+
+            {/* Data Final */}
+            <div className="flex-1">
+              <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="endDate">
+                Data Final
+              </label>
+              <Input
+                id="endDate"
+                placeholder="Data Final"
+                type="date"
+                value={filters?.date_turn_off}
+                onChange={(e) => {
+                  setFilters((prev) => ({
+                    ...prev,
+                    date_turn_off: e.target.value,
+                    page: 1,
+                  }));
+                }}
+                className="w-[150px]"
+              />
+            </div>
+          </div>
         </CardFilters>
 
         {/* Área rolável da tabela */}
@@ -147,7 +192,7 @@ export default function AlertPage() {
             <Pagination
               meta={meta}
               links={links}
-              perPage={filters.per_page}
+              perPage={filters.per_page as number}
               onPageChange={(p) =>
                 setFilters((prev) => ({
                   ...prev,
