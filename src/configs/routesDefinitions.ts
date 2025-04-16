@@ -260,4 +260,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     protected: true,
   },
   [ROUTES.MAP]: { path: ROUTES.MAP, label: 'Mapa', parent: ROUTES.HOME },
+  [ROUTES.OCCURRENCES]: {
+    path: ROUTES.OCCURRENCES,
+    label: 'Ocorrências',
+    parent: ROUTES.HOME,
+    permission: 'list_occurrences',
+    protected: true,
+  },
+  '/occurrences/:id': {
+    path: '/occurrences/:id',
+    label: 'Visualizar Ocorrências',
+    parent: ROUTES.OCCURRENCES,
+    permission: 'view_occurrences',
+    protected: true,
+  },
 };
