@@ -35,7 +35,7 @@ interface RemoteManagementModuleProps {
 
 interface GatewayProps {
   id: number | null;
-  code: string | null;
+  mac: string | null;
 }
 
 interface TelemetryProps {
@@ -62,7 +62,7 @@ export interface OccurrenceProps {
   date_time_sending_exati: string;
   date_time_closing: string;
   source: string;
-  public_lighting_point: PublicLightingPointProps[];
+  public_lighting_point: PublicLightingPointProps;
   luminaire_model: LuminaireModelProps;
   remote_management_module: RemoteManagementModuleProps;
   gateway: GatewayProps;

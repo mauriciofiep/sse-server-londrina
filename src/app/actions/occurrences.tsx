@@ -10,7 +10,7 @@ const BASE_URL = '/occurrences';
 export async function listOccurrenceAction(
   params: OccurrenceFiltersProps = {},
 ): Promise<DefaultResponse<OccurrenceProps[]>> {
-  const query = BuildUrlParams({ ...params });
+  const query = BuildUrlParams({ page: 1, per_page: 10, ...params });
 
   const result = await api<OccurrenceProps[]>(`${BASE_URL}?${query}`, {
     method: 'GET',

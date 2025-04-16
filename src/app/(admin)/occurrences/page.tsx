@@ -87,14 +87,14 @@ export default function OccurrencesPage() {
       render: (item) => item.type,
     },
     {
-      key: 'gateway',
-      header: 'Ponto Ip',
+      key: 'public_lighting_point',
+      header: 'Etiqueta do ponto IP',
       className: 'text-center',
-      render: (item) => <div className="text-center">{item.gateway.code}</div>,
+      render: (item) => <div className="text-center">{item.public_lighting_point.tag}</div>,
     },
 
     {
-      key: 'id',
+      key: 'gateway',
       header: 'Mac do dispositivo',
       className: 'text-center',
       render: (item) => item.gateway.mac ?? item.remote_management_module.mac,
