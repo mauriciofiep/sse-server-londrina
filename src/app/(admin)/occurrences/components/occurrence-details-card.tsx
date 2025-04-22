@@ -26,7 +26,7 @@ const OccurrenceDetailsCard = ({ occurrence, className }: OccurrenceDetailsCardP
         </div>
         <div>
           <span className="font-semibold">Direção: </span>
-          {occurrence?.public_lighting_point?.pivot?.direction ?? '--'}
+          {occurrence?.luminaire_model?.direction ?? '--'}
         </div>
         <div>
           <span className="font-semibold">Tensão: </span>

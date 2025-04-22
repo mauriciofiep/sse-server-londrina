@@ -27,6 +27,7 @@ export interface PublicLightingPointProps {
 interface LuminaireModelProps {
   id: number | null;
   model: string | null;
+  direction: string | null;
 }
 
 interface RemoteManagementModuleProps {

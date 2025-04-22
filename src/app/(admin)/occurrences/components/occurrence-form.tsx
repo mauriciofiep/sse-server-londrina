@@ -24,10 +24,8 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
   useEffect(() => {
     startTransition(async () => {
       try {
-        const response = await showOccurrenceHistoryAction(filters);
+        const response = await showOccurrenceHistoryAction(occurrence.id, filters);
         if (response.success) {
-          // setMeta(response.meta ?? null);
-          // setLinks(response.links ?? null);
           setOccurrenceHistory(response.data ?? []);
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
@@ -39,7 +37,7 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
         return;
       }
     });
-  }, [showError, filters]);
+  }, [showError, filters, occurrence]);
 
   return (
     <Card className="p-4">

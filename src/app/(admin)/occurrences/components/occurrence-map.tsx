@@ -1,10 +1,12 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L, { LatLngExpression } from 'leaflet';
 import { calculateCenter } from '~/misc/map-utils';
 import { PublicLightingPointProps } from '~/interfaces/occurrences';
 import FitBounds from '~/components/map/fit-bounds';
+
+const fillBlueOptions = { fillColor: 'red', color: 'red' };
 
 // Configuração do ícone
 L.Icon.Default.mergeOptions({
@@ -51,6 +53,7 @@ const OccurrenceMap = ({ lightingPoint }: { lightingPoint?: PublicLightingPointP
           <Popup>{marker.popup}</Popup>
         </Marker>
       ))}
+      <Circle center={defaultPosition} pathOptions={fillBlueOptions} radius={20} />
     </MapContainer>
   );
 };

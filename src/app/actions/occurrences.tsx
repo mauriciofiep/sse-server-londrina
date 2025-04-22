@@ -38,11 +38,12 @@ export async function showOccurrenceAction(id: number): Promise<DefaultResponse<
 }
 
 export async function showOccurrenceHistoryAction(
+  occurrence_id: number,
   params: OccurrenceHistoryFilterProps,
 ): Promise<DefaultResponse<OccurrenceProps[]>> {
   const query = BuildUrlParams({ ...params });
 
-  const result = await api<OccurrenceProps[]>(`${BASE_URL}/history?${query}`, {
+  const result = await api<OccurrenceProps[]>(`${BASE_URL}/${occurrence_id}/history?${query}`, {
     method: 'GET',
     headers: {
       Accept: 'application/json',
