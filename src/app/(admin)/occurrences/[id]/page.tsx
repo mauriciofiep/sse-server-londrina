@@ -6,7 +6,7 @@ import { ROUTES } from '~/configs/routes';
 import { useOccurrencePage } from '../contexts/OccurrencePageContext';
 import { OccurrenceForm } from '../components/occurrence-form';
 
-export default function ViewProfilePage() {
+export default function ViewOccurrencePage() {
   const { occurrence } = useOccurrencePage();
   return (
     <PageLayout

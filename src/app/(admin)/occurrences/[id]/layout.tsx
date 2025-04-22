@@ -4,7 +4,7 @@ import React, { ReactNode } from 'react';
 import { useParams } from 'next/navigation';
 import { OccurrencePageProvider } from '../contexts/OccurrencePageContext';
 
-export default function ModulesLayout({ children }: { children: ReactNode }) {
+export default function OccurrenceLayout({ children }: { children: ReactNode }) {
   const params = useParams() as { id?: string };
   const occurrence_id = params.id ? parseInt(params.id, 10) : 0;
 
