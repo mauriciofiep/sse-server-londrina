@@ -13,13 +13,9 @@ import { DataTable, Column } from '~/components/DataTable';
 import PageLayout from '~/components/layout/PageLayout';
 import { CardFilters } from '~/components/layout/card-filters';
 import { BadgeCase } from '~/components/badge';
-import {
-  OccurrenceFiltersProps,
-  OccurrenceProps,
-  OccurrenceStatusOption,
-  OccurrenceTypeOption,
-} from '~/interfaces/occurrences';
+import { OccurrenceFiltersProps, OccurrenceProps } from '~/interfaces/occurrences';
 import { listOccurrenceAction } from '~/app/actions/occurrences';
+import { getOccurrenceLabel, SelectStatusOption, SelectTypeOption } from './helpers/select-options';
 
 export default function OccurrencesPage() {
   const { showError } = useMessageDialog();
@@ -31,20 +27,6 @@ export default function OccurrencesPage() {
   const [occurrences, setOccurrences] = useState<OccurrenceProps[]>([]);
 
   const [isPending, startTransition] = useTransition();
-
-  const SelectTypeOption: OccurrenceTypeOption[] = [
-    { label: 'Luminária Ligada', value: 'L' },
-    { label: 'Luminária Desligada', value: 'D' },
-    { label: 'Módulo de telegestão sem comunicação', value: 'T' },
-    { label: 'Gateway sem comunicação', value: 'G' },
-  ];
-
-  const SelectStatusOption: OccurrenceStatusOption[] = [
-    { label: 'Não enviada', value: '0' },
-    { label: 'Aberta', value: '1' },
-    { label: 'Fechada', value: '2' },
-    { label: 'Cancelada', value: '3' },
-  ];
 
   // Carrega a lista
   useEffect(() => {
@@ -84,7 +66,7 @@ export default function OccurrencesPage() {
     {
       key: 'type',
       header: 'Tipo',
-      render: (item) => item.type,
+      render: (item) => <div className="text-nowrap">{getOccurrenceLabel(item.type)}</div>,
     },
     {
       key: 'public_lighting_point',
@@ -102,7 +84,7 @@ export default function OccurrencesPage() {
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[90px]',
+      width: 'w-[120px]',
       className: 'text-center',
       render: (item) => (
         <div className="flex items-center justify-center">
@@ -162,6 +144,7 @@ export default function OccurrencesPage() {
 
           {/* Filtro de Status */}
           <SelectFilter
+            label="Tipo"
             value={filters?.type ?? ''}
             onChange={(val) => {
               setFilters((prev) => ({
@@ -176,11 +159,11 @@ export default function OccurrencesPage() {
 
           {/* Filtro de Modo de Operação */}
           <SelectFilter
-            value={filters?.type ?? ''}
+            value={filters?.status ?? ''}
             onChange={(val) => {
               setFilters((prev) => ({
                 ...prev,
-                type: val,
+                status: val,
                 page: 1,
               }));
             }}

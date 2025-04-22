@@ -1,6 +1,7 @@
 import { DefaultFiltersProps } from './default-filters-props';
+import { DefaultFormProps } from './default-form-props';
 
-interface PublicLightingPointProps {
+export interface PublicLightingPointProps {
   id: number;
   group_id: number;
   citie_id: number;
@@ -53,6 +54,14 @@ interface TelemetryProps {
  */
 type OccurrenceStatus = 0 | 1 | 2 | 3;
 
+interface modulesWithOccurrences {
+  id: number;
+  mac: string;
+}
+interface luminairesWithOccurrences {
+  id: number;
+  model: string;
+}
 export interface OccurrenceProps {
   id: number;
   type: string;
@@ -67,6 +76,8 @@ export interface OccurrenceProps {
   remote_management_module: RemoteManagementModuleProps;
   gateway: GatewayProps;
   telemetry: TelemetryProps;
+  modulesWithOccurrences: modulesWithOccurrences[];
+  luminairesWithOccurrences: luminairesWithOccurrences[];
 }
 
 export interface OccurrenceFiltersProps extends DefaultFiltersProps {
@@ -77,6 +88,11 @@ export interface OccurrenceFiltersProps extends DefaultFiltersProps {
   end_date?: string;
 }
 
+export interface OccurrenceHistoryFilterProps {
+  remote_management_module: string;
+  luminaire_model: string;
+}
+
 export interface OccurrenceTypeOption {
   label: string;
   value: 'L' | 'D' | 'T' | 'G';
@@ -85,4 +101,17 @@ export interface OccurrenceTypeOption {
 export interface OccurrenceStatusOption {
   label: string;
   value: `${OccurrenceStatus}`;
+}
+
+// Context
+export interface OccurrencePageContextType {
+  occurrence: OccurrenceProps | null;
+  loading: boolean;
+  error: string | null;
+  refresh: () => void;
+  setData: (occurrence: OccurrenceProps) => void;
+}
+
+export interface OccurrenceFormProps extends DefaultFormProps {
+  occurrence?: OccurrenceProps;
 }
