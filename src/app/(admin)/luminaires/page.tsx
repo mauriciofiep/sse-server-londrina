@@ -91,8 +91,8 @@ export default function LuminairesPage() {
         <BadgeCase
           value={luminaire.status}
           cases={{
-            Ativo: { label: 'Ativo', variant: 'primary' },
-            Inat: { label: 'Inativo', variant: 'warning' },
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'warning' },
           }}
         />
       ),
