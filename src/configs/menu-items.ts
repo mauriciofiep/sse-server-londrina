@@ -14,6 +14,7 @@ import {
   Clock,
   Server,
   Network,
+  Zap,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -112,5 +113,11 @@ export const items: MenuItem[] = [
     title: 'Mapa',
     url: ROUTES.MAP,
     icon: Map,
+  },
+  {
+    title: 'Ocorências',
+    url: ROUTES.OCCURRENCES,
+    icon: Zap,
+    permission: 'view_occurrences',
   },
 ];

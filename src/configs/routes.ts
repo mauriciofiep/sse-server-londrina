@@ -26,6 +26,7 @@ export type StaticRoutes = {
   OPERATION_MODES_STANDARD_NEW: string;
   OPERATION_MODES_TEMPORARY: string;
   OPERATION_MODES_TEMPORARY_NEW: string;
+  OCCURRENCES: string;
 };
 
 export type DynamicRoutes = {
@@ -50,6 +51,7 @@ export type DynamicRoutes = {
   OPERATION_MODES_TEMPORARY_SHOW: (id: number | string) => string;
   PARAMETERS_TELEMANAGEMENT_EDIT: (id: number | string) => string;
   PARAMETERS_TELEMANAGEMENT_SHOW: (id: number | string) => string;
+  OCCURRENCES_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -79,6 +81,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   OPERATION_MODES_STANDARD_NEW: '/operation-modes/standard/new',
   OPERATION_MODES_TEMPORARY: '/operation-modes/temporary',
   OPERATION_MODES_TEMPORARY_NEW: '/operation-modes/temporary/new',
+  OCCURRENCES: '/occurrences',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -110,4 +113,5 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
     `/parameters/telemanagement/${encodeURIComponent(id)}/edit`,
   PARAMETERS_TELEMANAGEMENT_SHOW: (id: number | string) =>
     `/parameters/telemanagement/${encodeURIComponent(id)}`,
+  OCCURRENCES_SHOW: (id: number | string) => `/occurrences/${encodeURIComponent(id)}`,
 };

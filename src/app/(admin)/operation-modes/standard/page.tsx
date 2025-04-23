@@ -11,12 +11,12 @@ import { listAction as getOperationModesAction } from '~/app/actions/operation-m
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { OperationMode } from '~/interfaces/operation-modes';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { DataTable, Column } from '~/components/DataTable';
 import PageLayout from '~/components/layout/PageLayout';
 import { CardFilters } from '~/components/layout/card-filters';
+import { BadgeCase } from '~/components/badge';
 
 export default function OperationModesPage() {
   const [description, setDescription] = useState('');
@@ -70,14 +70,15 @@ export default function OperationModesPage() {
       key: 'status',
       header: 'Status',
       width: 'w-[100px]',
-      render: (operation_mode_standard) => {
-        const label = getStatusLabel(operation_mode_standard.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      render: (operation_mode_standard) => (
+        <BadgeCase
+          value={operation_mode_standard.status}
+          cases={{
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'danger' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',
@@ -130,7 +131,7 @@ export default function OperationModesPage() {
               value={description}
               onChange={(e) => {
                 setDescription(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>
