@@ -47,7 +47,11 @@ const TemporaryMap = ({ lightingPoints }: { lightingPoints: LightingPoint[] }) =
   const defaultPosition: LatLngExpression = calculateCenter(markers);
 
   return (
-    <MapContainer center={defaultPosition} className="h-full w-full" style={{ minHeight: '400px' }}>
+    <MapContainer
+      center={defaultPosition}
+      className="h-full w-full relative z-10"
+      style={{ minHeight: '400px' }}
+    >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"

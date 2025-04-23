@@ -107,7 +107,7 @@ export default function TemporaryModuleForm({
     }
 
     startTransition(async () => {
-      const { selected_module_ids, ...rest } = values;
+      const { selected_module_ids, date_turn_on, date_turn_off, ...rest } = values;
 
       /**
        * Obtém os IDs dos módulos de telegestão associados a pontos de
@@ -119,6 +119,8 @@ export default function TemporaryModuleForm({
 
       const payload: UpdateModeTemporaryPayload = {
         ...rest,
+        date_turn_on: format(date_turn_on, 'yyyy-MM-dd'),
+        date_turn_off: format(date_turn_off, 'yyyy-MM-dd'),
         remote_management_modules_public_lighting_points: [
           ...single_module_ids,
           ...selected_module_ids,
@@ -139,7 +141,7 @@ export default function TemporaryModuleForm({
       msg.push(result?.message || successMessage);
       showSuccess('Sucesso', msg);
 
-      router.push(ROUTES.PARAMETERS_TELEMANAGEMENT);
+      router.push(ROUTES.OPERATION_MODES_TEMPORARY);
     });
   }
 
@@ -183,7 +185,7 @@ export default function TemporaryModuleForm({
               {/* Coluna para o mapa */}
               <div className="col-span-12 md:col-span-9 xl:col-span-10">
                 <div className="font-semibold">Pontos IP selecionados</div>
-                <div className="p-2 h-[600px]">
+                <div className="p-2 h-[600px] ">
                   {temporary && temporary.public_lighting_points.length > 0 && (
                     <TemporaryMap lightingPoints={temporary?.public_lighting_points} />
                   )}
