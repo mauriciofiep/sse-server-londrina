@@ -18,18 +18,17 @@ import { Gateway, GatewayFiltersProps } from '~/interfaces/gateways';
 import { getGatewaysAction } from '~/app/actions/gateways';
 import { Authorize } from '~/components/Authorize';
 import { BadgeCase } from '~/components/badge';
-import { formatMacAddress } from '~/misc/format';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 
 export default function GatewayPage() {
   const [gateways, setGateways] = useState<Gateway[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
   const [filters, setFilters] = useState<GatewayFiltersProps>({
+    search: '',
     mac: '',
-    tag: '',
-    address: '',
     status: '',
-    linked: '',
+    linked_point: '',
     page: 1,
     per_page: 10,
   });
@@ -64,34 +63,19 @@ export default function GatewayPage() {
       key: 'mac',
       header: 'Código (Endereço MAC)',
       width: 'w-[200px]',
-      render: (item) => formatMacAddress(item.mac),
+      render: (item) => item.mac,
     },
     {
       key: 'location',
       header: 'Localização',
       width: 'w-[400px]',
-      render: (item) => {
-        const lastPublicLightingPoint = item.public_lighting_points.at(-1);
-        if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
-          const publicPlace = lastPublicLightingPoint.public_place ?? '';
-          const number = lastPublicLightingPoint.number ?? '';
-          const neighborhood = lastPublicLightingPoint.neighborhood ?? '';
-          return `${publicPlace} - ${number} - ${neighborhood}`;
-        }
-        return '';
-      },
+      render: (item) => getPublicLightingPointAddress(item.public_lighting_points),
     },
     {
       key: 'public_lighting_point',
       header: 'Ponto IP Vinculado',
       width: 'w-[100px]',
-      render: (item) => {
-        const lastPublicLightingPoint = item.public_lighting_points.at(-1);
-        if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
-          return lastPublicLightingPoint.tag ?? '';
-        }
-        return '';
-      },
+      render: (item) => item?.public_lighting_points?.tag ?? '---',
     },
     {
       key: 'status',
@@ -101,8 +85,8 @@ export default function GatewayPage() {
         <BadgeCase
           value={item.status}
           cases={{
-            1: { label: 'Ativo', variant: 'textSuccess' },
-            0: { label: 'Inativo', variant: 'textDanger' },
+            1: { label: 'Ativo', variant: 'success' },
+            0: { label: 'Inativo', variant: 'danger' },
           }}
           rounded="md"
         />
@@ -160,6 +144,25 @@ export default function GatewayPage() {
       <Card className="component-card">
         {/* Filtros */}
         <CardFilters breakpoint="lg">
+          {/* Filtro Endereço */}
+          <div className="flex-1">
+            <label className="block text-sm font-medium mb-1" htmlFor="search">
+              Pesquisar
+            </label>
+            <Input
+              id="search"
+              placeholder="Código do ponto IP ou Endereço"
+              value={filters?.search}
+              onChange={(e) => {
+                setFilters((prev) => ({
+                  ...prev,
+                  search: e.target.value,
+                  page: 1,
+                }));
+              }}
+            />
+          </div>
+
           {/* Filtro mac */}
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1 tex-nowrap" htmlFor="searchMac">
@@ -181,39 +184,21 @@ export default function GatewayPage() {
 
           {/* Filtro Endereço */}
           <div className="flex-1">
-            <label className="block text-sm font-medium mb-1" htmlFor="searchAddress">
-              Pesquisar Endereço
-            </label>
-            <Input
-              id="searchAddress"
-              placeholder="Pesquisar Endereço"
-              value={filters?.address}
-              onChange={(e) => {
+            <SelectFilter
+              label="Vinculado a Ponto IP"
+              value={filters?.linked_point ?? ''}
+              onChange={(val) => {
                 setFilters((prev) => ({
                   ...prev,
-                  address: e.target.value,
+                  linked_point: val,
                   page: 1,
                 }));
               }}
-            />
-          </div>
-
-          {/* Filtro Ponto IP */}
-          <div className="flex-1">
-            <label className="block text-sm font-medium mb-1" htmlFor="searchTag">
-              Pesquisar Ponto IP
-            </label>
-            <Input
-              id="searchTag"
-              placeholder="Pesquisar IP"
-              value={filters?.tag}
-              onChange={(e) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  tag: e.target.value,
-                  page: 1,
-                }));
-              }}
+              options={[
+                { value: '2', label: 'Todos' },
+                { value: '1', label: 'Sim' },
+                { value: '0', label: 'Não' },
+              ]}
             />
           </div>
 
@@ -244,7 +229,7 @@ export default function GatewayPage() {
             <Pagination
               meta={meta}
               links={links}
-              perPage={filters.per_page}
+              perPage={filters.per_page!}
               onPageChange={(p) =>
                 setFilters((prev) => ({
                   ...prev,

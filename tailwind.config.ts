@@ -25,9 +25,15 @@ const config: Config = {
           foreground: 'hsl(var(--primary-foreground))',
           badge: '#DAF8E6',
         },
+        success: {
+          DEFAULT: 'hsl(var(--success))',
+          foreground: 'hsl(var(--success-foreground))',
+          badge: '#DAF8E6',
+        },
         secondary: {
           DEFAULT: 'hsl(var(--secondary))',
           foreground: 'hsl(var(--secondary-foreground))',
+          badge: '#E3E8F5',
         },
         danger: {
           DEFAULT: 'hsl(var(--danger))',
@@ -38,6 +44,21 @@ const config: Config = {
           DEFAULT: 'hsl(var(--warning))',
           foreground: 'hsl(var(--warning-foreground))',
           badge: '#F8F7DA',
+        },
+        info: {
+          DEFAULT: 'hsl(var(--info))',
+          foreground: 'hsl(var(--info-foreground))',
+          badge: '#DAE6F8',
+        },
+        light: {
+          DEFAULT: 'hsl(var(--light))',
+          foreground: 'hsl(var(--light-foreground))',
+          badge: '#F9F9FB',
+        },
+        dark: {
+          DEFAULT: 'hsl(var(--dark))',
+          foreground: 'hsl(var(--dark-foreground))',
+          badge: '#2A2D34',
         },
         muted: {
           DEFAULT: 'hsl(var(--muted))',

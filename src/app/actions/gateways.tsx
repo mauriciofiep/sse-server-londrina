@@ -6,7 +6,7 @@ import { BuildUrlParams } from '~/misc/build-url-params';
 import { cleanMacAddress } from '~/misc/format';
 import api from '~/services/api';
 
-const BASE_ROUTE = '/remote-management-module';
+const BASE_ROUTE = '/gateways';
 
 export async function getGatewaysAction(
   params: GatewayFiltersProps = { page: 1, per_page: 10 },
@@ -19,7 +19,6 @@ export async function getGatewaysAction(
   };
 
   const query = BuildUrlParams({ ...queryParams });
-  console.log(query);
 
   const result = await api<Gateway[]>(`${BASE_ROUTE}?${query.toString()}`, {
     method: 'GET',

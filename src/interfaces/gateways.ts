@@ -1,3 +1,4 @@
+import { DefaultFiltersProps } from './default-filters-props';
 import { PublicLightingPoint } from './modules';
 
 export interface Gateway {
@@ -5,16 +6,12 @@ export interface Gateway {
   mac: string;
   status: number;
   firmware_version: string;
-  public_lighting_points: PublicLightingPoint[];
-  [key: string]: unknown;
+  public_lighting_points: PublicLightingPoint;
 }
 
-export interface GatewayFiltersProps {
+export interface GatewayFiltersProps extends DefaultFiltersProps {
+  search?: string;
   mac?: string;
-  tag?: string;
-  address?: string;
   status?: string;
-  linked?: string;
-  page: number;
-  per_page: number;
+  linked_point?: string;
 }
