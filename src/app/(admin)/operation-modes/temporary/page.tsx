@@ -128,7 +128,6 @@ export default function ModulesPage() {
           <BadgeCase
             value={item?.status}
             cases={{
-              0: { label: 'Inativo', variant: 'danger' },
               2: { label: 'Não executado', variant: 'warning' },
               3: { label: 'Executado', variant: 'success' },
             }}
@@ -227,7 +226,6 @@ export default function ModulesPage() {
             }}
             options={[
               { value: '50', label: 'Todos' },
-              { value: '0', label: 'Inativo' },
               { value: '2', label: 'Não executado' },
               { value: '3', label: 'Executado' },
             ]}
