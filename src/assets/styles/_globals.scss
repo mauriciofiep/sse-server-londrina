@@ -174,3 +174,7 @@ body {
   // background-color: hsl(var(--primary) / 0.8); // seguindo padrão de cor do sistema
   background-color: #555;
 }
+
+.grid-row {
+  @apply grid grid-cols-12 gap-4;
+}

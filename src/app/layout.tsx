@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <MessageDialogProvider>
-        <body>{children}</body>
+        <body className="overflow-hidden">{children}</body>
       </MessageDialogProvider>
     </html>
   );
