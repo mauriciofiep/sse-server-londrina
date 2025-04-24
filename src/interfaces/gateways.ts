@@ -6,6 +6,7 @@ export interface Gateway {
   mac: string;
   status: number;
   firmware_version: string;
+  device_global_ipv6: string;
   public_lighting_points: PublicLightingPoint;
 }
 

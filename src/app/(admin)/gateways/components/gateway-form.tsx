@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useTransition } from 'react';
+import { useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -22,8 +22,10 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '~/components/form/StatusToggleField';
 import { Gateway } from '~/interfaces/gateways';
 import { InputMACField } from '~/components/form/InputMACField';
-import { Column, DataTable } from '~/components/DataTable';
-import { formatDate } from '~/misc/format';
+// import { showGatewayHistoryAction } from '~/app/actions/gateways';
+// import { Column, DataTable } from '~/components/DataTable';
+// import { formatDate } from '~/misc/format';
+// import { PublicLightingPoint } from '~/interfaces/modules';
 
 interface GatewayFormProps {
   gateway?: Gateway;
@@ -44,8 +46,18 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
   useEffect(() => {
     if (gateway) {
       form.reset(gateway);
+      // startTransition(async () => {
+      //   try {
+      //     const response = await showGatewayHistoryAction(gateway.id);
+      //     console.log('history: ', response);
+      //   } catch (error) {
+      //     console.error(error);
+      //     showError('Erro', ['Erro interno ao buscar componentes.']);
+      //     return;
+      //   }
+      // });
     }
-  }, [gateway, form]);
+  }, [gateway, form, showError]);
 
   const onSubmit = async (values: Gateway) => {
     if (readOnly) {
@@ -80,48 +92,48 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
   };
 
   // Ordena os pontos por installation_date descendente
-  const sortedPoints = useMemo(() => {
-    const points = gateway?.public_lighting_points ?? [];
+  // const sortedPoints = useMemo(() => {
+  //   const points = gateway?.public_lighting_points ?? [];
 
-    return [...points].sort((a, b) => {
-      const dateA = a.pivot.installation_date ? Date.parse(a.pivot.installation_date) : 0;
-      const dateB = b.pivot.installation_date ? Date.parse(b.pivot.installation_date) : 0;
+  //   return [...points].sort((a, b) => {
+  //     const dateA = a.pivot.installation_date ? Date.parse(a.pivot.installation_date) : 0;
+  //     const dateB = b.pivot.installation_date ? Date.parse(b.pivot.installation_date) : 0;
 
-      return dateB - dateA; // Ordem descendente: mais recente primeiro
-    });
-  }, [gateway?.public_lighting_points]);
+  //     return dateB - dateA; // Ordem descendente: mais recente primeiro
+  //   });
+  // }, [gateway?.public_lighting_points]);
 
   // Definição das colunas para o DataTable de Histórico
-  const columns: Column<(typeof sortedPoints)[0]>[] = [
-    {
-      key: 'installation_date',
-      header: 'Data de Instalação',
-      width: 'w-[200px]',
-      render: (point) =>
-        point.pivot.installation_date
-          ? formatDate(point.pivot.installation_date)
-          : 'Data não disponível',
-    },
-    {
-      key: 'tag',
-      header: 'Ponto IP Vinculado',
-      width: 'w-[200px]',
-      render: (point) => point.tag ?? '',
-    },
-    {
-      key: 'localizacao',
-      header: 'Localização',
-      width: 'w-[200px]',
-      render: (point) =>
-        `${point.public_place ?? ''} - ${point.number ?? ''} - ${point.neighborhood ?? ''}`,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      width: 'w-[100px]',
-      render: (point) => point.pivot.status,
-    },
-  ];
+  // const columns: Column<PublicLightingPoint>[] = [
+  //   {
+  //     key: 'installation_date',
+  //     header: 'Data de Instalação',
+  //     width: 'w-[200px]',
+  //     render: (point) =>
+  //       point.pivot.installation_date
+  //         ? formatDate(point.pivot.installation_date)
+  //         : 'Data não disponível',
+  //   },
+  //   {
+  //     key: 'tag',
+  //     header: 'Ponto IP Vinculado',
+  //     width: 'w-[200px]',
+  //     render: (point) => point.tag ?? '',
+  //   },
+  //   {
+  //     key: 'localizacao',
+  //     header: 'Localização',
+  //     width: 'w-[200px]',
+  //     render: (point) =>
+  //       `${point.public_place ?? ''} - ${point.number ?? ''} - ${point.neighborhood ?? ''}`,
+  //   },
+  //   {
+  //     key: 'status',
+  //     header: 'Status',
+  //     width: 'w-[100px]',
+  //     render: (point) => point.pivot.status,
+  //   },
+  // ];
 
   return (
     <Card className="p-4">
@@ -182,7 +194,7 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
                 />
               </div>
               {/* Histórico de Locais de Instalação */}
-              {sortedPoints.length > 0 && (
+              {/* {sortedPoints.length > 0 && (
                 <>
                   <div className="font-bold text-base border-t py-2">
                     Histório de locais de instalação
@@ -197,7 +209,7 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
                     />
                   </div>
                 </>
-              )}
+              )} */}
             </>
           )}
 

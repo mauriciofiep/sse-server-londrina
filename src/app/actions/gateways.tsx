@@ -2,6 +2,7 @@
 
 import { DefaultResponse } from '~/interfaces/api';
 import { Gateway, GatewayFiltersProps } from '~/interfaces/gateways';
+import { PublicLightingPoint } from '~/interfaces/modules';
 import { BuildUrlParams } from '~/misc/build-url-params';
 import { cleanMacAddress } from '~/misc/format';
 import api from '~/services/api';
@@ -38,5 +39,17 @@ export async function showGatewayAction(id: number): Promise<DefaultResponse<Gat
     },
   });
 
+  return result;
+}
+
+export async function showGatewayHistoryAction(
+  id: number | string,
+): Promise<DefaultResponse<PublicLightingPoint[]>> {
+  const result = await api<PublicLightingPoint[]>(`${BASE_ROUTE}/history/${id}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
   return result;
 }
