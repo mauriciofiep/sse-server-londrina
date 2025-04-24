@@ -113,7 +113,7 @@ export default function ModulesPage() {
           value={module.status}
           cases={{
             1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'warning' },
+            0: { label: 'Inativo', variant: 'danger' },
           }}
         />
       ),
