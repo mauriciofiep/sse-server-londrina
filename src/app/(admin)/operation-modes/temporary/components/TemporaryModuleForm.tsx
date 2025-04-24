@@ -87,14 +87,18 @@ export default function TemporaryModuleForm({
   const form = useForm<OperationModeTemporaryForm>({
     resolver: zodResolver(schema),
     defaultValues: {
-      description: '',
-      functioning_mode: '',
-      date_turn_on: '',
-      date_turn_off: '',
-      time_turn_on: '',
-      time_turn_off: '',
-      dimming_periods: [],
-      confirm_dimming_mismatch: 0,
+      description: temporary?.description || '',
+      functioning_mode: temporary?.functioning_mode || '',
+      date_turn_on: temporary?.date_turn_on
+        ? format(parseISO(temporary?.date_turn_on), 'yyyy-MM-dd')
+        : '',
+      date_turn_off: temporary?.date_turn_off
+        ? format(parseISO(temporary?.date_turn_off), 'yyyy-MM-dd')
+        : '',
+      time_turn_on: temporary?.time_turn_on.slice(0, 5) || '',
+      time_turn_off: temporary?.time_turn_off.slice(0, 5) || '',
+      dimming_periods: temporary?.dimming_periods || [],
+      confirm_dimming_mismatch: temporary?.confirm_dimming_mismatch || 0,
       selected_module_ids: [],
     },
   });
@@ -145,10 +149,10 @@ export default function TemporaryModuleForm({
               [String(result.errors.dimming_periods)],
               async () => {
                 form.setValue('confirm_dimming_mismatch', 1);
-                const updatedValues = form.getValues();
-                await onSubmit(updatedValues);
+                form.handleSubmit(onSubmit)();
               },
             );
+            return;
           }
         } else {
           showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);
@@ -175,23 +179,7 @@ export default function TemporaryModuleForm({
       const selected_module_ids: number[] = getSelectedModuleIdsFromMultipleModules(
         temporary.public_lighting_points,
       );
-      const resetData = {
-        description: temporary.description,
-        functioning_mode: temporary.functioning_mode,
-        date_turn_on: format(parseISO(temporary.date_turn_on), 'yyyy-MM-dd'),
-        date_turn_off: format(parseISO(temporary.date_turn_off), 'yyyy-MM-dd'),
-        time_turn_on: temporary.time_turn_on.slice(0, 5),
-        time_turn_off: temporary.time_turn_off.slice(0, 5),
-        dimming_periods: temporary.dimming_periods,
-        confirm_dimming_mismatch: temporary.confirm_dimming_mismatch,
-        selected_module_ids,
-      };
-
-      const timer = setTimeout(() => {
-        form.reset(resetData);
-      }, 0);
-
-      return () => clearTimeout(timer);
+      form.setValue('selected_module_ids', selected_module_ids);
     }
   }, [temporary, form]);
 
