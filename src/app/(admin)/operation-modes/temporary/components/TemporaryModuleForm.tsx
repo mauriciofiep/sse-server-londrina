@@ -20,6 +20,7 @@ import {
   SelectValue,
   Table,
   TableBody,
+  TableCell,
   TableHead,
   TableHeader,
   TableRow,
@@ -108,7 +109,6 @@ export default function TemporaryModuleForm({
       return;
     }
 
-    console.log(values);
     startTransition(async () => {
       const { selected_module_ids, date_turn_on, date_turn_off, ...rest } = values;
 
@@ -122,8 +122,8 @@ export default function TemporaryModuleForm({
 
       const payload: UpdateModeTemporaryPayload = {
         ...rest,
-        date_turn_on: format(date_turn_on, 'yyyy-MM-dd'),
-        date_turn_off: format(date_turn_off, 'yyyy-MM-dd'),
+        date_turn_on: new Date(date_turn_on).toISOString().split('T')[0],
+        date_turn_off: new Date(date_turn_off).toISOString().split('T')[0],
         remote_management_modules_public_lighting_points: [
           ...single_module_ids,
           ...selected_module_ids,
@@ -139,23 +139,16 @@ export default function TemporaryModuleForm({
         if (result.errors) {
           setFormErrorsFromApi(result.errors, form.setError);
 
-          if (result.errors?.dimming_periods) {
-            const exceededError = result.errors.dimming_periods.find((err) =>
-              err.includes('O total de tempo dos períodos de dimerização'),
+          if (result.errors?.dimming_periods && result.errors?.confirm_dimming_mismatch) {
+            showConfirmation(
+              'Confirmação necessária',
+              [String(result.errors.dimming_periods)],
+              async () => {
+                form.setValue('confirm_dimming_mismatch', 1);
+                const updatedValues = form.getValues();
+                await onSubmit(updatedValues);
+              },
             );
-            if (exceededError) {
-              showConfirmation(
-                'Confirmação necessária',
-                [String(result.errors.dimming_periods)],
-                async () => {
-                  form.setValue('confirm_dimming_mismatch', 1);
-                  const updatedValues = form.getValues();
-                  await onSubmit(updatedValues);
-                },
-              );
-            } else {
-              showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);
-            }
           }
         } else {
           showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);
@@ -319,98 +312,118 @@ export default function TemporaryModuleForm({
               <div className="p-2 mt-3 border-b-2 col-span-12 font-semibold">
                 Configuração de data e do horário de funcionamento temporário das luminárias
               </div>
-              <div className="col-span-12 flex gap-4">
-                <FormField
-                  control={form.control}
-                  name="date_turn_on"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label htmlFor="date_turn_on" className="font-semibold text-nowrap">
-                        Data Início *
-                      </Label>
-                      <FormControl>
-                        <Input
-                          id="date_turn_on"
-                          placeholder="Data"
-                          disabled={readOnly}
-                          type="date"
-                          className="w-[150px]"
-                          {...field}
+              <div className="col-span-12">
+                <Table className="w-[300px]">
+                  <TableHeader>
+                    <TableRow className="border-none">
+                      <TableHead className="w-20"></TableHead>
+                      <TableHead className="w-40"></TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    <TableRow className="border-none hover:bg-transparent">
+                      <TableCell className="align-top p-1">
+                        <FormField
+                          control={form.control}
+                          name="date_turn_on"
+                          render={({ field }) => (
+                            <FormItem>
+                              <Label htmlFor="date_turn_on" className="font-semibold text-nowrap">
+                                Data Início *
+                              </Label>
+                              <FormControl>
+                                <Input
+                                  id="date_turn_on"
+                                  placeholder="Data"
+                                  disabled={readOnly}
+                                  type="date"
+                                  className="w-[150px]"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="time_turn_on"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label htmlFor="time_turn_on" className="font-semibold">
-                        Hora *
-                      </Label>
-                      <FormControl>
-                        <Input
-                          id="time_turn_on"
-                          placeholder="Data"
-                          disabled={readOnly}
-                          type="time"
-                          className="w-[100px]"
-                          {...field}
+                      </TableCell>
+                      <TableCell className="align-top p-1">
+                        <FormField
+                          control={form.control}
+                          name="time_turn_on"
+                          render={({ field }) => (
+                            <FormItem>
+                              <Label htmlFor="time_turn_on" className="font-semibold">
+                                Hora *
+                              </Label>
+                              <FormControl>
+                                <Input
+                                  id="time_turn_on"
+                                  placeholder="Data"
+                                  disabled={readOnly}
+                                  type="time"
+                                  className="w-[100px]"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                      </TableCell>
+                    </TableRow>
 
-              <div className="col-span-12 flex gap-4">
-                <FormField
-                  control={form.control}
-                  name="date_turn_off"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label htmlFor="date_turn_off" className="font-semibold">
-                        Data Final *
-                      </Label>
-                      <FormControl>
-                        <Input
-                          id="date_turn_off"
-                          placeholder="Data"
-                          disabled={readOnly}
-                          type="date"
-                          className="w-[150px]"
-                          {...field}
+                    <TableRow className="border-none hover:bg-transparent">
+                      <TableCell className="align-top p-1">
+                        <FormField
+                          control={form.control}
+                          name="date_turn_off"
+                          render={({ field }) => (
+                            <FormItem>
+                              <Label htmlFor="date_turn_off" className="font-semibold">
+                                Data Final *
+                              </Label>
+                              <FormControl>
+                                <Input
+                                  id="date_turn_off"
+                                  placeholder="Data"
+                                  disabled={readOnly}
+                                  type="date"
+                                  className="w-[150px]"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="time_turn_off"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label htmlFor="time_turn_off" className="font-semibold">
-                        Hora *
-                      </Label>
-                      <FormControl>
-                        <Input
-                          id="time_turn_off"
-                          placeholder="Data"
-                          disabled={readOnly}
-                          type="time"
-                          className="w-[100px]"
-                          {...field}
+                      </TableCell>
+                      <TableCell className="align-top p-1">
+                        <FormField
+                          control={form.control}
+                          name="time_turn_off"
+                          render={({ field }) => (
+                            <FormItem>
+                              <Label htmlFor="time_turn_off" className="font-semibold">
+                                Hora *
+                              </Label>
+                              <FormControl>
+                                <Input
+                                  id="time_turn_off"
+                                  placeholder="Data"
+                                  disabled={readOnly}
+                                  type="time"
+                                  className="w-[100px]"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
                         />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
               </div>
 
               <div className="col-span-12">
