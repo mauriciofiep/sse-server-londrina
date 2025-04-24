@@ -115,7 +115,6 @@ export default function ModulesPage() {
     {
       key: 'description',
       header: 'Descrição',
-      width: 'w-[200px]',
       render: (item) => <span className="text-nowrap">{item.description}</span>,
     },
     {
@@ -125,13 +124,15 @@ export default function ModulesPage() {
       className: 'text-center',
       render: (item) => {
         return (
-          <BadgeCase
-            value={item?.status}
-            cases={{
-              2: { label: 'Não executado', variant: 'warning' },
-              3: { label: 'Executado', variant: 'success' },
-            }}
-          />
+          <div className="flex justify-center">
+            <BadgeCase
+              value={item?.status}
+              cases={{
+                2: { label: 'Não executado', variant: 'info' },
+                3: { label: 'Executado', variant: 'success' },
+              }}
+            />
+          </div>
         );
       },
     },
