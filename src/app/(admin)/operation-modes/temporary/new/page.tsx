@@ -1,17 +1,27 @@
-// app/(admin)/components/new/page.tsx
+'use client';
 
-import { NewModuleForm } from '~/app/(admin)/modules/components/NewModuleForm';
 import PageLayout from '~/components/layout/PageLayout';
 import { ROUTES } from '~/configs/routes';
+import TemporaryModuleForm from '../components/TemporaryModuleForm';
+import { Card } from '~/components/ui';
+import { CreateOperationModeTemporarySchema } from '~/validations/operation-mode-temporary';
+import { PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
+import { useRouter } from 'next/navigation';
 
-export default async function NewModulePage() {
+export default function NewModulePage() {
+  const router = useRouter();
+  const lightingPoints: PublicLightingPoint[] = [];
+  if (!lightingPoints.length) {
+    router.push('/');
+  }
   return (
     <PageLayout
-      routeKey={ROUTES.MODULES_NEW}
-      title="Cadastro de Módulos de Telegestão"
-      description="Preencha os dados do módulo."
+      routeKey={ROUTES.OPERATION_MODES_TEMPORARY_NEW}
+      title="Cadastrar modo de operação temporária"
     >
-      <NewModuleForm />
+      <Card className="p-4 flex flex-col h-full">
+        <TemporaryModuleForm schema={CreateOperationModeTemporarySchema} />
+      </Card>
     </PageLayout>
   );
 }
