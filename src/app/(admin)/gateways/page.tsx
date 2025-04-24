@@ -19,6 +19,7 @@ import { getGatewaysAction } from '~/app/actions/gateways';
 import { Authorize } from '~/components/Authorize';
 import { BadgeCase } from '~/components/badge';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { DownloadContentType, downloadFile } from '~/misc/download-file';
 
 export default function GatewayPage() {
   const [gateways, setGateways] = useState<Gateway[]>([]);
@@ -116,9 +117,16 @@ export default function GatewayPage() {
     },
   ];
 
-  const handleDownload = () => {
-    alert('download do excel');
+  const handleDownload = async () => {
+    await downloadFile('/gateways/export', {
+      type: 'xlsx',
+      filename: 'relatorio-mensal.xlsx',
+      onError: (error) => {
+        showError('Erro', [`Falha no download: ${error.message}`]);
+      },
+    });
   };
+
   return (
     <PageLayout
       routeKey={ROUTES.GATEWAYS}
