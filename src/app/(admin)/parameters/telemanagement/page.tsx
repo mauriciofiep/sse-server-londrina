@@ -74,7 +74,7 @@ export default function TelemanagementPage() {
           value={telemanagement.status as number}
           cases={{
             1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'warning' },
+            0: { label: 'Inativo', variant: 'danger' },
           }}
         />
       ),
