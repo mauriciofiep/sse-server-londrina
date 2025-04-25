@@ -128,7 +128,7 @@ export default function ModulesPage() {
             <BadgeCase
               value={item?.status}
               cases={{
-                2: { label: 'Não executado', variant: 'info' },
+                2: { label: 'Não executado', variant: 'warning' },
                 3: { label: 'Executado', variant: 'success' },
               }}
             />
