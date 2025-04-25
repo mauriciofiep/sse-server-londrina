@@ -63,46 +63,54 @@ export default function LuminairesPage() {
     {
       key: 'modelo',
       header: 'Modelo',
-      width: 'w-[200px]',
       render: (luminaire) => luminaire.model,
     },
     {
       key: 'potencia',
       header: 'Potência',
-      width: 'w-[200px]',
-      render: (luminaire) => `${luminaire.potency}W`,
+      width: 'w-[90px]',
+      className: 'text-center',
+      render: (luminaire) => (
+        <div className="flex items-center justify-center">{`${luminaire.potency}W`}</div>
+      ),
     },
     {
       key: 'cor',
       header: 'Cor',
-      width: 'w-[200px]',
+      width: 'w-[90px]',
+      className: 'text-center',
       render: (luminaire) => (
-        <div
-          className="w-6 h-6 rounded-full"
-          style={{ backgroundColor: luminaire.representative_color }}
-        />
+        <div className="flex items-center justify-center">
+          <div
+            className="w-6 h-6 rounded-full"
+            style={{ backgroundColor: luminaire.representative_color }}
+          />
+        </div>
       ),
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[120px]',
+      className: 'text-center',
       render: (luminaire) => (
-        <BadgeCase
-          value={luminaire.status}
-          cases={{
-            1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'danger' },
-          }}
-        />
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={luminaire.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
       ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (luminaire) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.LUMINAIRES_SHOW(luminaire.id)}
@@ -117,7 +125,7 @@ export default function LuminairesPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 
