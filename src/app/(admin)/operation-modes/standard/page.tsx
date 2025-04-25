@@ -63,29 +63,31 @@ export default function OperationModesPage() {
     {
       key: 'description',
       header: 'Descrição',
-      width: 'w-[300px]',
       render: (operation_mode_standard) => operation_mode_standard.description,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[120px]',
+      className: 'text-center',
       render: (operation_mode_standard) => (
-        <BadgeCase
-          value={operation_mode_standard.status}
-          cases={{
-            1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'danger' },
-          }}
-        />
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={operation_mode_standard.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
       ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (operation_mode_standard) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode_standard.id)}
@@ -100,7 +102,7 @@ export default function OperationModesPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 

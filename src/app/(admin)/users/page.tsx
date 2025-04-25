@@ -82,41 +82,41 @@ export default function UsersPage() {
     {
       key: 'nome',
       header: 'Nome do Usuário',
-      width: 'w-[200px]',
       render: (user) => user.name,
     },
     {
       key: 'email',
       header: 'Email',
-      width: 'w-[200px]',
       render: (user) => user.email,
     },
     {
       key: 'perfil',
       header: 'Perfil',
-      width: 'w-[100px]',
       render: (user) => user.profile,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[120px]',
+      className: 'text-center',
       render: (user) => (
-        <BadgeCase
-          value={user.status}
-          cases={{
-            1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'danger' },
-          }}
-        />
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={user.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
       ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (user) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.USERS_SHOW(user.id)}
@@ -131,7 +131,7 @@ export default function UsersPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 

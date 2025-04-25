@@ -16,6 +16,7 @@ import { BadgeCase } from '~/components/badge';
 import { OccurrenceFiltersProps, OccurrenceProps } from '~/interfaces/occurrences';
 import { listOccurrenceAction } from '~/app/actions/occurrences';
 import { getOccurrenceLabel, SelectStatusOption, SelectTypeOption } from './helpers/select-options';
+import { formatMacAddress } from '~/misc/format';
 
 export default function OccurrencesPage() {
   const { showError } = useMessageDialog();
@@ -55,31 +56,40 @@ export default function OccurrencesPage() {
       key: 'date_time_registration',
       header: 'Data e Hora',
       width: 'w-[200px]',
-      render: (item) => item.date_time_registration,
+      render: (item) => <div className="text-nowrap">{item.date_time_registration}</div>,
     },
     {
       key: 'id',
       header: 'ID Ocorrência',
-      className: 'text-center',
+      className: 'text-center w-[120px]',
       render: (item) => <div className="text-center">{item.id}</div>,
     },
     {
       key: 'type',
       header: 'Tipo',
+      className: 'w-[100px]',
       render: (item) => <div className="text-nowrap">{getOccurrenceLabel(item.type)}</div>,
     },
     {
       key: 'public_lighting_point',
       header: 'Etiqueta do ponto IP',
-      className: 'text-center',
+      className: 'text-center w-[200px]',
       render: (item) => <div className="text-center">{item.public_lighting_point.tag}</div>,
     },
 
     {
       key: 'gateway',
       header: 'Mac do dispositivo',
-      className: 'text-center',
-      render: (item) => item.gateway.mac ?? item.remote_management_module.mac,
+      className: 'text-center w-[200px]',
+      render: (item) => (
+        <div className="flex items-center justify-center">
+          {item.gateway.mac
+            ? formatMacAddress(String(item.gateway.mac))
+            : item.remote_management_module.mac
+              ? formatMacAddress(String(item.remote_management_module.mac))
+              : ''}
+        </div>
+      ),
     },
     {
       key: 'status',

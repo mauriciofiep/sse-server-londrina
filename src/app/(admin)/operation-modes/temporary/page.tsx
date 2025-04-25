@@ -106,6 +106,7 @@ export default function ModulesPage() {
     {
       key: 'date_turn_on',
       header: 'Período de funcionamento do modo temporário',
+      className: 'w-[400px]',
       render: (item) => {
         const start_date = format(new Date(item?.date_turn_on), 'dd/MM/yyyy');
         const end_date = format(new Date(item?.date_turn_off), 'dd/MM/yyyy');
@@ -120,7 +121,7 @@ export default function ModulesPage() {
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[150px]',
+      width: 'w-[130px]',
       className: 'text-center',
       render: (item) => {
         return (
@@ -139,7 +140,7 @@ export default function ModulesPage() {
     {
       key: 'functioning_mode',
       header: 'Tipo de operação',
-      width: 'w-[100px]',
+      width: 'w-[130px]',
       className: 'text-center',
       render: (item) => {
         return (
@@ -159,9 +160,9 @@ export default function ModulesPage() {
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (item) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.OPERATION_MODES_TEMPORARY_SHOW(item.id)}
@@ -183,7 +184,7 @@ export default function ModulesPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 
