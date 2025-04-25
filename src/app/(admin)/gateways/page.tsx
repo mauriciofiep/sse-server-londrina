@@ -20,6 +20,7 @@ import { Authorize } from '~/components/Authorize';
 import { BadgeCase } from '~/components/badge';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 import { downloadFile } from '~/misc/download-file';
+import { formatMacAddress } from '~/misc/format';
 
 export default function GatewayPage() {
   const [gateways, setGateways] = useState<Gateway[]>([]);
@@ -64,41 +65,46 @@ export default function GatewayPage() {
       key: 'mac',
       header: 'Código (Endereço MAC)',
       width: 'w-[200px]',
-      render: (item) => item.mac,
+      render: (item) => formatMacAddress(item.mac),
     },
     {
       key: 'location',
       header: 'Localização',
-      width: 'w-[400px]',
       render: (item) => getPublicLightingPointAddress(item.public_lighting_points),
     },
     {
       key: 'public_lighting_point',
       header: 'Ponto IP Vinculado',
-      width: 'w-[100px]',
-      render: (item) => item?.public_lighting_points?.tag ?? '---',
+      width: 'w-[160px]',
+      className: 'text-center',
+      render: (item) => (
+        <div className="text-center">{item?.public_lighting_points?.tag ?? '---'}</div>
+      ),
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[120px]',
+      className: 'text-center',
       render: (item) => (
-        <BadgeCase
-          value={item.status}
-          cases={{
-            1: { label: 'Ativo', variant: 'success' },
-            0: { label: 'Inativo', variant: 'danger' },
-          }}
-          rounded="md"
-        />
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={item.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'success' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+            rounded="md"
+          />
+        </div>
       ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (item) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.GATEWAYS_SHOW(item.id!)}
@@ -113,7 +119,7 @@ export default function GatewayPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 

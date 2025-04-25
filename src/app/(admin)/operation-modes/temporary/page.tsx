@@ -106,6 +106,7 @@ export default function ModulesPage() {
     {
       key: 'date_turn_on',
       header: 'Período de funcionamento do modo temporário',
+      className: 'w-[400px]',
       render: (item) => {
         const start_date = format(new Date(item?.date_turn_on), 'dd/MM/yyyy');
         const end_date = format(new Date(item?.date_turn_off), 'dd/MM/yyyy');
@@ -115,30 +116,31 @@ export default function ModulesPage() {
     {
       key: 'description',
       header: 'Descrição',
-      width: 'w-[200px]',
       render: (item) => <span className="text-nowrap">{item.description}</span>,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[150px]',
+      width: 'w-[130px]',
       className: 'text-center',
       render: (item) => {
         return (
-          <BadgeCase
-            value={item?.status}
-            cases={{
-              2: { label: 'Não executado', variant: 'warning' },
-              3: { label: 'Executado', variant: 'success' },
-            }}
-          />
+          <div className="flex justify-center">
+            <BadgeCase
+              value={item?.status}
+              cases={{
+                2: { label: 'Não executado', variant: 'warning' },
+                3: { label: 'Executado', variant: 'success' },
+              }}
+            />
+          </div>
         );
       },
     },
     {
       key: 'functioning_mode',
       header: 'Tipo de operação',
-      width: 'w-[100px]',
+      width: 'w-[130px]',
       className: 'text-center',
       render: (item) => {
         return (
@@ -158,9 +160,9 @@ export default function ModulesPage() {
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (item) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.OPERATION_MODES_TEMPORARY_SHOW(item.id)}
@@ -182,7 +184,7 @@ export default function ModulesPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 

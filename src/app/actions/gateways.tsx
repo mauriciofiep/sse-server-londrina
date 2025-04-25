@@ -1,7 +1,12 @@
 'use server';
 
 import { DefaultResponse } from '~/interfaces/api';
-import { Gateway, GatewayFiltersProps } from '~/interfaces/gateways';
+import {
+  CreateGatewayPayload,
+  Gateway,
+  GatewayFiltersProps,
+  UpdateGatewayPayload,
+} from '~/interfaces/gateways';
 import { PublicLightingPoint } from '~/interfaces/modules';
 import { BuildUrlParams } from '~/misc/build-url-params';
 import { cleanMacAddress } from '~/misc/format';
@@ -51,5 +56,36 @@ export async function showGatewayHistoryAction(
       Accept: 'application/json',
     },
   });
+  return result;
+}
+
+export async function updateGatewayAction(
+  id: number,
+  payload: UpdateGatewayPayload,
+): Promise<DefaultResponse<Gateway>> {
+  const result = await api<Gateway>(`/gateways/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return result;
+}
+
+export async function StoreGatewayAction(
+  payload: CreateGatewayPayload,
+): Promise<DefaultResponse<Gateway>> {
+  const result = await api<Gateway>(`/gateways/store`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
   return result;
 }

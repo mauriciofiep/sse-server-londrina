@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -22,10 +22,15 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '~/components/form/StatusToggleField';
 import { Gateway } from '~/interfaces/gateways';
 import { InputMACField } from '~/components/form/InputMACField';
-// import { showGatewayHistoryAction } from '~/app/actions/gateways';
-// import { Column, DataTable } from '~/components/DataTable';
-// import { formatDate } from '~/misc/format';
-// import { PublicLightingPoint } from '~/interfaces/modules';
+import {
+  showGatewayHistoryAction,
+  StoreGatewayAction,
+  updateGatewayAction,
+} from '~/app/actions/gateways';
+import { Column, DataTable } from '~/components/DataTable';
+import { PublicLightingPoint } from '~/interfaces/modules';
+import { cleanMacAddress, formatDate, formatMacAddress } from '~/misc/format';
+import { BadgeCase } from '~/components/badge';
 
 interface GatewayFormProps {
   gateway?: Gateway;
@@ -38,6 +43,8 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
   const [isPending, startTransition] = useTransition();
   const { showError, showSuccess } = useMessageDialog();
 
+  const [history, setHistory] = useState<PublicLightingPoint[]>([]);
+
   const form = useForm({
     resolver: zodResolver(schema),
     defaultValues: gateway,
@@ -45,17 +52,18 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
 
   useEffect(() => {
     if (gateway) {
-      form.reset(gateway);
-      // startTransition(async () => {
-      //   try {
-      //     const response = await showGatewayHistoryAction(gateway.id);
-      //     console.log('history: ', response);
-      //   } catch (error) {
-      //     console.error(error);
-      //     showError('Erro', ['Erro interno ao buscar componentes.']);
-      //     return;
-      //   }
-      // });
+      form.reset({ ...gateway, mac: formatMacAddress(gateway.mac) });
+      startTransition(async () => {
+        try {
+          const response = await showGatewayHistoryAction(gateway.id);
+          setHistory(response.data ?? []);
+          console.log('history: ', response);
+        } catch (error) {
+          console.error(error);
+          showError('Erro', ['Erro interno ao buscar componentes.']);
+          return;
+        }
+      });
     }
   }, [gateway, form, showError]);
 
@@ -63,16 +71,17 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
     if (readOnly) {
       return;
     }
+    values.mac = cleanMacAddress(values.mac);
 
     startTransition(async () => {
-      const result = { success: true, error: null, message: null };
+      let result = null;
       let successMessage = '';
       console.log('Salvando', values);
       if (gateway) {
-        // result = await updateGatewayAction(gateway.id!, values);
+        result = await updateGatewayAction(gateway.id!, values);
         successMessage = `Gateway foi atualizada com sucesso!`;
       } else {
-        // result = await storeGatewayAction(values);
+        result = await StoreGatewayAction(values);
         successMessage = `Gateway cadastrado com sucesso!`;
       }
 
@@ -91,49 +100,46 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
     });
   };
 
-  // Ordena os pontos por installation_date descendente
-  // const sortedPoints = useMemo(() => {
-  //   const points = gateway?.public_lighting_points ?? [];
-
-  //   return [...points].sort((a, b) => {
-  //     const dateA = a.pivot.installation_date ? Date.parse(a.pivot.installation_date) : 0;
-  //     const dateB = b.pivot.installation_date ? Date.parse(b.pivot.installation_date) : 0;
-
-  //     return dateB - dateA; // Ordem descendente: mais recente primeiro
-  //   });
-  // }, [gateway?.public_lighting_points]);
-
   // Definição das colunas para o DataTable de Histórico
-  // const columns: Column<PublicLightingPoint>[] = [
-  //   {
-  //     key: 'installation_date',
-  //     header: 'Data de Instalação',
-  //     width: 'w-[200px]',
-  //     render: (point) =>
-  //       point.pivot.installation_date
-  //         ? formatDate(point.pivot.installation_date)
-  //         : 'Data não disponível',
-  //   },
-  //   {
-  //     key: 'tag',
-  //     header: 'Ponto IP Vinculado',
-  //     width: 'w-[200px]',
-  //     render: (point) => point.tag ?? '',
-  //   },
-  //   {
-  //     key: 'localizacao',
-  //     header: 'Localização',
-  //     width: 'w-[200px]',
-  //     render: (point) =>
-  //       `${point.public_place ?? ''} - ${point.number ?? ''} - ${point.neighborhood ?? ''}`,
-  //   },
-  //   {
-  //     key: 'status',
-  //     header: 'Status',
-  //     width: 'w-[100px]',
-  //     render: (point) => point.pivot.status,
-  //   },
-  // ];
+  const columns: Column<PublicLightingPoint>[] = [
+    {
+      key: 'installation_date',
+      header: 'Data de Instalação',
+      width: 'w-[200px]',
+      render: (point) =>
+        point.pivot.installation_date
+          ? formatDate(point.pivot.installation_date)
+          : 'Data não disponível',
+    },
+    {
+      key: 'tag',
+      header: 'Ponto IP Vinculado',
+      width: 'w-[200px]',
+      render: (point) => point.tag ?? '',
+    },
+    {
+      key: 'localizacao',
+      header: 'Localização',
+      render: (point) =>
+        `${point.public_place ?? ''} - ${point.number ?? ''} - ${point.neighborhood ?? ''}`,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: 'w-[120px] text-center',
+      render: (point) => (
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={point.pivot.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
+      ),
+    },
+  ];
 
   return (
     <Card className="p-4">
@@ -194,22 +200,19 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
                 />
               </div>
               {/* Histórico de Locais de Instalação */}
-              {/* {sortedPoints.length > 0 && (
-                <>
-                  <div className="font-bold text-base border-t py-2">
-                    Histório de locais de instalação
-                  </div>
-                  <div className="flex-1 overflow-auto mt-4">
-                    <DataTable<(typeof sortedPoints)[0]>
-                      columns={columns}
-                      data={sortedPoints}
-                      loading={isPending}
-                      noDataMessage="Nenhum histórico encontrado."
-                      maxHeight="220px"
-                    />
-                  </div>
-                </>
-              )} */}
+              <>
+                <div className="font-bold text-base border-t py-2">
+                  Histório de locais de instalação
+                </div>
+                <div className="flex-1 overflow-auto mt-4">
+                  <DataTable<PublicLightingPoint>
+                    columns={columns}
+                    data={history}
+                    loading={isPending}
+                    noDataMessage="Nenhum histórico encontrado."
+                  />
+                </div>
+              </>
             </>
           )}
 

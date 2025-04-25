@@ -2,7 +2,7 @@ import { DefaultFiltersProps } from './default-filters-props';
 import { PublicLightingPoint } from './modules';
 
 export interface Gateway {
-  id: string | number;
+  id: number;
   mac: string;
   status: number;
   firmware_version: string;
@@ -15,4 +15,12 @@ export interface GatewayFiltersProps extends DefaultFiltersProps {
   mac?: string;
   status?: string;
   linked_point?: string;
+}
+
+export interface UpdateGatewayPayload {
+  mac: string;
+  status: number;
+}
+export interface CreateGatewayPayload {
+  mac: string;
 }
