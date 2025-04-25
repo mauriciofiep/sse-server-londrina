@@ -68,21 +68,16 @@ export function NewStandardOperationModeForm() {
         if (result.errors) {
           setFormErrorsFromApi(result.errors, form.setError);
 
-          if (result.errors?.dimming_periods) {
-            const exceededError = result.errors.dimming_periods.find((err) =>
-              err.includes('\"confirm_dimming_mismatch\": true'),
+          if (result.errors?.dimming_periods && result.errors?.confirm_dimming_mismatch) {
+            showConfirmation(
+              'Confirmação necessária',
+              [String(result.errors.dimming_periods)],
+              async () => {
+                form.setValue('confirm_dimming_mismatch', true);
+                form.handleSubmit(onSubmit)();
+              },
             );
-            if (exceededError) {
-              showConfirmation(
-                'Confirmação necessária',
-                [String(result.errors.dimming_periods), 'Deseja continuar mesmo assim?'],
-                async () => {
-                  form.setValue('confirm_dimming_mismatch', true);
-                  form.handleSubmit(onSubmit)();
-                },
-              );
-              return;
-            }
+            return;
           }
         } else {
           showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);

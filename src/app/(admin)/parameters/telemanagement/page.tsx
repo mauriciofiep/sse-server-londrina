@@ -6,7 +6,6 @@ import { useEffect, useState, useTransition } from 'react';
 import { Card, Input } from '@/components/ui';
 import { Pagination } from '~/components/Pagination';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { DataTable, Column } from '~/components/DataTable';
 import { LinkAction, LinkButton } from '~/components/actions';
@@ -16,6 +15,7 @@ import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 import { SelectFilter } from '~/components/SelectFilter';
 import { getTelemanagementsAction } from '~/app/actions/telemanagement-parameters';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { BadgeCase } from '~/components/badge';
 
 interface FiltersProps {
   status: string;
@@ -63,28 +63,31 @@ export default function TelemanagementPage() {
     {
       key: 'description',
       header: 'Descrição',
-      width: 'w-[200px]',
       render: (telemanagement) => telemanagement.description,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
-      render: (telemanagement) => {
-        const label = getStatusLabel(telemanagement.status!);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      width: 'w-[120px]',
+      className: 'text-center',
+      render: (telemanagement) => (
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={telemanagement.status as number}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
+      ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (item) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.PARAMETERS_TELEMANAGEMENT_SHOW(item.id!)}
@@ -99,7 +102,7 @@ export default function TelemanagementPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 

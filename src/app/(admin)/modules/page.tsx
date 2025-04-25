@@ -11,7 +11,6 @@ import { listAction as getModulesAction } from '~/app/actions/modules';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Module } from '~/interfaces/modules';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { CirclePlus, DownloadCloudIcon, Eye, Pencil } from 'lucide-react';
 import { Authorize } from '~/components/Authorize';
@@ -19,6 +18,7 @@ import { DataTable, Column } from '~/components/DataTable';
 import { cleanMacAddress, formatMacAddress } from '~/misc/format';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
+import { BadgeCase } from '~/components/badge';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -80,7 +80,6 @@ export default function ModulesPage() {
     {
       key: 'localizacao',
       header: 'Localização',
-      width: 'w-[200px]',
       render: (module) => {
         const lastPublicLightingPoint = module.public_lighting_points.at(-1);
         if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
@@ -96,10 +95,15 @@ export default function ModulesPage() {
       key: 'pontoIP',
       header: 'Ponto IP Vinculado',
       width: 'w-[200px]',
+      className: 'text-center',
       render: (module) => {
         const lastPublicLightingPoint = module.public_lighting_points.at(-1);
         if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
-          return lastPublicLightingPoint.tag ?? '';
+          return (
+            <div className="flex items-center justify-center">
+              {lastPublicLightingPoint.tag ?? ''}
+            </div>
+          );
         }
         return '';
       },
@@ -107,22 +111,26 @@ export default function ModulesPage() {
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
-      render: (module) => {
-        const label = getStatusLabel(module.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      width: 'w-[120px]',
+      className: 'text-center',
+      render: (module) => (
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={module.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
+      ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (module) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.MODULES_SHOW(module.id)}
@@ -137,7 +145,7 @@ export default function ModulesPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 
@@ -217,7 +225,7 @@ export default function ModulesPage() {
               value={mac}
               onChange={(e) => {
                 setMac(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>
@@ -232,7 +240,7 @@ export default function ModulesPage() {
               value={address}
               onChange={(e) => {
                 setAddress(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>
@@ -247,7 +255,7 @@ export default function ModulesPage() {
               value={tag}
               onChange={(e) => {
                 setTag(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>

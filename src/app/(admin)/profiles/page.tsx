@@ -11,14 +11,12 @@ import { listAction as getProfilesAction } from '~/app/actions/profiles';
 import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Profile } from '~/interfaces/profiles';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-// import { AuthorizeRoute } from '~/components/AuthorizeRoute';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
-// import PageHeader from '~/components/PageHeader';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
+import { BadgeCase } from '~/components/badge';
 
 export default function ProfilesPage() {
   const [name, setName] = useState('');
@@ -65,43 +63,46 @@ export default function ProfilesPage() {
     {
       key: 'nome',
       header: 'Nome do Perfil',
-      width: 'w-[200px]',
       render: (profile) => profile.name,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
-      render: (profile) => {
-        const label = getStatusLabel(profile.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      width: 'w-[120px]',
+      className: 'text-center',
+      render: (profile) => (
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={profile.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
+      ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (profile) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.PROFILES_SHOW(profile.id)}
-              permission="view_profile" // Ajuste a permissão de acordo com sua lógica
+              permission="view_profile"
               icon={<Eye className="cursor-pointer" />}
             />
             <LinkAction
               href={ROUTES.PROFILES_EDIT(profile.id)}
-              permission="edit_profile" // Ajuste a permissão de acordo com sua lógica
+              permission="edit_profile"
               icon={<Pencil className="cursor-pointer" />}
             />
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 
@@ -113,7 +114,7 @@ export default function ProfilesPage() {
         <LinkButton
           label="Novo Perfil"
           href={ROUTES.PROFILES_NEW}
-          permission="create_profile" // Ajuste a permissão de acordo com sua lógica
+          permission="create_profile"
           icon={<CirclePlus />}
         />
       }
@@ -132,7 +133,7 @@ export default function ProfilesPage() {
               value={name}
               onChange={(e) => {
                 setName(e.target.value);
-                setPage(1); // Resetar para a página 1
+                setPage(1);
               }}
             />
           </div>
@@ -172,72 +173,5 @@ export default function ProfilesPage() {
         )}
       </Card>
     </PageLayout>
-    // <AuthorizeRoute routeKey={ROUTES.PROFILES}>
-    //   <PageHeader
-    //     title={'Listagem de Perfis'}
-    //     buttons={
-    //       <LinkButton
-    //         label="Novo Perfil"
-    //         href={ROUTES.PROFILES_NEW}
-    //         permission="create_profile" // Ajuste a permissão de acordo com sua lógica
-    //         icon={<CirclePlus />}
-    //       />
-    //     }
-    //   />
-
-    //   {/* Card que envolve filtros, tabela e paginação */}
-    //   <Card className="flex flex-col p-4 max-h-[calc(100vh-150px)] overflow-hidden">
-    //     {/* Filtros */}
-    //     <CardFilters breakpoint="lg">
-    //       <div className="flex-1">
-    //         <label className="block text-sm font-medium mb-1" htmlFor="searchName">
-    //           Pesquisar Nome do Perfil
-    //         </label>
-    //         <Input
-    //           id="searchName"
-    //           placeholder="Pesquisar Nome do Perfil"
-    //           value={name}
-    //           onChange={(e) => {
-    //             setName(e.target.value);
-    //             setPage(1); // Resetar para a página 1
-    //           }}
-    //         />
-    //       </div>
-
-    //       {/* Status */}
-    //       <SelectFilter
-    //         value={status}
-    //         onChange={(val) => {
-    //           setStatus(val);
-    //           setPage(1);
-    //         }}
-    //       />
-    //     </CardFilters>
-
-    //     {/* Área rolável da tabela */}
-    //     <DataTable<Profile>
-    //       columns={columns}
-    //       data={profiles}
-    //       loading={isPending}
-    //       noDataMessage="Nenhum perfil encontrado."
-    //     />
-
-    //     {/* Paginação sempre visível, fora do scroll */}
-    //     {meta && links && (
-    //       <div className="mt-4">
-    //         <Pagination
-    //           meta={meta}
-    //           links={links}
-    //           perPage={perPage}
-    //           onPageChange={(p) => setPage(p)}
-    //           onPerPageChange={(pp) => {
-    //             setPerPage(pp);
-    //             setPage(1);
-    //           }}
-    //         />
-    //       </div>
-    //     )}
-    //   </Card>
-    // </AuthorizeRoute>
   );
 }

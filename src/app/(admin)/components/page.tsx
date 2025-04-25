@@ -9,13 +9,13 @@ import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
 import { Component, ComponentType } from '~/interfaces/components';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { DataTable, Column } from '~/components/DataTable';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { LinkAction, LinkButton } from '~/components/actions';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
+import { BadgeCase } from '~/components/badge';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
@@ -80,34 +80,34 @@ export default function ComponentsPage() {
     {
       key: 'tipo',
       header: 'Tipo',
-      width: 'w-[200px]',
+      width: 'w-[250px]',
       render: (component) => component.component_type,
     },
     {
       key: 'modelo',
       header: 'Modelo',
-      width: 'w-[200px]',
       render: (component) => component.name,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
-      render: (component) => {
-        const label = getStatusLabel(component.status);
-        return label === 'Ativo' ? (
-          <span className="text-green-600 font-semibold">Ativo</span>
-        ) : (
-          <span className="text-red-600 font-semibold">Inativo</span>
-        );
-      },
+      width: 'w-[120px]',
+      render: (component) => (
+        <BadgeCase
+          value={component.status}
+          cases={{
+            1: { label: 'Ativo', variant: 'primary' },
+            0: { label: 'Inativo', variant: 'danger' },
+          }}
+        />
+      ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (component) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.COMPONENTS_SHOW(component.id)}
@@ -122,7 +122,7 @@ export default function ComponentsPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 
