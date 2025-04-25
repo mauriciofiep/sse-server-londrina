@@ -1,59 +1,70 @@
-// app/api/export/route.ts
-
 import { cookies } from 'next/headers';
-export const dynamic = 'force-dynamic';
-// Se não precisar ler nada do request, pode omitir o parâmetro
-export async function GET() {
-  try {
-    const cookieStore = cookies();
-    const storedToken = cookieStore.get('token')?.value;
+import { NextResponse } from 'next/server';
+import { config } from '~/configs/config';
+import { CONTENT_TYPES } from '~/configs/CONTENT_TYPES';
 
-    if (!storedToken) {
-      return new Response(JSON.stringify({ message: 'Token não encontrado' }), {
-        status: 401,
-        headers: { 'Content-Type': 'application/json' },
-      });
+const DEFAULT_TYPE = 'xlsx';
+
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const endpoint = searchParams.get('endpoint');
+    const type = (searchParams.get('type') as keyof typeof CONTENT_TYPES) || DEFAULT_TYPE;
+    const customFilename = searchParams.get('filename');
+
+    if (!endpoint) {
+      return NextResponse.json(
+        { message: 'O parâmetro "endpoint" é obrigatório' },
+        { status: 400 },
+      );
     }
 
-    const token = decodeURIComponent(storedToken);
+    // Validação do tipo
+    if (!(type in CONTENT_TYPES)) {
+      return NextResponse.json(
+        { message: `Tipo de arquivo inválido. Use: ${Object.keys(CONTENT_TYPES).join(', ')}` },
+        { status: 400 },
+      );
+    }
 
-    const response = await fetch(
-      (process.env.NEXT_PUBLIC_API_URL as string) + '/remote-management-module/export',
-      {
-        method: 'GET',
-        headers: {
-          Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          Authorization: `Bearer ${token}`,
-        },
+    const cookieStore = cookies();
+    const token = cookieStore.get('token')?.value;
+
+    if (!token) {
+      return NextResponse.json({ message: 'Autenticação necessária' }, { status: 401 });
+    }
+
+    const apiUrl = `${config.api.url}${endpoint}`;
+    const acceptType = CONTENT_TYPES[type];
+
+    const response = await fetch(apiUrl, {
+      headers: {
+        Accept: acceptType,
+        Authorization: `Bearer ${decodeURIComponent(token)}`,
       },
-    );
+    });
 
     if (!response.ok) {
-      // Retorne um erro (HTTP 400, 500 etc.)
-      return new Response(JSON.stringify({ message: 'Erro ao buscar XLSX' }), {
-        status: 500,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      const errorText = await response.text().catch(() => response.statusText);
+      throw new Error(errorText);
     }
 
-    // 2. Obter a resposta binária (arrayBuffer)
-    const arrayBuffer = await response.arrayBuffer();
+    const filename =
+      customFilename || `${endpoint.split('/').filter(Boolean).pop() || 'export'}.${type}`;
 
-    // 3. Retornar como `new Response(...)` para o client
-    //    Content-Type deve ser o do Excel
-    return new Response(arrayBuffer, {
-      status: 200,
+    return new NextResponse(await response.blob(), {
       headers: {
-        'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        // Pra forçar download, você pode incluir Content-Disposition também:
-        'Content-Disposition': 'attachment; filename="modulos.xlsx"',
+        'Content-Type': acceptType,
+        'Content-Disposition': `attachment; filename="${encodeURIComponent(filename)}"`,
       },
     });
   } catch (error) {
-    console.error(error);
-    return new Response(JSON.stringify({ message: 'Erro interno ao exportar arquivo' }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' },
-    });
+    console.error('[Export Route Error]', error);
+    return NextResponse.json(
+      {
+        message: error instanceof Error ? error.message : 'Ocorreu um erro durante a exportação',
+      },
+      { status: 500 },
+    );
   }
 }
