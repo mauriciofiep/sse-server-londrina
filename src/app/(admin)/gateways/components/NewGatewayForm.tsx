@@ -8,12 +8,12 @@ import { useForm } from 'react-hook-form';
 import { Card, Form, FormItem, FormField, FormControl, FormMessage, Label } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { storeAction } from '~/app/actions/modules';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { InputMACField } from '../../../../components/form/InputMACField';
 import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 import { cleanMacAddress } from '~/misc/format';
 import { createGatewaySchema } from '~/validations/gateways';
+import { StoreGatewayAction } from '~/app/actions/gateways';
 
 type FormValues = z.infer<typeof createGatewaySchema>;
 
@@ -31,7 +31,7 @@ export function NewGatewayForm() {
 
   async function onSubmit(values: FormValues) {
     startTransition(async () => {
-      const result = await storeAction({
+      const result = await StoreGatewayAction({
         mac: cleanMacAddress(values.mac),
       });
 
@@ -46,7 +46,7 @@ export function NewGatewayForm() {
       msg.push(result.message || 'Cadastrado com sucesso!');
       showSuccess('Sucesso', msg);
 
-      router.push(ROUTES.MODULES);
+      router.push(ROUTES.GATEWAYS);
     });
   }
 

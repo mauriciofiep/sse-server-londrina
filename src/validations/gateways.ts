@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import { macRegex } from './modules';
-
-// Exemplo de regex que valida endereços MAC no formato XX:XX:XX:XX:XX:XX
-// Aceita maiúsculas ou minúsculas.
+import { macRegex } from '~/misc/mac-regex';
 
 export const createGatewaySchema = z.object({
   mac: z.string().min(1, 'MAC é obrigatório').regex(macRegex, 'Formato de MAC inválido'),

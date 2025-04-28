@@ -152,7 +152,7 @@ export default function ModulesPage() {
 
   // Função para download de Excel
   const handleDownload = async () => {
-    await downloadFile('/gateways/export', {
+    await downloadFile('/remote-management-module/export', {
       type: 'xlsx',
       filename: 'modules.xlsx',
       onError: (error) => {
