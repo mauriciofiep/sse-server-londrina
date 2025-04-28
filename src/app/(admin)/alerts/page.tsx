@@ -6,7 +6,6 @@ import { useEffect, useState, useTransition } from 'react';
 import { Card, Input } from '@/components/ui';
 import { Pagination } from '~/components/Pagination';
 import { ROUTES } from '~/configs/routes';
-import { getStatusLabel } from '~/misc/status-label';
 import { Eye } from 'lucide-react';
 import { DataTable, Column } from '~/components/DataTable';
 import { LinkAction } from '~/components/actions';
