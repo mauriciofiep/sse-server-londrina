@@ -1,5 +1,3 @@
-import { Module, PublicLightingPoint } from './modules';
-
 export interface OperationMode {
   id: number;
   description: string;
@@ -10,20 +8,7 @@ export interface OperationMode {
   time_turn_off?: string;
   status: number;
   dimming_periods: ListDimmingPeriod[];
-  remote_management_modules: ModulePublicLightingPoint[];
   confirm_dimming_mismatch?: boolean;
-}
-
-export interface ModulePublicLightingPoint {
-  remote_management_module: Module;
-  public_lighting_point: PublicLightingPoint;
-  is_reuse: boolean;
-  installation_date?: string;
-  need_to_update_data: boolean;
-  update_data: string;
-  status: number;
-  created_at: string;
-  updated_at: string;
 }
 
 export interface ListDimmingPeriod {
@@ -67,7 +52,6 @@ export interface CreateOperationModePayload {
   time_turn_off?: string;
   confirm_dimming_mismatch: boolean;
   dimming_periods: DimmingPeriod[];
-  remote_management_modules_public_lighting_points?: ModulePublicLightingPoint[];
 }
 
 export interface UpdateOperationModePayload {
@@ -79,7 +63,6 @@ export interface UpdateOperationModePayload {
   time_turn_off?: string;
   confirm_dimming_mismatch: boolean;
   dimming_periods: DimmingPeriod[];
-  remote_management_modules_public_lighting_points?: ModulePublicLightingPoint[];
   status: number;
 }
 

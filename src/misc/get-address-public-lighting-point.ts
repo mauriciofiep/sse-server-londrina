@@ -1,6 +1,6 @@
-import { PublicLightingPoint } from '~/interfaces/modules';
+import { ModulePublicLightingPoint } from '~/interfaces/modules';
 
-export function getPublicLightingPointAddress(point?: PublicLightingPoint): string {
+export function getPublicLightingPointAddress(point?: ModulePublicLightingPoint): string {
   if (!point) return '---';
 
   const publicPlace = point.public_place ?? '';

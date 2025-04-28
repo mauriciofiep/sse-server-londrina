@@ -1,5 +1,5 @@
 import { DefaultFiltersProps } from './default-filters-props';
-import { PublicLightingPoint } from './modules';
+import { ModulePublicLightingPoint } from './modules';
 
 export interface Gateway {
   id: number;
@@ -7,7 +7,7 @@ export interface Gateway {
   status: number;
   firmware_version: string;
   device_global_ipv6: string;
-  public_lighting_points: PublicLightingPoint;
+  public_lighting_points: ModulePublicLightingPoint;
 }
 
 export interface GatewayFiltersProps extends DefaultFiltersProps {

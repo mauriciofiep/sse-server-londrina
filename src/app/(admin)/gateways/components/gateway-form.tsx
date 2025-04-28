@@ -28,7 +28,7 @@ import {
   updateGatewayAction,
 } from '~/app/actions/gateways';
 import { Column, DataTable } from '~/components/DataTable';
-import { PublicLightingPoint } from '~/interfaces/modules';
+import { ModulePublicLightingPoint } from '~/interfaces/modules';
 import { cleanMacAddress, formatDate, formatMacAddress } from '~/misc/format';
 import { BadgeCase } from '~/components/badge';
 
@@ -43,7 +43,7 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
   const [isPending, startTransition] = useTransition();
   const { showError, showSuccess } = useMessageDialog();
 
-  const [history, setHistory] = useState<PublicLightingPoint[]>([]);
+  const [history, setHistory] = useState<ModulePublicLightingPoint[]>([]);
 
   const form = useForm({
     resolver: zodResolver(schema),
@@ -101,7 +101,7 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
   };
 
   // Definição das colunas para o DataTable de Histórico
-  const columns: Column<PublicLightingPoint>[] = [
+  const columns: Column<ModulePublicLightingPoint>[] = [
     {
       key: 'installation_date',
       header: 'Data de Instalação',
@@ -205,7 +205,7 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
                   Histório de locais de instalação
                 </div>
                 <div className="flex-1 overflow-auto mt-4">
-                  <DataTable<PublicLightingPoint>
+                  <DataTable<ModulePublicLightingPoint>
                     columns={columns}
                     data={history}
                     loading={isPending}
