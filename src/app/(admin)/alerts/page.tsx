@@ -17,16 +17,18 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { AlertProps, AlertFiltersProps } from '~/interfaces/alerts';
 import { getAlertsAction } from '~/app/actions/alerts';
 import { BadgeCase } from '~/components/badge';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { SelectAlertStatusOption } from './helpers/select-options';
 
 export default function AlertPage() {
   const [alerts, setAlerts] = useState<AlertProps[]>([]);
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
   const [filters, setFilters] = useState<AlertFiltersProps>({
-    address: '',
+    search: '',
     status: '',
-    date_turn_on: '',
-    date_turn_off: '',
+    start_date: '',
+    end_date: '',
     page: 1,
     per_page: 10,
   });
@@ -57,33 +59,54 @@ export default function AlertPage() {
   // Defina as colunas para o DataTable
   const columns: Column<AlertProps>[] = [
     {
-      key: 'description',
+      key: 'date_time_registration',
       header: 'Data e Hora',
-      render: (item) => {
-        console.log(item);
-        return '03/10/2024 - 16:07:03';
-      },
+      width: 'w-[170px]',
+      render: (item) => item.date_time_registration,
+    },
+    {
+      key: 'id',
+      header: 'ID Alerta',
+      width: 'w-[60px]',
+      className: 'text-center',
+      render: (item) => <div className="text-center">{item.id}</div>,
+    },
+    {
+      key: 'address',
+      header: 'Endereço',
+      render: (item) => (
+        <div className="text-nowrap">
+          {getPublicLightingPointAddress(item.public_lighting_point[0])}
+        </div>
+      ),
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[220px]',
+      className: 'text-center',
       render: (item) => (
-        <BadgeCase
-          value={item.status as number}
-          cases={{
-            1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'danger' },
-          }}
-        />
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={item.status}
+            cases={{
+              1: { label: 'Não verificado', variant: 'secondary' },
+              2: { label: 'Furto constatado e mitigado', variant: 'primary' },
+              3: { label: 'Furto constatado e não mitigado', variant: 'danger' },
+              4: { label: 'Falso positivo', variant: 'warning' },
+            }}
+            nowrap
+          />
+        </div>
       ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
+      className: 'text-center',
       render: (item) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.ALERTS_SHOW(item?.id as number)}
@@ -93,7 +116,6 @@ export default function AlertPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
     },
   ];
 
@@ -104,17 +126,17 @@ export default function AlertPage() {
         <CardFilters>
           {/* Filtro descrição */}
           <div className="flex-1">
-            <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="searchName">
+            <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="search">
               Pesquisar endereço
             </label>
             <Input
-              id="searchAddress"
-              placeholder="Pesquisar Descrição"
-              value={filters?.address}
+              id="search"
+              placeholder="Etiqueta ou Endereço"
+              value={filters?.search}
               onChange={(e) => {
                 setFilters((prev) => ({
                   ...prev,
-                  address: e.target.value,
+                  search: e.target.value,
                   page: 1,
                 }));
               }}
@@ -131,22 +153,24 @@ export default function AlertPage() {
                 page: 1,
               }));
             }}
+            options={[...SelectAlertStatusOption, { label: 'Todos', value: '0' }]}
+            defaultValue="0"
           />
           <div className="flex flex-col sm:flex-row gap-4">
             {/* Data Inicial */}
             <div className="flex-1">
-              <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="startDate">
+              <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="start_date">
                 Data Inicial
               </label>
               <Input
-                id="startDate"
+                id="start_date"
                 placeholder="Data Inicial"
                 type="date"
-                value={filters?.date_turn_on}
+                value={filters?.start_date}
                 onChange={(e) => {
                   setFilters((prev) => ({
                     ...prev,
-                    date_turn_on: e.target.value,
+                    start_date: e.target.value,
                     page: 1,
                   }));
                 }}
@@ -156,18 +180,18 @@ export default function AlertPage() {
 
             {/* Data Final */}
             <div className="flex-1">
-              <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="endDate">
+              <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="end_date">
                 Data Final
               </label>
               <Input
-                id="endDate"
+                id="end_date"
                 placeholder="Data Final"
                 type="date"
-                value={filters?.date_turn_off}
+                value={filters?.end_date}
                 onChange={(e) => {
                   setFilters((prev) => ({
                     ...prev,
-                    date_turn_off: e.target.value,
+                    end_date: e.target.value,
                     page: 1,
                   }));
                 }}

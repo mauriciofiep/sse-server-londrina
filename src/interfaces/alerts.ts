@@ -1,13 +1,31 @@
 import { DefaultFiltersProps } from './default-filters-props';
+import { DefaultPublicLightingPoint } from './public-lighting-point';
+
+interface AlertPublicLightingPoint extends Omit<DefaultPublicLightingPoint, 'city' | 'state'> {
+  group_id: number;
+  citie_id: number;
+  pivot: {
+    alert_id: number;
+    public_lighting_point_id: number;
+  };
+}
 
 export interface AlertProps {
-  [key: string]: unknown;
+  id: number;
+  date_time_registration: string;
+  status: number;
+  status_label: string;
+  public_lighting_point: AlertPublicLightingPoint[];
 }
 
 export interface AlertFiltersProps extends DefaultFiltersProps {
-  address?: string;
+  search?: string;
   status?: string;
-  date_turn_on?: string;
-  date_turn_off?: string;
-  [key: string]: unknown;
+  start_date?: string;
+  end_date?: string;
+}
+
+export interface AlertStatusSelectOption {
+  label: string;
+  value: `${1 | 2 | 3 | 4}`;
 }
