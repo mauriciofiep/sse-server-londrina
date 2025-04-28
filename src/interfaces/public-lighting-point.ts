@@ -1,7 +1,7 @@
 export interface DefaultPublicLightingPoint {
   id: number;
-  city: string;
-  state: string;
+  city?: string;
+  state?: string;
   public_place?: string;
   number?: number;
   neighborhood?: string;
