@@ -35,7 +35,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import {
   OperationModeTemporary,
   OperationModeTemporaryForm,
-  PublicLightingPoint,
+  TemporaryPublicLightingPoint,
   UpdateModeTemporaryPayload,
 } from '~/interfaces/operation-mode-temporary';
 import { format, parseISO } from 'date-fns';
@@ -66,7 +66,7 @@ export default function TemporaryModuleForm({
   const [isPending, startTransition] = useTransition();
   const { showError, showSuccess, showConfirmation } = useMessageDialog();
 
-  const [multipleModules, setMultipleModules] = useState<PublicLightingPoint[]>([]);
+  const [multipleModules, setMultipleModules] = useState<TemporaryPublicLightingPoint[]>([]);
 
   // Function modes Options
   const functionModeOptions = [
@@ -76,7 +76,7 @@ export default function TemporaryModuleForm({
   ];
 
   // Defina as colunas para o DataTable
-  const columns: Column<PublicLightingPoint>[] = [
+  const columns: Column<TemporaryPublicLightingPoint>[] = [
     {
       key: 'tag',
       header: 'Etiquetas dos pontos IP',
@@ -211,7 +211,7 @@ export default function TemporaryModuleForm({
               <div className="col-span-12  md:col-span-3 xl:col-span-2">
                 <div className="py-2">
                   <div className="h-[600px] overflow-y-auto">
-                    <DataTable<PublicLightingPoint>
+                    <DataTable<TemporaryPublicLightingPoint>
                       columns={columns}
                       data={temporary?.public_lighting_points ?? []}
                       noDataMessage="Nenhum ponto selecionado."
@@ -229,7 +229,7 @@ export default function TemporaryModuleForm({
                 control={form.control}
                 name="selected_module_ids"
                 render={({ field }) => (
-                  <LuminariesTable<PublicLightingPoint>
+                  <LuminariesTable<TemporaryPublicLightingPoint>
                     data={multipleModules}
                     noDataMessage="Nenhum ponto selecionado"
                     readOnly={readOnly}

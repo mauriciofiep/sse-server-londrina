@@ -1,6 +1,7 @@
 import { DefaultFiltersProps } from './default-filters-props';
 import { Luminaire } from './luminaires';
 import { DimmingPeriod } from './operation-modes';
+import { DefaultPublicLightingPoint } from './public-lighting-point';
 
 interface DimmingPeriods extends DimmingPeriod {
   id?: number;
@@ -20,7 +21,7 @@ export interface OperationModeTemporary {
   status: number;
   dimming_periods: DimmingPeriods[];
   confirm_dimming_mismatch?: number;
-  public_lighting_points: PublicLightingPoint[];
+  public_lighting_points: TemporaryPublicLightingPoint[];
   remote_management_modules_public_lighting_points: number[];
 }
 
@@ -62,25 +63,8 @@ export interface RemoteManagementModule {
   operating_modes_remote_management_modules_public_lighting_points: OperationModeTemporary[];
 }
 
-export interface PublicLightingPoint {
-  id: number;
+export interface TemporaryPublicLightingPoint extends Omit<DefaultPublicLightingPoint, 'city'> {
   group_id: number;
   citie_id: number;
-  tag: number;
-  point_type: string;
-  is_risk_area_for_wining_theft: boolean;
-  consumer_unit_code: number;
-  photo_lighting_point: string | null;
-  latitude: string;
-  longitude: string;
-  region: string;
-  postal_code: number;
-  public_place: string;
-  number: number;
-  neighborhood: string;
-  observation: string;
-  selected: boolean;
-  abnormality: boolean;
-  status: number;
   remote_management_modules: RemoteManagementModule[];
 }

@@ -11,7 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
-import { PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
+import { TemporaryPublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 
 interface DataTableProps<T> {
   data: T[];
@@ -24,7 +24,7 @@ interface DataTableProps<T> {
   onSelectionChange: (newSelectionArray: Array<string | number>) => void;
 }
 
-export function LuminariesTable<T extends PublicLightingPoint>({
+export function LuminariesTable<T extends TemporaryPublicLightingPoint>({
   data,
   loading = false,
   error,
