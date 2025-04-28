@@ -10,6 +10,7 @@ interface InputMACFieldProps
 export const InputMACField: React.FC<InputMACFieldProps> = ({ value, onChange, ...props }) => {
   // Normaliza o valor (remove ":" se existirem e depois formata)
   const formatDisplay = (rawMac: string): string => {
+    if (!rawMac) return '';
     const cleaned = rawMac.replace(/[^0-9A-Fa-f]/g, '');
     return cleaned.match(/.{1,2}/g)?.join(':') || '';
   };

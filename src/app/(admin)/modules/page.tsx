@@ -19,6 +19,7 @@ import { cleanMacAddress, formatMacAddress } from '~/misc/format';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
 import { BadgeCase } from '~/components/badge';
+import { downloadFile } from '~/misc/download-file';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -151,41 +152,13 @@ export default function ModulesPage() {
 
   // Função para download de Excel
   const handleDownload = async () => {
-    try {
-      const response = await fetch('/api/export', {
-        method: 'GET',
-        headers: {
-          Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Erro ao exportar arquivo: ${response.statusText}`);
-      }
-
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = 'modulos.xlsx';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(blobUrl);
-    } catch (err) {
-      console.error(err);
-      const msg = [] as string[];
-
-      if (err instanceof Error) {
-        msg.push(err.message);
-      } else {
-        msg.push(String(err));
-      }
-
-      showError('Erro', msg);
-      return;
-    }
+    await downloadFile('/remote-management-module/export', {
+      type: 'xlsx',
+      filename: 'modules.xlsx',
+      onError: (error) => {
+        showError('Erro', [`Falha no download: ${error.message}`]);
+      },
+    });
   };
 
   return (
