@@ -5,12 +5,12 @@ import { ROUTES } from '~/configs/routes';
 import TemporaryModuleForm from '../components/TemporaryModuleForm';
 import { Card } from '~/components/ui';
 import { CreateOperationModeTemporarySchema } from '~/validations/operation-mode-temporary';
-import { PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
+import { TemporaryPublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 import { useRouter } from 'next/navigation';
 
 export default function NewModulePage() {
   const router = useRouter();
-  const lightingPoints: PublicLightingPoint[] = [];
+  const lightingPoints: TemporaryPublicLightingPoint[] = [];
   if (!lightingPoints.length) {
     router.push('/');
   }

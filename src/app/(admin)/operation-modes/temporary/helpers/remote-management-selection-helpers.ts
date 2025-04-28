@@ -1,4 +1,4 @@
-import { PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
+import { TemporaryPublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 
 /**
  * Retorna os IDs dos módulos de telegestão já vinculados a modos de operação,
@@ -7,7 +7,7 @@ import { PublicLightingPoint } from '~/interfaces/operation-mode-temporary';
  * Útil para pré-selecionar os checkboxes desses módulos na interface.
  */
 export const getSelectedModuleIdsFromMultipleModules = (
-  lightingPoints: PublicLightingPoint[],
+  lightingPoints: TemporaryPublicLightingPoint[],
 ): number[] => {
   return lightingPoints
     .filter((point) => point.remote_management_modules.length > 1)
@@ -29,7 +29,7 @@ export const getSelectedModuleIdsFromMultipleModules = (
  *
  * Útil para garantir que esses módulos sejam enviados no modo temporário.
  */
-export const getAllSingleModuleIds = (lightingPoints: PublicLightingPoint[]): number[] => {
+export const getAllSingleModuleIds = (lightingPoints: TemporaryPublicLightingPoint[]): number[] => {
   return lightingPoints
     .filter((point) => point.remote_management_modules.length === 1)
     .flatMap((point) =>

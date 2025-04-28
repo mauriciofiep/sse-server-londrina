@@ -289,6 +289,12 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     protected: true,
   },
   [ROUTES.MAP]: { path: ROUTES.MAP, label: 'Mapa', parent: ROUTES.HOME },
+  [ROUTES.ALERTS]: {
+    path: ROUTES.ALERTS,
+    label: 'Alertas',
+    parent: ROUTES.HOME,
+    permission: 'view_alert',
+  },
   [ROUTES.OCCURRENCES]: {
     path: ROUTES.OCCURRENCES,
     label: 'Ocorrências',

@@ -3,8 +3,8 @@
 import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
 import L, { LatLngExpression } from 'leaflet';
 import { calculateCenter } from '~/misc/map-utils';
-import { PublicLightingPointProps } from '~/interfaces/occurrences';
 import FitBounds from '~/components/map/fit-bounds';
+import { DefaultPublicLightingPoint } from '~/interfaces/public-lighting-point';
 
 const fillBlueOptions = { fillColor: 'red', color: 'red' };
 
@@ -21,7 +21,7 @@ L.Icon.Default.mergeOptions({
   popupAnchor: [-3, -76],
 });
 
-const OccurrenceMap = ({ lightingPoint }: { lightingPoint?: PublicLightingPointProps }) => {
+const OccurrenceMap = ({ lightingPoint }: { lightingPoint?: DefaultPublicLightingPoint }) => {
   if (!lightingPoint) {
     return;
   }

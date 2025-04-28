@@ -13,6 +13,7 @@ import {
   Lock,
   Clock,
   Server,
+  TriangleAlert,
   Network,
   Zap,
 } from 'lucide-react';
@@ -113,6 +114,12 @@ export const items: MenuItem[] = [
     title: 'Mapa',
     url: ROUTES.MAP,
     icon: Map,
+  },
+  {
+    title: 'Alertas',
+    url: ROUTES.ALERTS,
+    icon: TriangleAlert,
+    permission: 'view_alert',
   },
   {
     title: 'Ocorências',

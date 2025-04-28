@@ -15,6 +15,7 @@ interface BadgeProps {
   variant?: Variant;
   rounded?: Rounded;
   className?: string;
+  nowrap?: boolean;
 }
 
 const badgeBaseStyles = 'inline-flex items-center px-2.5 py-0.5 text-xs font-medium';
@@ -43,8 +44,9 @@ export const Badge = ({
   variant = 'primary',
   rounded = 'md',
   className = '',
+  nowrap = false,
 }: BadgeProps) => {
-  const badgeClasses = `${badgeBaseStyles} ${badgeVariantStyles[variant]} ${badgeRoundedStyles[rounded]} ${className}`;
+  const badgeClasses = `${nowrap && 'text-nowrap'} ${badgeBaseStyles} ${badgeVariantStyles[variant]} ${badgeRoundedStyles[rounded]} ${className}`;
 
   return <span className={badgeClasses}>{label}</span>;
 };
@@ -55,12 +57,19 @@ interface BadgeCaseProps {
   cases: Record<string, { label: string; variant?: Variant }>;
   defaultCase?: { label: string; variant?: Variant };
   rounded?: Rounded;
+  nowrap?: boolean;
 }
 
-export const BadgeCase = ({ value, cases, defaultCase, rounded = 'md' }: BadgeCaseProps) => {
+export const BadgeCase = ({
+  value,
+  cases,
+  defaultCase,
+  rounded = 'md',
+  nowrap = false,
+}: BadgeCaseProps) => {
   const stringValue = String(value);
   const config = cases[stringValue] ||
     defaultCase || { label: 'Desconhecido', variant: 'secondary' };
 
-  return <Badge label={config.label} variant={config.variant} rounded={rounded} />;
+  return <Badge label={config.label} variant={config.variant} rounded={rounded} nowrap={nowrap} />;
 };

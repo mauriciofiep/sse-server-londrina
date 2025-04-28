@@ -1,28 +1,6 @@
 import { DefaultFiltersProps } from './default-filters-props';
 import { DefaultFormProps } from './default-form-props';
-
-export interface PublicLightingPointProps {
-  id: number;
-  group_id: number;
-  citie_id: number;
-  tag: number;
-  point_type: string;
-  is_risk_area_for_wining_theft: boolean;
-  consumer_unit_code: number;
-  photo_lighting_point: unknown;
-  longitude: string;
-  latitude: string;
-  location: string;
-  region: string;
-  postal_code: number;
-  public_place: string;
-  number: number;
-  neighborhood: string;
-  observation: string;
-  selected: boolean;
-  abnormality: boolean;
-  status: number;
-}
+import { DefaultPublicLightingPoint } from './public-lighting-point';
 
 interface LuminaireModelProps {
   id: number | null;
@@ -72,7 +50,7 @@ export interface OccurrenceProps {
   date_time_sending_exati: string;
   date_time_closing: string;
   source: string;
-  public_lighting_point: PublicLightingPointProps;
+  public_lighting_point: DefaultPublicLightingPoint;
   luminaire_model: LuminaireModelProps;
   remote_management_module: RemoteManagementModuleProps;
   gateway: GatewayProps;
