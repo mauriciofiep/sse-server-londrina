@@ -4,35 +4,34 @@ import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { createSchema } from '~/validations/modules'; // <-- schemas atualizados
 import { useForm } from 'react-hook-form';
-import { Card, Form, FormItem, FormField, FormControl, FormMessage } from '@/components/ui';
+import { Card, Form, FormItem, FormField, FormControl, FormMessage, Label } from '@/components/ui';
 
 import { ROUTES } from '~/configs/routes';
-import { storeAction } from '~/app/actions/modules';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { InputMACField } from '../../../../../components/form/InputMACField';
+import { InputMACField } from '../../../../components/form/InputMACField';
 import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 import { cleanMacAddress } from '~/misc/format';
+import { createGatewaySchema } from '~/validations/gateways';
+import { StoreGatewayAction } from '~/app/actions/gateways';
 
-type FormValues = z.infer<typeof createSchema>;
+type FormValues = z.infer<typeof createGatewaySchema>;
 
-export function NewModuleForm() {
+export function NewGatewayForm() {
   const router = useRouter();
   const { showError, showSuccess } = useMessageDialog();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(createSchema),
+    resolver: zodResolver(createGatewaySchema),
     defaultValues: {
-      // Exemplo: se estiver criando, começa vazio. Se for edição, você pode setar aqui:
       mac: '',
     },
   });
 
   async function onSubmit(values: FormValues) {
     startTransition(async () => {
-      const result = await storeAction({
+      const result = await StoreGatewayAction({
         mac: cleanMacAddress(values.mac),
       });
 
@@ -47,7 +46,7 @@ export function NewModuleForm() {
       msg.push(result.message || 'Cadastrado com sucesso!');
       showSuccess('Sucesso', msg);
 
-      router.push(ROUTES.MODULES);
+      router.push(ROUTES.GATEWAYS);
     });
   }
 
@@ -55,16 +54,16 @@ export function NewModuleForm() {
     <Card className="p-4">
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4">
             <FormField
               control={form.control}
               name="mac"
               render={({ field }) => (
                 <FormItem>
                   {/* Label para MAC */}
-                  <label className="font-semibold" htmlFor="mac">
+                  <Label className="font-semibold" htmlFor="mac">
                     MAC*
-                  </label>
+                  </Label>
                   <FormControl>
                     <InputMACField value={field.value} onChange={field.onChange} />
                   </FormControl>
@@ -74,7 +73,7 @@ export function NewModuleForm() {
             />
           </div>
 
-          <SaveCancelFormActions cancelHref={ROUTES.MODULES} isPending={isPending} />
+          <SaveCancelFormActions cancelHref={ROUTES.GATEWAYS} isPending={isPending} />
 
           {isPending && <p className="text-center">Salvando...</p>}
         </form>

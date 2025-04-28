@@ -14,6 +14,8 @@ import {
   Clock,
   Server,
   TriangleAlert,
+  Network,
+  Zap,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -55,6 +57,12 @@ export const items: MenuItem[] = [
     url: ROUTES.LUMINAIRES,
     icon: Lightbulb,
     permission: 'view_lighting_model',
+  },
+  {
+    title: 'Gateways',
+    url: ROUTES.GATEWAYS,
+    icon: Network,
+    permission: 'view_gateway',
   },
   {
     title: 'Módulo Telegestão',
@@ -112,5 +120,11 @@ export const items: MenuItem[] = [
     url: ROUTES.ALERTS,
     icon: TriangleAlert,
     permission: 'view_alert',
+  },
+  {
+    title: 'Ocorências',
+    url: ROUTES.OCCURRENCES,
+    icon: Zap,
+    permission: 'view_occurrences',
   },
 ];

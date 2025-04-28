@@ -21,13 +21,13 @@ const badgeBaseStyles = 'inline-flex items-center px-2.5 py-0.5 text-xs font-med
 
 const badgeVariantStyles = {
   primary: 'bg-primary-badge text-primary',
-  secondary: 'bg-secondary text-dark',
-  success: 'bg-success text-white',
+  secondary: 'bg-secondary-badge text-secondary-foreground',
+  success: 'bg-success-badge text-primary',
   danger: 'bg-danger-badge text-danger',
   warning: 'bg-warning-badge text-warning',
-  info: 'bg-info text-white',
-  light: 'bg-light text-black',
-  dark: 'bg-dark text-white',
+  info: 'bg-info-badge text-info',
+  light: 'bg-light-badge text-light-foreground',
+  dark: 'bg-dark-badge text-dark-foreground',
 };
 
 const badgeRoundedStyles = {

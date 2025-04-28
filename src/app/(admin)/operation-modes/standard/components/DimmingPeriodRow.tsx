@@ -1,27 +1,25 @@
-import { Control } from 'react-hook-form';
+import { Control, FieldPath, FieldValues } from 'react-hook-form';
 import { Label, Button, TableRow, TableCell } from '@/components/ui';
-import { createSchema } from '~/validations/operation-modes';
-import { z } from 'zod';
 import { Trash } from 'lucide-react';
 import NumericInputField from '~/components/form/NumericInputField';
 
-type FormValues = z.infer<typeof createSchema>;
+// type FormValues = z.infer<typeof createSchema>;
 
-interface DimmingPeriodRowProps {
+interface DimmingPeriodRowProps<TFormValues extends FieldValues> {
   fieldId: string; // Geralmente field.id
   index: number;
-  control: Control<FormValues>;
+  control: Control<TFormValues>;
   onRemove: (index: number) => void;
   disabled?: boolean;
 }
 
-export function DimmingPeriodRow({
+export function DimmingPeriodRow<TFormValues extends FieldValues>({
   fieldId,
   index,
   control,
   onRemove,
   disabled,
-}: DimmingPeriodRowProps) {
+}: DimmingPeriodRowProps<TFormValues>) {
   return (
     <TableRow key={fieldId} className=" border-none">
       <TableCell className="align-top p-1">
@@ -33,7 +31,7 @@ export function DimmingPeriodRow({
         {/* Campo para Time */}
         <NumericInputField
           control={control}
-          name={`dimming_periods.${index}.time`}
+          name={`dimming_periods.${index}.time` as FieldPath<TFormValues>}
           // label={index === 0 ? 'Tempo* (min)' : ''}
           disabled={disabled}
           placeholder="Ex: 50"
@@ -44,7 +42,7 @@ export function DimmingPeriodRow({
         {/* campo potencia */}
         <NumericInputField
           control={control}
-          name={`dimming_periods.${index}.power`}
+          name={`dimming_periods.${index}.power` as FieldPath<TFormValues>}
           // label={index === 0 ? 'Potência* (%)' : ''}
           disabled={disabled}
           placeholder="Ex: 50"

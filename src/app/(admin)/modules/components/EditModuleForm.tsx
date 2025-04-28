@@ -27,11 +27,12 @@ import { updateSchema } from '~/validations/modules';
 import { EditModuleFormProps } from '~/interfaces/modules';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '../../../../components/form/StatusToggleField';
-import { InputMACField } from '../../../../components/form/InputMACField';
+
 import { getStatusLabel } from '~/misc/status-label';
-import { cleanMacAddress, formatDate } from '~/misc/format';
+import { cleanMacAddress, formatDate, formatMacAddress } from '~/misc/format';
 import { DataTable, Column } from '~/components/DataTable';
 import { FormActions } from '~/components/form/FormActions';
+import { InputMACField } from '~/components/form/InputMACField';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -44,6 +45,7 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
     resolver: zodResolver(updateSchema),
     defaultValues: {
       ...module,
+      mac: formatMacAddress(module.mac),
       status: module.status === 1 ? 1 : 0,
     },
   });
@@ -126,11 +128,11 @@ export function EditModuleForm({ module, read_only = false }: EditModuleFormProp
   ];
 
   return (
-    <Card className="p-4 flex flex-col h-full min-h-0">
+    <Card className="p-4">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-full min-h-0">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           {/* Formulário de Edição */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="mac"

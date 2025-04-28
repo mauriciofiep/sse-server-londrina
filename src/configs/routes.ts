@@ -15,6 +15,8 @@ export type StaticRoutes = {
   COMPONENTS_NEW: string;
   LUMINAIRES: string;
   LUMINAIRES_NEW: string;
+  GATEWAYS: string;
+  GATEWAYS_NEW: string;
   MODULES: string;
   MODULES_NEW: string;
   PARAMETERS_PLATFORMA: string;
@@ -25,6 +27,7 @@ export type StaticRoutes = {
   OPERATION_MODES_TEMPORARY: string;
   OPERATION_MODES_TEMPORARY_NEW: string;
   ALERTS: string;
+  OCCURRENCES: string;
 };
 
 export type DynamicRoutes = {
@@ -39,6 +42,8 @@ export type DynamicRoutes = {
   COMPONENTS_SHOW: (id: number | string) => string;
   LUMINAIRES_EDIT: (id: number | string) => string;
   LUMINAIRES_SHOW: (id: number | string) => string;
+  GATEWAYS_EDIT: (id: number | string) => string;
+  GATEWAYS_SHOW: (id: number | string) => string;
   MODULES_EDIT: (id: number | string) => string;
   MODULES_SHOW: (id: number | string) => string;
   OPERATION_MODES_STANDARD_EDIT: (id: number | string) => string;
@@ -48,6 +53,7 @@ export type DynamicRoutes = {
   PARAMETERS_TELEMANAGEMENT_EDIT: (id: number | string) => string;
   PARAMETERS_TELEMANAGEMENT_SHOW: (id: number | string) => string;
   ALERTS_SHOW: (id: number | string) => string;
+  OCCURRENCES_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -66,6 +72,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   COMPONENTS_NEW: '/components/new',
   LUMINAIRES: '/luminaires',
   LUMINAIRES_NEW: '/luminaires/new',
+  GATEWAYS: '/gateways',
+  GATEWAYS_NEW: '/gateways/new',
   MODULES: '/modules',
   MODULES_NEW: '/modules/new',
   PARAMETERS_PLATFORMA: '/parameters/platform',
@@ -76,6 +84,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   OPERATION_MODES_TEMPORARY: '/operation-modes/temporary',
   OPERATION_MODES_TEMPORARY_NEW: '/operation-modes/temporary/new',
   ALERTS: '/alerts',
+  OCCURRENCES: '/occurrences',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -91,6 +100,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   COMPONENTS_SHOW: (id: number | string) => `/components/${encodeURIComponent(id)}`,
   LUMINAIRES_EDIT: (id: number | string) => `/luminaires/${encodeURIComponent(id)}/edit`,
   LUMINAIRES_SHOW: (id: number | string) => `/luminaires/${encodeURIComponent(id)}`,
+  GATEWAYS_EDIT: (id: number | string) => `/gateways/${encodeURIComponent(id)}/edit`,
+  GATEWAYS_SHOW: (id: number | string) => `/gateways/${encodeURIComponent(id)}`,
   MODULES_EDIT: (id: number | string) => `/modules/${encodeURIComponent(id)}/edit`,
   MODULES_SHOW: (id: number | string) => `/modules/${encodeURIComponent(id)}`,
   OPERATION_MODES_STANDARD_EDIT: (id: number | string) =>
@@ -106,4 +117,5 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PARAMETERS_TELEMANAGEMENT_SHOW: (id: number | string) =>
     `/parameters/telemanagement/${encodeURIComponent(id)}`,
   ALERTS_SHOW: (id: number | string) => `/alerts/${encodeURIComponent(id)}`,
+  OCCURRENCES_SHOW: (id: number | string) => `/occurrences/${encodeURIComponent(id)}`,
 };

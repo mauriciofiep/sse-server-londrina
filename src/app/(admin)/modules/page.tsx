@@ -19,6 +19,7 @@ import { cleanMacAddress, formatMacAddress } from '~/misc/format';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
 import { BadgeCase } from '~/components/badge';
+import { downloadFile } from '~/misc/download-file';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -80,7 +81,6 @@ export default function ModulesPage() {
     {
       key: 'localizacao',
       header: 'Localização',
-      width: 'w-[200px]',
       render: (module) => {
         const lastPublicLightingPoint = module.public_lighting_points.at(-1);
         if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
@@ -96,10 +96,15 @@ export default function ModulesPage() {
       key: 'pontoIP',
       header: 'Ponto IP Vinculado',
       width: 'w-[200px]',
+      className: 'text-center',
       render: (module) => {
         const lastPublicLightingPoint = module.public_lighting_points.at(-1);
         if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
-          return lastPublicLightingPoint.tag ?? '';
+          return (
+            <div className="flex items-center justify-center">
+              {lastPublicLightingPoint.tag ?? ''}
+            </div>
+          );
         }
         return '';
       },
@@ -107,23 +112,26 @@ export default function ModulesPage() {
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[120px]',
+      className: 'text-center',
       render: (module) => (
-        <BadgeCase
-          value={module.status}
-          cases={{
-            1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'warning' },
-          }}
-        />
+        <div className="flex items-center justify-center">
+          <BadgeCase
+            value={module.status}
+            cases={{
+              1: { label: 'Ativo', variant: 'primary' },
+              0: { label: 'Inativo', variant: 'danger' },
+            }}
+          />
+        </div>
       ),
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (module) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.MODULES_SHOW(module.id)}
@@ -138,47 +146,19 @@ export default function ModulesPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 
   // Função para download de Excel
   const handleDownload = async () => {
-    try {
-      const response = await fetch('/api/export', {
-        method: 'GET',
-        headers: {
-          Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error(`Erro ao exportar arquivo: ${response.statusText}`);
-      }
-
-      const blob = await response.blob();
-      const blobUrl = URL.createObjectURL(blob);
-
-      const link = document.createElement('a');
-      link.href = blobUrl;
-      link.download = 'modulos.xlsx';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(blobUrl);
-    } catch (err) {
-      console.error(err);
-      const msg = [] as string[];
-
-      if (err instanceof Error) {
-        msg.push(err.message);
-      } else {
-        msg.push(String(err));
-      }
-
-      showError('Erro', msg);
-      return;
-    }
+    await downloadFile('/remote-management-module/export', {
+      type: 'xlsx',
+      filename: 'modules.xlsx',
+      onError: (error) => {
+        showError('Erro', [`Falha no download: ${error.message}`]);
+      },
+    });
   };
 
   return (

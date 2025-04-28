@@ -16,7 +16,7 @@ import {
   OperationModeOption,
   OperationModeTemporary,
   TemporaryFiltersProps,
-} from '~/interfaces/operation-modes-temporary';
+} from '~/interfaces/operation-mode-temporary';
 import { Label } from '@radix-ui/react-dropdown-menu';
 import {
   DeleteTemporaryAction,
@@ -106,6 +106,7 @@ export default function ModulesPage() {
     {
       key: 'date_turn_on',
       header: 'Período de funcionamento do modo temporário',
+      className: 'w-[400px]',
       render: (item) => {
         const start_date = format(new Date(item?.date_turn_on), 'dd/MM/yyyy');
         const end_date = format(new Date(item?.date_turn_off), 'dd/MM/yyyy');
@@ -115,31 +116,53 @@ export default function ModulesPage() {
     {
       key: 'description',
       header: 'Descrição',
-      width: 'w-[200px]',
       render: (item) => <span className="text-nowrap">{item.description}</span>,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[118px]',
+      width: 'w-[130px]',
       className: 'text-center',
-      render: (item) => (
-        <BadgeCase
-          value={item.status}
-          cases={{
-            0: { label: 'Inativo', variant: 'danger' },
-            2: { label: 'Não executado', variant: 'warning' },
-            3: { label: 'Executado', variant: 'primary' },
-          }}
-        />
-      ),
+      render: (item) => {
+        return (
+          <div className="flex justify-center">
+            <BadgeCase
+              value={item?.status}
+              cases={{
+                2: { label: 'Não executado', variant: 'warning' },
+                3: { label: 'Executado', variant: 'success' },
+              }}
+            />
+          </div>
+        );
+      },
+    },
+    {
+      key: 'functioning_mode',
+      header: 'Tipo de operação',
+      width: 'w-[130px]',
+      className: 'text-center',
+      render: (item) => {
+        return (
+          <div className="flex justify-center">
+            <BadgeCase
+              value={item?.functioning_mode}
+              cases={{
+                L: { label: 'Liga', variant: 'secondary' },
+                D: { label: 'Desliga', variant: 'secondary' },
+                P: { label: 'Dimerização', variant: 'secondary' },
+              }}
+            />
+          </div>
+        );
+      },
     },
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (item) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.OPERATION_MODES_TEMPORARY_SHOW(item.id)}
@@ -155,12 +178,13 @@ export default function ModulesPage() {
               permission="delete_temporary_operating_modes"
               icon={<FaRegTrashCan className="cursor-pointer w-10 h-12" />}
               className="p-0"
+              variant="actionLink"
               onClick={() => handleDelete(item)}
             />
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 
@@ -204,7 +228,6 @@ export default function ModulesPage() {
             }}
             options={[
               { value: '50', label: 'Todos' },
-              { value: '0', label: 'Inativo' },
               { value: '2', label: 'Não executado' },
               { value: '3', label: 'Executado' },
             ]}

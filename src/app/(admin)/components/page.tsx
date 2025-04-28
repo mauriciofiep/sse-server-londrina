@@ -80,25 +80,24 @@ export default function ComponentsPage() {
     {
       key: 'tipo',
       header: 'Tipo',
-      width: 'w-[200px]',
+      width: 'w-[250px]',
       render: (component) => component.component_type,
     },
     {
       key: 'modelo',
       header: 'Modelo',
-      width: 'w-[200px]',
       render: (component) => component.name,
     },
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[100px]',
+      width: 'w-[120px]',
       render: (component) => (
         <BadgeCase
           value={component.status}
           cases={{
             1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'warning' },
+            0: { label: 'Inativo', variant: 'danger' },
           }}
         />
       ),
@@ -106,9 +105,9 @@ export default function ComponentsPage() {
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[150px]',
+      width: 'w-[90px]',
       render: (component) => (
-        <div className="text-right">
+        <div className="text-center">
           <div className="inline-flex items-center space-x-2">
             <LinkAction
               href={ROUTES.COMPONENTS_SHOW(component.id)}
@@ -123,7 +122,7 @@ export default function ComponentsPage() {
           </div>
         </div>
       ),
-      className: 'text-right',
+      className: 'text-center',
     },
   ];
 

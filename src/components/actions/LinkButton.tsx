@@ -27,7 +27,7 @@ export function LinkButton({
   label,
   href,
   permission,
-  variant = 'actionLink',
+  variant = 'default',
   disabled,
   icon,
 }: LinkButtonProps) {

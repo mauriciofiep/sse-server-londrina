@@ -4,7 +4,8 @@ import { DefaultResponse } from '~/interfaces/api';
 import {
   OperationModeTemporary,
   TemporaryFiltersProps,
-} from '~/interfaces/operation-modes-temporary';
+  UpdateModeTemporaryPayload,
+} from '~/interfaces/operation-mode-temporary';
 import { BuildUrlParams } from '~/misc/build-url-params';
 import api from '~/services/api';
 
@@ -38,6 +39,35 @@ export async function DeleteTemporaryAction(
   return result;
 }
 
+export async function showTemporaryAction(
+  id: number,
+): Promise<DefaultResponse<OperationModeTemporary>> {
+  const result = await api<OperationModeTemporary>(`/operating-mode/temporary/${id}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  return result;
+}
+
+export async function updateTemporaryAction(
+  id: number,
+  payload: UpdateModeTemporaryPayload,
+): Promise<DefaultResponse<OperationModeTemporary>> {
+  const result = await api<OperationModeTemporary>(`/operating-mode/temporary/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  return result;
+}
+
 // export async function storeAction(
 //   payload: CreateOperationModePayload,
 // ): Promise<DefaultResponse<OperationMode>> {
@@ -48,33 +78,6 @@ export async function DeleteTemporaryAction(
 //       Accept: 'application/json',
 //     },
 //     body: JSON.stringify(payload),
-//   });
-
-//   return result;
-// }
-
-// export async function updateAction(
-//   id: number,
-//   payload: UpdateOperationModePayload,
-// ): Promise<DefaultResponse<OperationMode>> {
-//   const result = await api<OperationMode>(`/operating-mode/standard/${id}`, {
-//     method: 'PUT',
-//     headers: {
-//       'Content-Type': 'application/json',
-//       Accept: 'application/json',
-//     },
-//     body: JSON.stringify(payload),
-//   });
-
-//   return result;
-// }
-
-// export async function showAction(id: number): Promise<DefaultResponse<OperationMode>> {
-//   const result = await api<OperationMode>(`/operating-mode/standard/${id}`, {
-//     method: 'GET',
-//     headers: {
-//       Accept: 'application/json',
-//     },
 //   });
 
 //   return result;

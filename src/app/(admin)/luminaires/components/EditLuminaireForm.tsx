@@ -42,6 +42,7 @@ export function EditLuminaireForm({ luminaire, read_only = false }: EditLuminair
     resolver: zodResolver(updateSchema),
     defaultValues: {
       ...luminaire,
+      additional_information: luminaire?.additional_information ?? '',
       status: luminaire.status === 1 ? 1 : 0,
     },
   });
