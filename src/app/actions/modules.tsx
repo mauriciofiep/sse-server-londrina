@@ -41,7 +41,9 @@ export async function listAction(
   return result;
 }
 
-export async function storeAction(payload: CreateModulePayload): Promise<DefaultResponse<Module>> {
+export async function storeModuleAction(
+  payload: CreateModulePayload,
+): Promise<DefaultResponse<Module>> {
   const result = await api<Module>('/remote-management-module/store', {
     method: 'POST',
     headers: {
@@ -54,7 +56,7 @@ export async function storeAction(payload: CreateModulePayload): Promise<Default
   return result;
 }
 
-export async function updateAction(
+export async function updateModuleAction(
   id: number,
   payload: UpdateModulePayload,
 ): Promise<DefaultResponse<Module>> {
@@ -70,7 +72,7 @@ export async function updateAction(
   return result;
 }
 
-export async function showAction(id: number): Promise<DefaultResponse<Module>> {
+export async function showModuleAction(id: number): Promise<DefaultResponse<Module>> {
   const result = await api<Module>(`/remote-management-module/${id}`, {
     method: 'GET',
     headers: {
