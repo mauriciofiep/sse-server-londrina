@@ -150,7 +150,7 @@ export function EditStandardOperationModeForm({
                     power: 1, // valor padrão inicial
                   })
                 }
-                disabled={read_only}
+                disabled={read_only || fields.length === 4}
               >
                 + Adicionar Período
               </Button>

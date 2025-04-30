@@ -438,7 +438,7 @@ export default function TemporaryModuleForm({
                           power: 1, // valor padrão inicial
                         })
                       }
-                      disabled={readOnly}
+                      disabled={readOnly || fields.length === 4}
                     >
                       + Adicionar Período
                     </Button>
