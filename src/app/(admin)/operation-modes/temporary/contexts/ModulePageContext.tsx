@@ -9,7 +9,7 @@ import React, {
   ReactNode,
   useCallback,
 } from 'react';
-import { showAction as getModuleAction } from '~/app/actions/modules';
+import { showModuleAction as getModuleAction } from '~/app/actions/modules';
 import { Module } from '~/interfaces/modules';
 
 interface ModulePageContextType {

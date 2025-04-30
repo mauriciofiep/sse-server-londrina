@@ -1,17 +1,16 @@
-// app/(admin)/components/new/page.tsx
+'use client';
 
-import { NewModuleForm } from '~/app/(admin)/modules/components/NewModuleForm';
+import React from 'react';
 import PageLayout from '~/components/layout/PageLayout';
-import { ROUTES } from '~/configs/routes';
 
-export default async function NewModulePage() {
+import { ROUTES } from '~/configs/routes';
+import { createSchema } from '~/validations/modules';
+import { ModuleForm } from '../components/module-form';
+
+export default function NewModulePage() {
   return (
-    <PageLayout
-      routeKey={ROUTES.MODULES_NEW}
-      title="Cadastro de Módulos de Telegestão"
-      description="Preencha os dados do módulo."
-    >
-      <NewModuleForm />
+    <PageLayout routeKey={ROUTES.MODULES_NEW} title="Cadastrar Módulo de Telegestão">
+      <ModuleForm schema={createSchema} />
     </PageLayout>
   );
 }
