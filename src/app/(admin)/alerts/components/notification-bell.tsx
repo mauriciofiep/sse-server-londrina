@@ -12,15 +12,21 @@ import { getPublicLightingPointAddress } from '~/misc/get-address-public-lightin
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { hasPermission } from '~/misc/permissions';
+import { useProfile } from '~/contexts/ProfileContext';
 
 export const NotificationBell = ({
   notifications,
   loading = false,
+  permission = 'view_alert',
 }: {
   notifications: AlertProps[];
   loading: boolean;
+  permission?: string;
 }) => {
   const router = useRouter();
+  const profile = useProfile();
+
   const [open, setOpen] = useState<boolean>(false);
 
   const unreadCount = notifications.filter((alert) => alert.status === 1).length;
@@ -30,6 +36,10 @@ export const NotificationBell = ({
     setOpen(false);
     router.push(href);
   };
+
+  if (!hasPermission(profile!, permission)) {
+    return null;
+  }
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
