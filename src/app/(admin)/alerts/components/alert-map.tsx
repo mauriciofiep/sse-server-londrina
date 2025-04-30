@@ -45,11 +45,13 @@ const AlertMap = ({ lightingPoints }: { lightingPoints?: DefaultPublicLightingPo
       <FitBounds markers={markers} />
 
       {markers.map((marker) => (
-        <Marker key={marker.id || marker.popup} position={marker.position}>
-          <Popup>{marker.popup}</Popup>
-        </Marker>
+        <>
+          <Marker key={marker.id || marker.popup} position={marker.position}>
+            <Popup>{marker.popup}</Popup>
+          </Marker>
+          {/* <Circle center={marker.position} pathOptions={fillBlueOptions} radius={20} /> */}
+        </>
       ))}
-      <Circle center={defaultPosition} pathOptions={fillBlueOptions} radius={20} />
     </MapContainer>
   );
 };
