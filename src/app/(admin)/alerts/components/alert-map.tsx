@@ -1,12 +1,12 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup, Circle } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L, { LatLngExpression } from 'leaflet';
 import { calculateCenter } from '~/misc/map-utils';
 import FitBounds from '~/components/map/fit-bounds';
 import { DefaultPublicLightingPoint } from '~/interfaces/public-lighting-point';
 
-const fillBlueOptions = { fillColor: 'red', color: 'red' };
+// const fillBlueOptions = { fillColor: 'red', color: 'red' };
 
 // Configuração do ícone
 L.Icon.Default.mergeOptions({
