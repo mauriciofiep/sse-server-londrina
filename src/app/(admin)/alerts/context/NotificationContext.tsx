@@ -48,10 +48,11 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
   useEffect(() => {
     fetchNotifications();
+    const intervalTime = Number(process.env.NEXT_PUBLIC_NOTIFICATIONS_INTERVAL_MS) || 30000;
 
     const interval = setInterval(() => {
       fetchNotifications();
-    }, 300000); // atualiza a cada 5min
+    }, intervalTime); // atualiza a cada 3seg
 
     return () => clearInterval(interval);
   }, [fetchNotifications]);
