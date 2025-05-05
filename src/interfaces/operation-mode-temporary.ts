@@ -22,7 +22,7 @@ export interface OperationModeTemporary {
   dimming_periods: DimmingPeriods[];
   confirm_dimming_mismatch?: number;
   public_lighting_points: TemporaryPublicLightingPoint[];
-  remote_management_modules_public_lighting_points: number[];
+  remote_management_modules_public_lighting_points?: number[];
 }
 
 export interface OperationModeTemporaryForm extends OperationModeTemporary {

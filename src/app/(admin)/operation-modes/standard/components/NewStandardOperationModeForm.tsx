@@ -131,6 +131,7 @@ export function NewStandardOperationModeForm() {
                     power: 1, // valor padrão inicial
                   })
                 }
+                disabled={fields.length === 4}
               >
                 + Adicionar Período
               </Button>

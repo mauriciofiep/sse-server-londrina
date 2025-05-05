@@ -47,8 +47,12 @@ import {
   getAllSingleModuleIds,
   getSelectedModuleIdsFromMultipleModules,
 } from '../helpers/remote-management-selection-helpers';
-import { updateTemporaryAction } from '~/app/actions/operation-modes-temporary';
+import {
+  StoreTemporaryAction,
+  updateTemporaryAction,
+} from '~/app/actions/operation-modes-temporary';
 import { setFormErrorsFromApi } from '~/misc/set-form-errors';
+import TemporaryModePointSelector from '../helpers/temporary-mode-point-selector';
 const TemporaryMap = dynamic(() => import('./TemporaryMap'), { ssr: false });
 
 interface TemporaryFormProps {
@@ -94,6 +98,7 @@ export default function TemporaryModuleForm({
       time_turn_on: '',
       time_turn_off: '',
       dimming_periods: [],
+      confirm_dimming_mismatch: 0,
       selected_module_ids: [],
     },
   });
@@ -129,8 +134,16 @@ export default function TemporaryModuleForm({
         ],
       };
 
+      let result = null;
       const successMessage = '';
-      const result = await updateTemporaryAction(temporary.id, payload);
+      if (temporary.id !== 0) {
+        result = await updateTemporaryAction(temporary.id, payload);
+      } else {
+        result = await StoreTemporaryAction(payload);
+        if (result.success) {
+          TemporaryModePointSelector.clear();
+        }
+      }
 
       const msg = [] as string[];
 
@@ -149,9 +162,9 @@ export default function TemporaryModuleForm({
             );
             return;
           }
-        } else {
           showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);
         }
+
         return;
       }
 
@@ -177,10 +190,14 @@ export default function TemporaryModuleForm({
       const resetData = {
         description: temporary.description,
         functioning_mode: temporary.functioning_mode,
-        date_turn_on: format(parseISO(temporary.date_turn_on), 'yyyy-MM-dd'),
-        date_turn_off: format(parseISO(temporary.date_turn_off), 'yyyy-MM-dd'),
-        time_turn_on: temporary.time_turn_on.slice(0, 5),
-        time_turn_off: temporary.time_turn_off.slice(0, 5),
+        date_turn_on: temporary.date_turn_on
+          ? format(parseISO(temporary.date_turn_on), 'yyyy-MM-dd')
+          : '',
+        date_turn_off: temporary.date_turn_off
+          ? format(parseISO(temporary.date_turn_off), 'yyyy-MM-dd')
+          : '',
+        time_turn_on: temporary.time_turn_on ? temporary.time_turn_on.slice(0, 5) : '',
+        time_turn_off: temporary.time_turn_off ? temporary.time_turn_off.slice(0, 5) : '',
         dimming_periods: temporary.dimming_periods,
         selected_module_ids,
       };
@@ -438,7 +455,7 @@ export default function TemporaryModuleForm({
                           power: 1, // valor padrão inicial
                         })
                       }
-                      disabled={readOnly}
+                      disabled={readOnly || fields.length === 4}
                     >
                       + Adicionar Período
                     </Button>
