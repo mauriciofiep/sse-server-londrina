@@ -1,16 +1,22 @@
 'use client';
 
+import MarkerMap from '~/components/map/marker-map';
 import OccurrenceDetailsCard from './occurrence-details-card';
 
+import { Circle } from 'react-leaflet';
+import { LatLngExpression } from 'leaflet';
+import { MapPoint } from '~/interfaces/map';
 import { Card, Input, Label } from '@/components/ui';
-import { OccurrenceHistoryFilterProps, OccurrenceProps } from '~/interfaces/occurrences';
-import { getOccurrenceStatusLabel } from '../helpers/select-options';
+import { ALERT_ICON_OPTIONS } from '~/configs/map-icons';
 import { SelectFilter } from '~/components/SelectFilter';
 import { startTransition, useEffect, useState } from 'react';
 import { buildSelectOptions } from '~/misc/build-select-options';
-import { showOccurrenceHistoryAction } from '~/app/actions/occurrences';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import OccurrenceMap from './occurrence-map';
+import { getOccurrenceStatusLabel } from '../helpers/select-options';
+import { showOccurrenceHistoryAction } from '~/app/actions/occurrences';
+import { OccurrenceHistoryFilterProps, OccurrenceProps } from '~/interfaces/occurrences';
+
+const fillBlueOptions = { fillColor: 'red', color: 'red' };
 
 export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) {
   const { showError } = useMessageDialog();
@@ -39,6 +45,23 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
     });
   }, [showError, filters, occurrence]);
 
+  // Configurações do mapa
+  const lightingPoint = occurrence?.public_lighting_point;
+  const mapPoints: MapPoint[] = lightingPoint
+    ? [
+        {
+          id: lightingPoint.id,
+          latitude: lightingPoint.latitude,
+          longitude: lightingPoint.longitude,
+          tag: lightingPoint.tag,
+        },
+      ]
+    : [];
+
+  const circlePosition: LatLngExpression | undefined = lightingPoint
+    ? [parseFloat(lightingPoint.latitude), parseFloat(lightingPoint.longitude)]
+    : undefined;
+
   return (
     <Card className="p-4">
       <div className="grid grid-cols-1 gap-4">
@@ -60,7 +83,16 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
         </div>
 
         <div>
-          <OccurrenceMap lightingPoint={occurrence?.public_lighting_point} />
+          <MarkerMap
+            points={mapPoints}
+            iconOptions={ALERT_ICON_OPTIONS}
+            minHeight="400px"
+            emptyStateMessage={<p>Localização do ponto não disponível.</p>}
+          >
+            {circlePosition && (
+              <Circle center={circlePosition} pathOptions={fillBlueOptions} radius={20} />
+            )}
+          </MarkerMap>
         </div>
 
         <div className="grid grid-cols-1 gap-4">
