@@ -3,13 +3,17 @@
 import React, { useRef } from 'react';
 import BaseMap from './base-map';
 import { GeoJSON } from 'react-leaflet';
-import L, { LatLngExpression, Layer, PathOptions } from 'leaflet';
+import L, { LatLng, LatLngExpression, Layer, PathOptions } from 'leaflet';
 import * as GeoJSONTypes from 'geojson';
 
 interface GeoJsonMapProps {
   geoJsonData?: GeoJSONTypes.GeoJsonObject;
   geoJsonStyle?: (feature?: GeoJSONTypes.Feature) => PathOptions;
   geoJsonOnEachFeature?: (feature: GeoJSONTypes.Feature, layer: Layer) => void;
+  geoJsonPointToLayer?: (
+    feature: GeoJSONTypes.Feature<GeoJSONTypes.Point>,
+    latlng: LatLng,
+  ) => Layer;
   center: LatLngExpression;
   zoom: number;
   minHeight?: string;
@@ -24,6 +28,7 @@ const GeoJsonMap = ({
   geoJsonData,
   geoJsonStyle,
   geoJsonOnEachFeature,
+  geoJsonPointToLayer,
   center,
   zoom,
   minHeight = '400px',
@@ -65,6 +70,7 @@ const GeoJsonMap = ({
         data={geoJsonData}
         style={geoJsonStyle}
         onEachFeature={geoJsonOnEachFeature}
+        pointToLayer={geoJsonPointToLayer}
       />
 
       {children}
