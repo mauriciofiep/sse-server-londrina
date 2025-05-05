@@ -30,7 +30,6 @@ import {
 import { Column, DataTable } from '~/components/DataTable';
 import { ModulePublicLightingPoint } from '~/interfaces/modules';
 import { cleanMacAddress, formatDate, formatMacAddress } from '~/misc/format';
-import { BadgeCase } from '~/components/badge';
 
 interface GatewayFormProps {
   gateway?: Gateway;
@@ -122,22 +121,6 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
       render: (point) =>
         `${point.public_place ?? ''} - ${point.number ?? ''} - ${point.neighborhood ?? ''}`,
     },
-    {
-      key: 'status',
-      header: 'Status',
-      width: 'w-[120px] text-center',
-      render: (point) => (
-        <div className="flex items-center justify-center">
-          <BadgeCase
-            value={point.pivot.status}
-            cases={{
-              1: { label: 'Ativo', variant: 'primary' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-          />
-        </div>
-      ),
-    },
   ];
 
   return (
@@ -201,7 +184,7 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
               {/* Histórico de Locais de Instalação */}
               <>
                 <div className="font-bold text-base border-t py-2">
-                  Histório de locais de instalação
+                  Histórico de locais de instalação
                 </div>
                 <div className="flex-1 overflow-auto mt-4">
                   <DataTable<ModulePublicLightingPoint>
