@@ -1,18 +1,21 @@
 'use client';
 
-import { Card, Label, Input, Button } from '@/components/ui';
-import { AlertProps, AlertPublicLightingPoint } from '~/interfaces/alerts';
-import { getAlertStatusLabel } from '../helpers/select-options';
-import AlertMap from './alert-map';
-import { TriangleAlert } from 'lucide-react';
-import { Column, DataTable } from '~/components/DataTable';
-import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
-import { LinkButton } from '~/components/actions';
-import { ROUTES } from '~/configs/routes';
+import MarkerMap from '~/components/map/marker-map';
+
 import { useTransition } from 'react';
+import { ROUTES } from '~/configs/routes';
+import { MapPoint } from '~/interfaces/map';
 import { useRouter } from 'next/navigation';
+import { TriangleAlert } from 'lucide-react';
+import { LinkButton } from '~/components/actions';
+import { ALERT_ICON_OPTIONS } from '~/configs/map-icons';
+import { Column, DataTable } from '~/components/DataTable';
+import { Card, Label, Input, Button } from '@/components/ui';
 import { updateAlertStatusAction } from '~/app/actions/alerts';
+import { getAlertStatusLabel } from '../helpers/select-options';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { AlertProps, AlertPublicLightingPoint } from '~/interfaces/alerts';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 
 interface AlertFormProps {
   alert: AlertProps;
@@ -55,6 +58,13 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
     });
   };
 
+  const mapPoints: MapPoint[] = (alert?.public_lighting_point ?? []).map((point) => ({
+    id: point.id,
+    latitude: point.latitude,
+    longitude: point.longitude,
+    tag: point.tag,
+  }));
+
   return (
     <Card className="p-4">
       <div className="grid grid-cols-1 gap-4">
@@ -79,7 +89,7 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
           </div>
         </div>
         <div>
-          <AlertMap lightingPoints={alert?.public_lighting_point} />
+          <MarkerMap points={mapPoints} iconOptions={ALERT_ICON_OPTIONS} minHeight="500px" />
         </div>
         <div className="grid  sm:grid-cols-3 gap-4">
           <Button type="button" onClick={() => handleUpdateStatus(4)}>
