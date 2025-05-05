@@ -28,6 +28,8 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
   const [occurrenceHistory, setOccurrenceHistory] = useState<OccurrenceProps[]>([]);
 
   useEffect(() => {
+    if (!occurrence?.id) return;
+
     startTransition(async () => {
       try {
         const response = await showOccurrenceHistoryAction(occurrence.id, filters);
