@@ -42,7 +42,7 @@ export const UserPageProvider: React.FC<UserPageProviderProps> = ({ userId, chil
     try {
       const [userResult, profileResult] = await Promise.all([
         getUserAction(userId),
-        listProfilesAction(),
+        listProfilesAction({ status: '1' }),
       ]);
 
       if (!profileResult.success || !userResult.success) {
