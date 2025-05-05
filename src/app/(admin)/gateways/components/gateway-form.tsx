@@ -57,7 +57,6 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
         try {
           const response = await showGatewayHistoryAction(gateway.id);
           setHistory(response.data ?? []);
-          console.log('history: ', response);
         } catch (error) {
           console.error(error);
           showError('Erro', ['Erro interno ao buscar componentes.']);
@@ -76,7 +75,7 @@ export const GatewayForm = ({ gateway, schema, readOnly = false }: GatewayFormPr
     startTransition(async () => {
       let result = null;
       let successMessage = '';
-      console.log('Salvando', values);
+
       if (gateway) {
         result = await updateGatewayAction(gateway.id!, values);
         successMessage = `Gateway foi atualizada com sucesso!`;
