@@ -7,7 +7,7 @@ import ErrorCard from '@/components/ErrorCard';
 import PageLayout from '~/components/layout/PageLayout';
 
 export default async function NewUserPage() {
-  const result = await getProfilesAction({ per_page: 100, page: 1 });
+  const result = await getProfilesAction({ per_page: 100, page: 1, status: '1' });
 
   if (!result.success) {
     return (
