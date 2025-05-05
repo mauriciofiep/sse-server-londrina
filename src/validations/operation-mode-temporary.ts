@@ -35,6 +35,7 @@ const OperationModeTemporarySchema = z
       )
       .optional(),
     selected_module_ids: z.array(z.union([z.string(), z.number()])).optional(),
+    confirm_dimming_mismatch: z.optional(z.number()),
     remote_management_modules_public_lighting_points: z.array(z.any()).optional(),
   })
   .refine(
