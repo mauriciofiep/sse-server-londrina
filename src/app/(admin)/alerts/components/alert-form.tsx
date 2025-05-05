@@ -1,0 +1,117 @@
+'use client';
+
+import { Card, Label, Input, Button } from '@/components/ui';
+import { AlertProps, AlertPublicLightingPoint } from '~/interfaces/alerts';
+import { getAlertStatusLabel } from '../helpers/select-options';
+import AlertMap from './alert-map';
+import { TriangleAlert } from 'lucide-react';
+import { Column, DataTable } from '~/components/DataTable';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { LinkButton } from '~/components/actions';
+import { ROUTES } from '~/configs/routes';
+import { useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { updateAlertStatusAction } from '~/app/actions/alerts';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+
+interface AlertFormProps {
+  alert: AlertProps;
+}
+
+export const AlertForm = ({ alert }: AlertFormProps) => {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const { showError, showSuccess } = useMessageDialog();
+  const columns: Column<AlertPublicLightingPoint>[] = [
+    {
+      key: 'tag',
+      header: 'Etiqueta Ponto IP',
+      width: 'w-[140px]',
+      render: (point) => point.tag,
+    },
+    {
+      key: 'address',
+      header: 'Endereço',
+      render: (point) => getPublicLightingPointAddress(point),
+    },
+  ];
+
+  const handleUpdateStatus = async (status: number) => {
+    startTransition(async () => {
+      const result = await updateAlertStatusAction(alert.id, { status });
+
+      const msg = [] as string[];
+
+      if (!result.success) {
+        msg.push(result.error || 'Ocorreu um erro desconhecido.');
+        showError('Erro', msg);
+        return;
+      }
+
+      msg.push(result.message || 'Status do alerta atualizado com sucesso.');
+      showSuccess('Sucesso', msg);
+
+      router.push(ROUTES.ALERTS);
+    });
+  };
+
+  return (
+    <Card className="p-4">
+      <div className="grid grid-cols-1 gap-4">
+        <div className="grid  sm:grid-cols-3 gap-4">
+          <div>
+            <Label htmlFor="alert_id">ID do alerta</Label>
+            <Input id="alert_id" disabled value={alert?.id ?? ''} />
+          </div>
+
+          <div>
+            <Label htmlFor="date_time_registration">Data e hora do registro</Label>
+            <Input
+              id="date_time_registration"
+              disabled
+              value={alert?.date_time_registration ?? ''}
+            />
+          </div>
+
+          <div>
+            <Label htmlFor="status">Status</Label>
+            <Input id="status" disabled value={getAlertStatusLabel(alert?.status)} />
+          </div>
+        </div>
+        <div>
+          <AlertMap lightingPoints={alert?.public_lighting_point} />
+        </div>
+        <div className="grid  sm:grid-cols-3 gap-4">
+          <Button type="button" onClick={() => handleUpdateStatus(4)}>
+            Marcar como falso positivo
+          </Button>
+
+          <Button type="button" onClick={() => handleUpdateStatus(3)}>
+            <TriangleAlert /> Marcar como furto não mitigado
+          </Button>
+
+          <Button type="button" onClick={() => handleUpdateStatus(2)}>
+            Marcar como furto mitigado
+          </Button>
+        </div>
+        <div className="font-bold text-base border-t pt-2">Pontos IP</div>
+        <div className="flex-1 overflow-auto">
+          <DataTable<AlertPublicLightingPoint>
+            columns={columns}
+            data={alert?.public_lighting_point ?? []}
+            loading={isPending}
+            noDataMessage="Nenhum Endereço encontrado."
+          />
+        </div>
+      </div>
+      <div className="flex justify-end space-x-4 mt-4">
+        <LinkButton
+          label="Voltar"
+          className="bg-green-600 text-white"
+          variant="outline"
+          href={ROUTES.ALERTS}
+        />
+      </div>
+    </Card>
+  );
+};

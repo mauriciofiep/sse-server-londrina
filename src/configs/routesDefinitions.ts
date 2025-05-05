@@ -293,7 +293,15 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: ROUTES.ALERTS,
     label: 'Alertas',
     parent: ROUTES.HOME,
+    permission: 'list_alert',
+    protected: true,
+  },
+  '/alerts/:id': {
+    path: '/alerts/:id',
+    label: 'Detalhes do alerta',
+    parent: ROUTES.ALERTS,
     permission: 'view_alert',
+    protected: true,
   },
   [ROUTES.OCCURRENCES]: {
     path: ROUTES.OCCURRENCES,

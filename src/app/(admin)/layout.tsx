@@ -10,6 +10,7 @@ import { showAction as getProfileAction } from '~/app/actions/profiles';
 import { ProfileProvider } from '~/contexts/ProfileContext';
 import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
+import { NotificationProvider } from '~/app/(admin)/alerts/context/NotificationContext';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const responseUser = await getUserMeAction();
@@ -49,7 +50,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <AppSidebar />
           <div className="flex flex-col w-full">
             {/* Cabeçalho */}
-            <Header user={user} />
+            <NotificationProvider>
+              <Header user={user} />
+            </NotificationProvider>
 
             {/* Conteúdo principal */}
             <main className="min-h-[calc(100vh-65px)] w-full overflow-y-auto text-[0.9rem] bg-bg-main transition-all duration-300 ease-in-out px-4 pt-2">

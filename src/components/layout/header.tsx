@@ -1,4 +1,4 @@
-// components/header.tsx
+'use client';
 import {
   SidebarTrigger,
   DropdownMenu,
@@ -13,10 +13,14 @@ import { ChevronDown, User } from 'lucide-react';
 import { ROUTES } from '~/configs/routes';
 import { HeaderProps } from '~/interfaces/header';
 import Link from 'next/link';
+import { NotificationBell } from '~/app/(admin)/alerts/components/notification-bell';
+import { useNotifications } from '~/app/(admin)/alerts/context/NotificationContext';
 
 export function Header({ user }: HeaderProps) {
   const userName = user?.name || 'Usuário';
   const profileName = user?.profile || 'Perfil';
+
+  const { notifications, loading } = useNotifications();
 
   return (
     <header className="flex items-center justify-between p-1 bg-white border-b border-gray-200">
@@ -33,7 +37,11 @@ export function Header({ user }: HeaderProps) {
       </div>
 
       {/* Lado direito do header */}
-      <div className="flex items-center space-x-2">
+      <div className="flex items-center space-x-3">
+        {/* Alerta */}
+        <NotificationBell notifications={notifications} loading={loading} />
+
+        {/* Perfil */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton>

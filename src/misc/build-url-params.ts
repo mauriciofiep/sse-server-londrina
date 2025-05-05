@@ -13,6 +13,5 @@ export const BuildUrlParams = (params: Record<string, unknown>): string => {
     }
   });
 
-  console.log(query.toString());
   return query.toString();
 };
