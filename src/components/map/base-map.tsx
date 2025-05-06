@@ -1,9 +1,9 @@
 'use client';
 import React from 'react';
 import { MapContainer, TileLayer } from 'react-leaflet';
-import { LatLngExpression } from 'leaflet';
+import { LatLngExpression, MapOptions } from 'leaflet';
 
-interface BaseMapProps {
+interface BaseMapProps extends MapOptions {
   center: LatLngExpression;
   zoom: number;
   minHeight?: string;
@@ -21,7 +21,7 @@ const BaseMap = ({
   tileLayerUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
   tileLayerAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   children,
-  ...mapOptions
+  ...restMapOptions
 }: BaseMapProps) => {
   return (
     <MapContainer
@@ -29,7 +29,7 @@ const BaseMap = ({
       zoom={zoom}
       className={`h-full w-full ${className}`}
       style={{ minHeight }}
-      {...mapOptions}
+      {...restMapOptions}
     >
       <TileLayer attribution={tileLayerAttribution} url={tileLayerUrl} />
       {children}
