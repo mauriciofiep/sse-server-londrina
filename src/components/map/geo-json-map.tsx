@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { ReactNode, useRef } from 'react';
 import BaseMap from './base-map';
 import { GeoJSON, LayersControl } from 'react-leaflet';
-import L, { LatLng, LatLngExpression, Layer, PathOptions } from 'leaflet';
+import L, { LatLng, LatLngExpression, Layer, MapOptions, PathOptions } from 'leaflet';
 import * as GeoJSONTypes from 'geojson';
 
 /**
@@ -19,15 +19,13 @@ import * as GeoJSONTypes from 'geojson';
 interface MultiLayerGeoJsonData {
   [layerName: string]: GeoJSONTypes.GeoJsonObject;
 }
-// Recomenda-se tornar esta interface e o componente genéricos (ex: GeoJsonMapProps<P>)
-// para tipar corretamente as propriedades das features GeoJSON nos callbacks.
-// Por enquanto, os callbacks usam GeoJSONTypes.Feature (que tem 'properties: any').
 
 /**
  * @interface GeoJsonMapProps
  * @description Props para o componente GeoJsonMap.
+ * @template P - Tipo para as propriedades das features GeoJSON.
  */
-interface GeoJsonMapProps {
+interface GeoJsonMapProps<P = GeoJSONTypes.GeoJsonProperties> extends MapOptions {
   /**
    * @property geoJsonData
    * @description Os dados GeoJSON a serem renderizados.
@@ -42,31 +40,34 @@ interface GeoJsonMapProps {
    * @property geoJsonStyle
    * @description Função para estilizar as features GeoJSON (exceto pontos, que são geralmente tratados por `geoJsonPointToLayer`).
    * @optional
-   * @param {GeoJSONTypes.Feature} [feature] - A feature GeoJSON a ser estilizada.
+   * @param {GeoJSONTypes.Feature<GeoJSONTypes.Geometry, P>} [feature] - A feature GeoJSON a ser estilizada.
    * @returns {PathOptions} Opções de estilo do Leaflet.
    */
-  geoJsonStyle?: (feature?: GeoJSONTypes.Feature) => PathOptions;
+  geoJsonStyle?: (feature?: GeoJSONTypes.Feature<GeoJSONTypes.Geometry, P>) => PathOptions;
 
   /**
    * @property geoJsonOnEachFeature
    * @description Função chamada para cada feature GeoJSON criada. Útil para adicionar popups, tooltips, etc.
    * @optional
-   * @param {GeoJSONTypes.Feature} feature - A feature GeoJSON.
+   * @param {GeoJSONTypes.Feature<GeoJSONTypes.Geometry, P>} feature - A feature GeoJSON.
    * @param {Layer} layer - A camada Leaflet criada para a feature.
    */
-  geoJsonOnEachFeature?: (feature: GeoJSONTypes.Feature, layer: Layer) => void;
+  geoJsonOnEachFeature?: (
+    feature: GeoJSONTypes.Feature<GeoJSONTypes.Geometry, P>,
+    layer: Layer,
+  ) => void;
 
   /**
    * @property geoJsonPointToLayer
    * @description Função para criar camadas personalizadas para features do tipo Ponto.
    * Geralmente usada para renderizar marcadores personalizados (L.Marker, L.CircleMarker, etc.).
    * @optional
-   * @param {GeoJSONTypes.Feature<GeoJSONTypes.Point>} feature - A feature GeoJSON do tipo Ponto.
+   * @param {GeoJSONTypes.Feature<GeoJSONTypes.Point, P>} feature - A feature GeoJSON do tipo Ponto.
    * @param {LatLng} latlng - A coordenada LatLng do ponto.
    * @returns {Layer} A camada Leaflet a ser adicionada ao mapa.
    */
   geoJsonPointToLayer?: (
-    feature: GeoJSONTypes.Feature<GeoJSONTypes.Point>,
+    feature: GeoJSONTypes.Feature<GeoJSONTypes.Point, P>,
     latlng: LatLng,
   ) => Layer;
 
@@ -106,9 +107,9 @@ interface GeoJsonMapProps {
    * @description Conteúdo a ser exibido quando `geoJsonData` não é fornecido ou está vazio.
    * @optional
    * @default <p className="text-gray-500">Nenhum dado GeoJSON disponível.</p>
-   * @type {React.ReactNode}
+   * @type {ReactNode}
    */
-  emptyStateMessage?: React.ReactNode;
+  emptyStateMessage?: ReactNode;
 
   /**
    * @property tileLayerUrl
@@ -132,9 +133,9 @@ interface GeoJsonMapProps {
    * @property children
    * @description Permite passar outros componentes React Leaflet como filhos do `BaseMap`.
    * @optional
-   * @type {React.ReactNode}
+   * @type {ReactNode}
    */
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 
 /**
@@ -182,7 +183,7 @@ const isStandardGeoJsonObject = (data: unknown): data is GeoJSONTypes.GeoJsonObj
  *   geoJsonData={multiLayerData}
  * />
  */
-const GeoJsonMap = ({
+const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJsonProperties>({
   geoJsonData,
   geoJsonStyle,
   geoJsonOnEachFeature,
@@ -195,8 +196,8 @@ const GeoJsonMap = ({
   tileLayerUrl,
   tileLayerAttribution,
   children,
-  ...mapOptions
-}: GeoJsonMapProps) => {
+  ...restMapOptions
+}: GeoJsonMapProps<P>) => {
   /**
    * @private
    * @ref geoJsonLayerRef
@@ -231,11 +232,11 @@ const GeoJsonMap = ({
         <LayersControl.Overlay
           name={layerName.charAt(0).toUpperCase() + layerName.slice(1)}
           checked
-          key={layerName}
+          key={`layer-${layerName}-${index}`}
         >
           <GeoJSON
             ref={index === 0 ? geoJsonLayerRef : null}
-            key={`${layerName}-${JSON.stringify(data)}`}
+            key={`geo-${layerName}-${JSON.stringify(data)}`}
             data={data}
             style={geoJsonStyle}
             onEachFeature={geoJsonOnEachFeature}
@@ -254,7 +255,7 @@ const GeoJsonMap = ({
       className={className}
       tileLayerUrl={tileLayerUrl}
       tileLayerAttribution={tileLayerAttribution}
-      {...mapOptions}
+      {...restMapOptions}
     >
       {/* Renderização condicional:
           Se 'geoJsonData' é um objeto GeoJSON padrão, renderiza uma única camada GeoJSON.
@@ -263,16 +264,12 @@ const GeoJsonMap = ({
       {isStandardGeoJsonObject(geoJsonData) ? (
         <GeoJSON
           ref={geoJsonLayerRef}
-          key={JSON.stringify(geoJsonData)}
           data={geoJsonData}
           style={geoJsonStyle}
           onEachFeature={geoJsonOnEachFeature}
           pointToLayer={geoJsonPointToLayer}
         />
       ) : (
-        // Se não for um GeoJsonObject padrão, assume-se que é MultiLayerGeoJsonData.
-        // O cast é necessário porque o TypeScript não pode inferir isso automaticamente
-        // após a falha do type guard isStandardGeoJsonObject.
         renderMultiLayers(geoJsonData as MultiLayerGeoJsonData)
       )}
 
