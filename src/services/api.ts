@@ -18,6 +18,17 @@ export default async function api<T>(
 
   try {
     const response = await fetch(`${baseURL}${url}`, { ...options, headers });
+
+    // Se a opção `rawResponse` for verdadeira, retorna a resposta bruta da API
+    if (options.rawResponse) {
+      const rawData = await tryParseJSON<T>(response);
+      return {
+        success: response.ok,
+        statusCode: response.status,
+        data: rawData as T,
+      };
+    }
+
     const responseData = await tryParseJSON<DefaultResponse<T>>(response);
 
     if (response.ok) {
