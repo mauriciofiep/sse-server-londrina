@@ -2,6 +2,7 @@ export interface ApiOptions extends RequestInit {
   headers?: Record<string, string>;
   method?: string;
   body?: BodyInit | null;
+  rawResponse?: boolean;
 }
 
 export interface DefaultResponse<T> {
