@@ -93,10 +93,10 @@ export default function TemporaryModuleForm({
     defaultValues: {
       description: '',
       functioning_mode: '',
-      date_turn_on: '',
-      date_turn_off: '',
-      time_turn_on: '',
-      time_turn_off: '',
+      date_start: '',
+      date_end: '',
+      time_start: '',
+      time_end: '',
       dimming_periods: [],
       confirm_dimming_mismatch: 0,
       selected_module_ids: [],
@@ -114,7 +114,7 @@ export default function TemporaryModuleForm({
     }
 
     startTransition(async () => {
-      const { selected_module_ids, date_turn_on, date_turn_off, ...rest } = values;
+      const { selected_module_ids, date_start, date_end, ...rest } = values;
 
       /**
        * Obtém os IDs dos módulos de telegestão associados a pontos de
@@ -126,8 +126,8 @@ export default function TemporaryModuleForm({
 
       const payload: UpdateModeTemporaryPayload = {
         ...rest,
-        date_turn_on: new Date(date_turn_on).toISOString().split('T')[0],
-        date_turn_off: new Date(date_turn_off).toISOString().split('T')[0],
+        date_start: date_start ? new Date(date_start).toISOString().split('T')[0] : '',
+        date_end: date_end ? new Date(date_end).toISOString().split('T')[0] : '',
         remote_management_modules_public_lighting_points: [
           ...single_module_ids,
           ...selected_module_ids,
@@ -190,14 +190,12 @@ export default function TemporaryModuleForm({
       const resetData = {
         description: temporary.description,
         functioning_mode: temporary.functioning_mode,
-        date_turn_on: temporary.date_turn_on
-          ? format(parseISO(temporary.date_turn_on), 'yyyy-MM-dd')
+        date_start: temporary.date_start
+          ? format(parseISO(temporary.date_start), 'yyyy-MM-dd')
           : '',
-        date_turn_off: temporary.date_turn_off
-          ? format(parseISO(temporary.date_turn_off), 'yyyy-MM-dd')
-          : '',
-        time_turn_on: temporary.time_turn_on ? temporary.time_turn_on.slice(0, 5) : '',
-        time_turn_off: temporary.time_turn_off ? temporary.time_turn_off.slice(0, 5) : '',
+        date_end: temporary.date_end ? format(parseISO(temporary.date_end), 'yyyy-MM-dd') : '',
+        time_start: temporary.time_start ? temporary.time_start.slice(0, 5) : '',
+        time_end: temporary.time_end ? temporary.time_end.slice(0, 5) : '',
         dimming_periods: temporary.dimming_periods,
         selected_module_ids,
       };
@@ -339,15 +337,15 @@ export default function TemporaryModuleForm({
                       <TableCell className="align-top p-1">
                         <FormField
                           control={form.control}
-                          name="date_turn_on"
+                          name="date_start"
                           render={({ field }) => (
                             <FormItem>
-                              <Label htmlFor="date_turn_on" className="font-semibold text-nowrap">
+                              <Label htmlFor="date_start" className="font-semibold text-nowrap">
                                 Data Início *
                               </Label>
                               <FormControl>
                                 <Input
-                                  id="date_turn_on"
+                                  id="date_start"
                                   placeholder="Data"
                                   disabled={readOnly}
                                   type="date"
@@ -363,15 +361,15 @@ export default function TemporaryModuleForm({
                       <TableCell className="align-top p-1">
                         <FormField
                           control={form.control}
-                          name="time_turn_on"
+                          name="time_start"
                           render={({ field }) => (
                             <FormItem>
-                              <Label htmlFor="time_turn_on" className="font-semibold">
+                              <Label htmlFor="time_start" className="font-semibold">
                                 Hora *
                               </Label>
                               <FormControl>
                                 <Input
-                                  id="time_turn_on"
+                                  id="time_start"
                                   placeholder="Data"
                                   disabled={readOnly}
                                   type="time"
@@ -390,15 +388,15 @@ export default function TemporaryModuleForm({
                       <TableCell className="align-top p-1">
                         <FormField
                           control={form.control}
-                          name="date_turn_off"
+                          name="date_end"
                           render={({ field }) => (
                             <FormItem>
-                              <Label htmlFor="date_turn_off" className="font-semibold">
+                              <Label htmlFor="date_end" className="font-semibold">
                                 Data Final *
                               </Label>
                               <FormControl>
                                 <Input
-                                  id="date_turn_off"
+                                  id="date_end"
                                   placeholder="Data"
                                   disabled={readOnly}
                                   type="date"
@@ -414,15 +412,15 @@ export default function TemporaryModuleForm({
                       <TableCell className="align-top p-1">
                         <FormField
                           control={form.control}
-                          name="time_turn_off"
+                          name="time_end"
                           render={({ field }) => (
                             <FormItem>
-                              <Label htmlFor="time_turn_off" className="font-semibold">
+                              <Label htmlFor="time_end" className="font-semibold">
                                 Hora *
                               </Label>
                               <FormControl>
                                 <Input
-                                  id="time_turn_off"
+                                  id="time_end"
                                   placeholder="Data"
                                   disabled={readOnly}
                                   type="time"

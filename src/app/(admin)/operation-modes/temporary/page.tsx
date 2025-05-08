@@ -108,9 +108,9 @@ export default function ModulesPage() {
       header: 'Período de funcionamento do modo temporário',
       className: 'w-[400px]',
       render: (item) => {
-        const start_date = format(new Date(item?.date_turn_on), 'dd/MM/yyyy');
-        const end_date = format(new Date(item?.date_turn_off), 'dd/MM/yyyy');
-        return `${start_date} ${item.time_turn_on} até ${end_date} ${item.time_turn_off}`;
+        const start_date = item.date_start ? format(new Date(item.date_start), 'dd/MM/yyyy') : '';
+        const end_date = item.date_end ? format(new Date(item.date_end), 'dd/MM/yyyy') : '';
+        return `${start_date} ${item.time_start} até ${end_date} ${item.time_end}`;
       },
     },
     {
@@ -262,11 +262,11 @@ export default function ModulesPage() {
                 id="startDate"
                 placeholder="Data Inicial"
                 type="date"
-                value={filters?.date_turn_on}
+                value={filters?.date_start}
                 onChange={(e) => {
                   setFilters((prev) => ({
                     ...prev,
-                    date_turn_on: e.target.value,
+                    date_start: e.target.value,
                     page: 1,
                   }));
                 }}
@@ -283,11 +283,11 @@ export default function ModulesPage() {
                 id="endDate"
                 placeholder="Data Final"
                 type="date"
-                value={filters?.date_turn_off}
+                value={filters?.date_end}
                 onChange={(e) => {
                   setFilters((prev) => ({
                     ...prev,
-                    date_turn_off: e.target.value,
+                    date_end: e.target.value,
                     page: 1,
                   }));
                 }}

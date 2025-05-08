@@ -14,10 +14,10 @@ export interface OperationModeTemporary {
   id: number;
   description: string;
   functioning_mode: string;
-  date_turn_on: string;
-  date_turn_off: string;
-  time_turn_on: string;
-  time_turn_off: string;
+  date_start?: string;
+  date_end?: string;
+  time_start?: string;
+  time_end?: string;
   status: number;
   dimming_periods: DimmingPeriods[];
   confirm_dimming_mismatch?: number;
@@ -34,8 +34,8 @@ export interface TemporaryFiltersProps extends DefaultFiltersProps {
   status?: string;
   functioning_mode?: string[]; //'L' | 'D' | 'P'
   dimming?: string;
-  date_turn_on?: string;
-  date_turn_off?: string;
+  date_start?: string;
+  date_end?: string;
 }
 
 export interface OperationModeOption {
