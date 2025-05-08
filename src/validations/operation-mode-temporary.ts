@@ -14,16 +14,16 @@ const OperationModeTemporarySchema = z
   .object({
     description: z.string().min(1, 'A descrição é obrigatória.'),
     functioning_mode: z.enum(['P', 'L', 'D']),
-    date_turn_on: z.coerce.date({
+    date_start: z.coerce.date({
       message: 'A data de início deve ser válida.',
     }),
-    date_turn_off: z.coerce.date({
+    date_end: z.coerce.date({
       message: 'A data de término deve ser válida.',
     }),
-    time_turn_on: z
+    time_start: z
       .string()
       .regex(/^\d{2}:\d{2}$/, { message: 'O horário deve estar no formato HH:mm.' }),
-    time_turn_off: z
+    time_end: z
       .string()
       .regex(/^\d{2}:\d{2}$/, { message: 'O horário deve estar no formato HH:mm.' }),
     dimming_periods: z

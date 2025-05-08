@@ -2,10 +2,10 @@ export interface OperationMode {
   id: number;
   description: string;
   functioning_mode: string;
-  date_turn_on?: string;
-  date_turn_off?: string;
-  time_turn_on?: string;
-  time_turn_off?: string;
+  date_start?: string;
+  date_end?: string;
+  time_start?: string;
+  time_end?: string;
   status: number;
   dimming_periods: ListDimmingPeriod[];
   confirm_dimming_mismatch?: boolean;
