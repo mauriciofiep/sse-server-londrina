@@ -8,18 +8,30 @@ const positiveInt = z
   .int('Este campo deve ser um número inteiro positivo')
   .positive('Este campo deve ser um número inteiro positivo');
 
+const dateField = z
+  .string()
+  .min(1, { message: 'A data é obrigatória.' })
+  .transform((val) => {
+    const date = new Date(val);
+    return date;
+  })
+  .refine((date) => date instanceof Date && !isNaN(date.getTime()), {
+    message: 'A data deve ser válida.',
+  });
+
 const positiveIntMax100 = positiveInt.max(100, 'Este campo deve ser no máximo 100');
 
 const OperationModeTemporarySchema = z
   .object({
     description: z.string().min(1, 'A descrição é obrigatória.'),
-    functioning_mode: z.enum(['P', 'L', 'D']),
-    date_start: z.coerce.date({
-      message: 'A data de início deve ser válida.',
-    }),
-    date_end: z.coerce.date({
-      message: 'A data de término deve ser válida.',
-    }),
+    functioning_mode: z
+      .string({ required_error: 'O modo de funcionamento é obrigatório.' })
+      .min(1, { message: 'O modo de funcionamento é obrigatório.' })
+      .refine((val) => ['P', 'L', 'D'].includes(val), {
+        message: 'Valor inválido para o modo de funcionamento.',
+      }),
+    date_start: dateField,
+    date_end: dateField,
     time_start: z
       .string()
       .regex(/^\d{2}:\d{2}$/, { message: 'O horário deve estar no formato HH:mm.' }),
