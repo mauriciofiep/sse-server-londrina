@@ -16,6 +16,7 @@ import {
   TriangleAlert,
   Network,
   Zap,
+  Group,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -109,6 +110,12 @@ export const items: MenuItem[] = [
         permission: 'list_temporary_operating_modes',
       },
     ],
+  },
+  {
+    title: 'Grupos',
+    url: ROUTES.GROUPS,
+    icon: Group,
+    permission: 'list_group',
   },
   {
     title: 'Mapa',
