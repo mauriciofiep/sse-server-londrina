@@ -1,7 +1,7 @@
 import * as GeoJSONTypes from 'geojson';
 import { DefaultFiltersProps } from './default-filters-props';
 
-interface MyFeatureProperties {
+export interface FeatureProperties {
   layer: string; // Tipo de dado (Alertas, ocorrencias, pontos e etc)
 
   // ponto
@@ -9,6 +9,7 @@ interface MyFeatureProperties {
   luminaire_model_color?: string; // cor do modelo da luminária
   point_type?: number; // Tipo do ponto viario, ornamental ou comando
   point_id?: number; // Id do ponto
+  group?: number;
 
   // Alerta
   alert_id?: number; // Id do alerta
@@ -24,7 +25,7 @@ interface MyFeatureProperties {
 
 export type GeoJsonCollections = Record<
   string,
-  GeoJSONTypes.FeatureCollection<GeoJSONTypes.Point, MyFeatureProperties>
+  GeoJSONTypes.FeatureCollection<GeoJSONTypes.Point, FeatureProperties>
 >;
 
 export interface GeoJsonMapFiltersProps extends DefaultFiltersProps {

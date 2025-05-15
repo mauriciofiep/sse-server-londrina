@@ -27,7 +27,7 @@ const BaseMap = ({
     <MapContainer
       center={center}
       zoom={zoom}
-      className={`h-full w-full ${className}`}
+      className={`h-full w-full ${className} z-1`}
       style={{ minHeight }}
       {...restMapOptions}
     >
