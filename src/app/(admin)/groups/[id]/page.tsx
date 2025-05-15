@@ -24,7 +24,7 @@ const GroupViewPage = ({ params }: { params: { id: string } }) => {
     } else {
       fetchGroup(group_id);
     }
-  }, [group_id, router, fetchGroup]);
+  }, [group_id, router, params, fetchGroup]);
   return (
     <PageLayout routeKey={ROUTES.GROUPS} title={`Visualizar grupo: ${group?.name ?? ''}`}>
       <GroupPageComponent type={GroupFormMode.VIEW} dataGroup={group!} />

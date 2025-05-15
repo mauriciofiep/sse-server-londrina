@@ -1,13 +1,6 @@
 'use client';
 
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useEffect,
-  ReactNode,
-} from 'react';
+import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { DefaultResponse } from '~/interfaces/api';
 import { useRouter } from 'next/navigation';
 import { Group, GroupFormMode } from '~/interfaces/group';
@@ -134,13 +127,11 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
       }
       setGroupState(result.data as Group);
       showSuccess('Sucesso', [messageText]);
-      // router.push(ROUTES.GROUPS);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido ao salvar';
       setError(errorMessage);
     } finally {
       setLoading(false);
-      // setMode(GroupFormMode.LIST);
     }
   }, [mode, group, showSuccess, router]);
 
@@ -154,8 +145,6 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
       if (result.success) {
         showSuccess('Sucesso', ['Grupo removido com sucesso.']);
         setGroupState(null); // Limpa o grupo do estado
-        // setMode(GroupFormMode.LIST); // Volta para a lista ou estado inicial
-        // router.push(ROUTES.GROUPS); // Exemplo de redirecionamento
       } else {
         setError(result.error || 'Erro ao remover o grupo.');
         showError('Erro ao Remover', [result.error || 'Erro ao remover o grupo.']);

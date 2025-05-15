@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { groupFormSchema } from '~/validations/groups';
 import { Group, GroupFormMode, GroupPublicLightingPoint } from '~/interfaces/group';
-import { useGroupList } from '../../contexts/group-list-context';
+// import { useGroupList } from '../../contexts/group-list-context';
 import { useGroupDetail } from '../../contexts/group-detail-context';
 import { ROUTES } from '~/configs/routes';
 import { Column } from '~/components/DataTable';
@@ -21,10 +21,10 @@ interface GroupFormProps {
 }
 
 const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
-  const initialCenter: [number, number] = [-23.3105, -51.1629];
+  // const initialCenter: [number, number] = [-23.3105, -51.1629];
   const router = useRouter();
 
-  const { geoJsonData, operatingModes, telemanagements } = useGroupList();
+  // const { geoJsonData, operatingModes, telemanagements } = useGroupList();
   const { setGroup, save, loading, error } = useGroupDetail();
 
   const {
@@ -54,7 +54,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
 
     const isValid = await trigger();
     console.log(isValid);
-    // if (isValid) save();
+    if (isValid) save();
   };
 
   const columns: Column<GroupPublicLightingPoint>[] = [

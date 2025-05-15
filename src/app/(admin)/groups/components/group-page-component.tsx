@@ -21,7 +21,7 @@ export const GroupPageComponent = ({
   const router = useRouter();
 
   const { groups, version, refresh: refreshGroups } = useGroupList();
-  const { remove, fetchGroup } = useGroupDetail();
+  const { remove } = useGroupDetail();
   const { showError, showSuccess } = useMessageDialog();
 
   const handleCreateRoot = useCallback(() => {
@@ -62,8 +62,6 @@ export const GroupPageComponent = ({
 
   const handleView = useCallback(
     (group: Group) => {
-      // setGroup(null);
-      // setMode(GroupFormMode.VIEW);
       router.push(ROUTES.GROUPS_SHOW(group.id));
     },
     [router],

@@ -24,7 +24,7 @@ const GroupViewPage = ({ params }: { params: { id: string } }) => {
     } else {
       fetchGroup(group_id);
     }
-  }, [group_id, router, fetchGroup]);
+  }, [group_id, router, params, fetchGroup]);
   return (
     <PageLayout routeKey={ROUTES.GROUPS} title={`Editar grupo: ${group?.name ?? ''}`}>
       <GroupPageComponent type={GroupFormMode.EDIT} dataGroup={group!} />
