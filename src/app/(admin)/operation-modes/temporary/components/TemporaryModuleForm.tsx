@@ -1,6 +1,6 @@
 'use client';
+
 import React, { useEffect, useState, useTransition } from 'react';
-// import TemporaryMap from './TemporaryMap';
 import {
   Button,
   Form,
@@ -27,7 +27,7 @@ import {
 } from '~/components/ui';
 import { Column, DataTable } from '~/components/DataTable';
 import { LuminariesTable } from './LuminariesTable';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 import { useRouter } from 'next/navigation';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
@@ -108,13 +108,18 @@ export default function TemporaryModuleForm({
     name: 'dimming_periods',
   });
 
+  const functioningMode = useWatch({
+    control: form.control,
+    name: 'functioning_mode',
+  });
+
   async function onSubmit(values: OperationModeTemporaryForm) {
     if (readOnly || !temporary) {
       return;
     }
 
     startTransition(async () => {
-      const { selected_module_ids, date_start, date_end, ...rest } = values;
+      const { selected_module_ids, date_start, date_end, dimming_periods, ...rest } = values;
 
       /**
        * Obtém os IDs dos módulos de telegestão associados a pontos de
@@ -132,6 +137,7 @@ export default function TemporaryModuleForm({
           ...single_module_ids,
           ...selected_module_ids,
         ],
+        ...(dimming_periods?.length ? { dimming_periods } : {}),
       };
 
       let result = null;
@@ -438,63 +444,65 @@ export default function TemporaryModuleForm({
                 </Table>
               </div>
 
-              <div className="col-span-12">
-                <div>
-                  <div className="flex flex-col">
-                    <Label className="font-semibold">Períodos de Dimerização</Label>
+              {functioningMode === 'P' && (
+                <div className="col-span-12">
+                  <div>
+                    <div className="flex flex-col">
+                      <Label className="font-semibold">Períodos de Dimerização</Label>
 
-                    {/* Botão para adicionar novo período, logo abaixo do Label */}
-                    <Button
-                      type="button"
-                      className="mt-2 w-48"
-                      onClick={() =>
-                        append({
-                          time: 1, // valor padrão inicial
-                          power: 1, // valor padrão inicial
-                        })
-                      }
-                      disabled={readOnly || fields.length === 4}
-                    >
-                      + Adicionar Período
-                    </Button>
-                  </div>
-
-                  {/* Renderiza cada período usando o componente */}
-                  {!!fields.length && (
-                    <div className="min-w-[360px] w-full overflow-x-auto mt-3">
-                      <Table className="w-[500px] border-collapse">
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead className="w-20"></TableHead>
-                            <TableHead className="w-40 text-start">Tempo* (min)</TableHead>
-                            <TableHead className="w-40 text-start">Potência* (%)</TableHead>
-                            <TableHead className="w-12"></TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {fields.map((field, index) => (
-                            <DimmingPeriodRow
-                              key={field.id}
-                              fieldId={field.id}
-                              index={index}
-                              control={form.control}
-                              onRemove={remove}
-                              disabled={readOnly}
-                            />
-                          ))}
-                        </TableBody>
-                      </Table>
+                      {/* Botão para adicionar novo período, logo abaixo do Label */}
+                      <Button
+                        type="button"
+                        className="mt-2 w-48"
+                        onClick={() =>
+                          append({
+                            time: 1, // valor padrão inicial
+                            power: 1, // valor padrão inicial
+                          })
+                        }
+                        disabled={readOnly || fields.length === 4}
+                      >
+                        + Adicionar Período
+                      </Button>
                     </div>
-                  )}
 
-                  {/* Erros de Dimming Periods */}
-                  {form.formState.errors.dimming_periods?.message && (
-                    <p className="text-[0.8rem] font-medium text-destructive w-[500px]">
-                      {form.formState.errors.dimming_periods?.message}
-                    </p>
-                  )}
+                    {/* Renderiza cada período usando o componente */}
+                    {!!fields.length && (
+                      <div className="min-w-[360px] w-full overflow-x-auto mt-3">
+                        <Table className="w-[500px] border-collapse">
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="w-20"></TableHead>
+                              <TableHead className="w-40 text-start">Tempo* (min)</TableHead>
+                              <TableHead className="w-40 text-start">Potência* (%)</TableHead>
+                              <TableHead className="w-12"></TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {fields.map((field, index) => (
+                              <DimmingPeriodRow
+                                key={field.id}
+                                fieldId={field.id}
+                                index={index}
+                                control={form.control}
+                                onRemove={remove}
+                                disabled={readOnly}
+                              />
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    )}
+
+                    {/* Erros de Dimming Periods */}
+                    {form.formState.errors.dimming_periods?.message && (
+                      <p className="text-[0.8rem] font-medium text-destructive w-[500px]">
+                        {form.formState.errors.dimming_periods?.message}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
