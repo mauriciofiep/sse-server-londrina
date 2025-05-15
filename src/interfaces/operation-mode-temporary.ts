@@ -45,7 +45,8 @@ export interface OperationModeOption {
 
 export type CreateModeTemporaryPayload = Omit<OperationModeTemporary, 'id' | 'status'>;
 
-export type UpdateModeTemporaryPayload = Omit<OperationModeTemporary, 'id'> & {
+export type UpdateModeTemporaryPayload = Omit<OperationModeTemporary, 'id' | 'dimming_periods'> & {
+  dimming_periods?: DimmingPeriods[];
   remote_management_modules_public_lighting_points: number[];
 };
 
