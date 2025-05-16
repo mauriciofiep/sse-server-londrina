@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useCallback } from 'react';
+
 import { Group } from '~/interfaces/group';
 import { GroupNode } from './group-node';
 import { Accordion } from '~/components/ui/accordion';

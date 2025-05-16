@@ -1,7 +1,7 @@
 'use server';
 
 import { DefaultResponse } from '~/interfaces/api';
-import { Group, GroupFiltersProps } from '~/interfaces/group';
+import { Group, GroupFiltersProps, GroupFormData } from '~/interfaces/group';
 import { BuildUrlParams } from '~/misc/build-url-params';
 import api from '~/services/api';
 
@@ -48,7 +48,7 @@ export async function DeleteGroupAction(
   return result;
 }
 
-export async function StoreGroupAction(payload: Group): Promise<DefaultResponse<Group>> {
+export async function StoreGroupAction(payload: GroupFormData): Promise<DefaultResponse<Group>> {
   const result = await api<Group>(`${BASE_ROUTE}/store`, {
     method: 'POST',
     headers: {
@@ -63,7 +63,7 @@ export async function StoreGroupAction(payload: Group): Promise<DefaultResponse<
 
 export async function updateGroupAction(
   id: number,
-  payload: Group,
+  payload: GroupFormData,
 ): Promise<DefaultResponse<Group>> {
   const result = await api<Group>(`${BASE_ROUTE}/${id}`, {
     method: 'PUT',

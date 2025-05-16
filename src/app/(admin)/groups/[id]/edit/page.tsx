@@ -13,7 +13,7 @@ const GroupViewPage = ({ params }: { params: { id: string } }) => {
   const group_id = parseInt(params.id, 10);
   const router = useRouter();
 
-  const { group, fetchGroup } = useGroupDetail();
+  const { group, fetchGroup, setMode } = useGroupDetail();
 
   useEffect(() => {
     const isValidIdFormat =
@@ -23,8 +23,9 @@ const GroupViewPage = ({ params }: { params: { id: string } }) => {
       router.push(ROUTES.GROUPS);
     } else {
       fetchGroup(group_id);
+      setMode(GroupFormMode.EDIT);
     }
-  }, [group_id, router, params, fetchGroup]);
+  }, [group_id, router, params, fetchGroup, setMode]);
   return (
     <PageLayout routeKey={ROUTES.GROUPS} title={`Editar grupo: ${group?.name ?? ''}`}>
       <GroupPageComponent type={GroupFormMode.EDIT} dataGroup={group!} />

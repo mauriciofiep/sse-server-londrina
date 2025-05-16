@@ -1,7 +1,9 @@
+import { z } from 'zod';
 import { DefaultFiltersProps } from './default-filters-props';
 import { OperationMode } from './operation-modes';
 import { DefaultPublicLightingPoint } from './public-lighting-point';
 import { Telemanagement } from './telemanagement-params';
+import { groupFormSchema } from '~/validations/groups';
 
 export enum GroupFormMode {
   LIST = 'list',
@@ -28,3 +30,5 @@ export interface Group {
 export interface GroupFiltersProps extends DefaultFiltersProps {
   name?: string;
 }
+
+export type GroupFormData = z.infer<typeof groupFormSchema>;

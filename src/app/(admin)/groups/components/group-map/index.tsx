@@ -1,14 +1,15 @@
-import { Circle } from 'react-leaflet';
-import { GeoJsonCollections } from '~/interfaces/geojson-map';
 import GeoJsonMap from '~/components/map/geo-json-map';
+
 import {
   onEachFeatureGeoJsonMap,
   pointToLayerGeoJsonMap,
   styleFeatureGeoJsonMap,
 } from '~/components/map/helpers';
-import { Group, GroupFormMode } from '~/interfaces/group';
+import { Circle } from 'react-leaflet';
 import { useCallback, useState } from 'react';
 import { CreatePane } from './components/create-pane';
+import { Group, GroupFormMode } from '~/interfaces/group';
+import { GeoJsonCollections } from '~/interfaces/geojson-map';
 
 interface GroupMapProps {
   geoJsonData?: GeoJsonCollections;

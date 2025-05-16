@@ -1,15 +1,16 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { DefaultResponse } from '~/interfaces/api';
-import { Group, GroupFormMode } from '~/interfaces/group';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+
 import {
   showGroupAction,
   StoreGroupAction,
   DeleteGroupAction,
   updateGroupAction,
 } from '~/app/actions/group';
+import { DefaultResponse } from '~/interfaces/api';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Group, GroupFormData, GroupFormMode } from '~/interfaces/group';
 
 interface GroupDetailContextType {
   group: Group | null;
@@ -21,7 +22,11 @@ interface GroupDetailContextType {
   fetchGroup: (id: number) => Promise<void>;
   setGroup: (data: Partial<Group> | null, reset?: boolean) => void;
   refresh: () => void;
-  save: () => Promise<void>;
+  save: (data: GroupFormData) => Promise<{
+    success: boolean;
+    validationErrors?: Record<string, string[]>;
+    error?: string;
+  }>;
   remove: (id: number) => Promise<DefaultResponse<Group>>;
 }
 
@@ -95,42 +100,58 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
     [getEmptyGroup],
   );
 
-  const save = useCallback(async () => {
-    if (!group) {
-      setError('Nenhum dado de grupo para salvar.');
-      showError('Erro', ['Nenhum dado de grupo para salvar.']);
-      return;
-    }
+  const save = useCallback(
+    async (data: GroupFormData) => {
+      if (!data && group) {
+        setError('Nenhum dado de grupo para salvar.');
+        showError('Erro', ['Nenhum dado de grupo para salvar.']);
+        return { success: false, error: 'Nenhum dado para salvar' };
+      }
 
-    setLoading(true);
-    setError(null);
-    let messageText = '';
-    try {
-      let result: DefaultResponse<Group> = { success: false, statusCode: 400 };
-      if (mode === GroupFormMode.EDIT) {
-        result = await updateGroupAction(group.id as number, group);
-        messageText = 'Grupo editado com sucesso';
-      } else if (mode === GroupFormMode.CREATE) {
-        result = await StoreGroupAction(group);
-        messageText = 'Grupo cadastrado com sucesso';
-        console.log(result);
-      } else {
+      setLoading(true);
+      setError(null);
+      let messageText = '';
+
+      try {
+        let result: DefaultResponse<Group>;
+        if (mode === GroupFormMode.EDIT) {
+          result = await updateGroupAction(group?.id as number, data);
+          messageText = 'Grupo editado com sucesso';
+        } else if (mode === GroupFormMode.CREATE) {
+          result = await StoreGroupAction(data);
+          messageText = 'Grupo cadastrado com sucesso';
+        } else {
+          setLoading(false);
+          return { success: false };
+        }
+
+        if (!result.success) {
+          if (result.statusCode === 422 && result.errors) {
+            return {
+              success: false,
+              validationErrors: result.errors,
+            };
+          }
+          throw new Error(result.error || 'Erro ao salvar o grupo.');
+        }
+
+        setGroupState(result.data as Group);
+        showSuccess('Sucesso', [messageText]);
+        return { success: true };
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido ao salvar';
+        setError(errorMessage);
+
+        return {
+          success: false,
+          error: errorMessage,
+        };
+      } finally {
         setLoading(false);
-        return;
       }
-
-      if (!result.success || !result.data) {
-        throw new Error(result.error || 'Erro ao salvar o grupo.');
-      }
-      setGroupState(result.data as Group);
-      showSuccess('Sucesso', [messageText]);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido ao salvar';
-      setError(errorMessage);
-    } finally {
-      setLoading(false);
-    }
-  }, [mode, group, showSuccess, showError]);
+    },
+    [mode, group, showSuccess, showError],
+  );
 
   const remove = useCallback(
     async (id: number): Promise<DefaultResponse<Group>> => {

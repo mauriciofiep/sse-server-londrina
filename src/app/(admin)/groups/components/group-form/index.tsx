@@ -1,27 +1,26 @@
 'use client';
-import React, { useCallback } from 'react';
+
+import React, { useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 
-import { z } from 'zod';
 import { useForm } from 'react-hook-form';
+import { ROUTES } from '~/configs/routes';
 import { useRouter } from 'next/navigation';
+import { Column } from '~/components/DataTable';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { groupFormSchema } from '~/validations/groups';
-import { Group, GroupFormMode, GroupPublicLightingPoint } from '~/interfaces/group';
-import { useGroupDetail } from '../../contexts/group-detail-context';
-import { ROUTES } from '~/configs/routes';
-import { Column } from '~/components/DataTable';
-import { GroupPointsList } from './components/group-point-list';
 import { FormActions } from './components/group-form-action';
-import { useGroupList } from '../../contexts/group-list-context';
-import { FormAndMapContainer } from './components/group-form-container';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
+import { GroupPointsList } from './components/group-point-list';
 import { GroupFormFields } from './components/group-form-fields';
+import { useGroupList } from '../../contexts/group-list-context';
+import { useGroupDetail } from '../../contexts/group-detail-context';
+import { FormAndMapContainer } from './components/group-form-container';
+import { Group, GroupFormData, GroupFormMode, GroupPublicLightingPoint } from '~/interfaces/group';
 
 const GroupMap = dynamic(() => import('../group-map'), {
   ssr: false,
 });
-
-type GroupFormData = z.infer<typeof groupFormSchema>;
 
 interface GroupFormProps {
   type?: GroupFormMode;
@@ -32,25 +31,41 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
   const initialCenter: [number, number] = [-23.3105, -51.1629];
   const router = useRouter();
 
-  const { geoJsonData, operatingModes, telemanagements } = useGroupList();
-  const { setGroup, save } = useGroupDetail();
+  const {
+    geoJsonData,
+    operatingModes,
+    telemanagements,
+    refresh: refreshGroupList,
+  } = useGroupList();
+  const { save } = useGroupDetail();
 
   const {
     register,
     setValue,
     trigger,
+    reset,
+    getValues,
+    setError,
+    clearErrors,
+    control,
     formState: { errors },
   } = useForm<GroupFormData>({
     resolver: zodResolver(groupFormSchema),
     mode: 'onChange',
+    defaultValues: {
+      name: '',
+      group_id: '',
+      operating_mode: undefined,
+      telemanagement_parameter: undefined,
+      public_lighting_points: [],
+    },
   });
 
   const handleValueChange = useCallback(
     (field: keyof GroupFormData, value: unknown) => {
       setValue(field, value as never);
-      setGroup({ [field]: value });
     },
-    [setValue, setGroup],
+    [setValue],
   );
 
   const handleAction = async () => {
@@ -59,9 +74,21 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
       return;
     }
 
+    clearErrors();
+
+    const valuesForm = getValues();
     const isValid = await trigger();
-    console.log(isValid);
-    if (isValid) save();
+    if (!isValid) return;
+
+    const result = await save(valuesForm);
+
+    if (!result.success && result.validationErrors) {
+      setFormErrorsFromApi(result.validationErrors, setError);
+      return;
+    }
+
+    await refreshGroupList();
+    router.push(ROUTES.GROUPS);
   };
 
   const columns: Column<GroupPublicLightingPoint>[] = [
@@ -71,6 +98,32 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
       render: (item) => item.tag,
     },
   ];
+
+  useEffect(() => {
+    if (group) {
+      const pointIds =
+        group.public_lighting_points
+          ?.filter((point) => point.group_id === group.id)
+          .map(({ id }) => id)
+          .filter(Boolean) ?? [];
+
+      reset({
+        name: group?.name ?? '',
+        group_id: group?.group_id ?? '',
+        operating_mode: group.operating_mode
+          ? typeof group.operating_mode === 'object'
+            ? group.operating_mode.id
+            : Number(group.operating_mode)
+          : undefined,
+        telemanagement_parameter: group.telemanagement_parameter
+          ? typeof group.telemanagement_parameter === 'object'
+            ? group.telemanagement_parameter.id
+            : Number(group.telemanagement_parameter)
+          : undefined,
+        public_lighting_points: pointIds,
+      });
+    }
+  }, [group, reset]);
 
   return (
     <>
@@ -86,9 +139,9 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
         <FormAndMapContainer type={type}>
           {type !== GroupFormMode.LIST && (
             <GroupFormFields
-              group={group!}
               errors={errors}
               register={register}
+              control={control}
               operatingModes={operatingModes}
               telemanagements={telemanagements}
               onValueChange={handleValueChange}

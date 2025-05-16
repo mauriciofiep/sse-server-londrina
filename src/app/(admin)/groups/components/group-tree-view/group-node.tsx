@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { Group } from '~/interfaces/group';
-import { AccordionItem, AccordionTrigger, AccordionContent } from '~/components/ui/accordion';
-import { Button } from '~/components/ui/button';
-import { Edit3, Trash2, FolderPlus, FolderSearch } from 'lucide-react';
+
 import { cn } from '~/lib/utils';
+import { Group } from '~/interfaces/group';
+import { SpanButton } from '~/components/ui/spanButton';
+import { Edit3, Trash2, FolderPlus, FolderSearch } from 'lucide-react';
+import { AccordionItem, AccordionTrigger, AccordionContent } from '~/components/ui/accordion';
 
 interface GroupNodeProps {
   group: Group;
@@ -93,7 +94,7 @@ export const GroupNode: React.FC<GroupNodeProps> = ({
             </span>
           </div>
           <div className="flex items-center space-x-1 flex-shrink-0">
-            <Button
+            <SpanButton
               variant="ghost"
               size="icon"
               title="Adicionar Subgrupo"
@@ -102,8 +103,8 @@ export const GroupNode: React.FC<GroupNodeProps> = ({
               aria-label="Adicionar Subgrupo"
             >
               <FolderPlus size={16} />
-            </Button>
-            <Button
+            </SpanButton>
+            <SpanButton
               variant="ghost"
               size="icon"
               title="Visualizar Grupo"
@@ -112,8 +113,8 @@ export const GroupNode: React.FC<GroupNodeProps> = ({
               aria-label="Visualizar Grupo"
             >
               <FolderSearch size={16} />
-            </Button>
-            <Button
+            </SpanButton>
+            <SpanButton
               variant="ghost"
               size="icon"
               title="Editar Grupo"
@@ -122,8 +123,8 @@ export const GroupNode: React.FC<GroupNodeProps> = ({
               aria-label="Editar Grupo"
             >
               <Edit3 size={16} />
-            </Button>
-            <Button
+            </SpanButton>
+            <SpanButton
               variant="ghost"
               size="icon"
               title="Excluir Grupo"
@@ -132,7 +133,7 @@ export const GroupNode: React.FC<GroupNodeProps> = ({
               aria-label="Excluir Grupo"
             >
               <Trash2 size={16} />
-            </Button>
+            </SpanButton>
           </div>
         </div>
       </AccordionTrigger>
