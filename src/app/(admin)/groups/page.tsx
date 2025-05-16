@@ -5,8 +5,8 @@ import React from 'react';
 import PageLayout from '~/components/layout/PageLayout';
 
 import { ROUTES } from '~/configs/routes';
-import { GroupPageComponent } from './components/group-page-component';
 import { GroupFormMode } from '~/interfaces/group';
+import { GroupPageComponent } from './components/group-page-component';
 
 const GroupPage = () => {
   return (

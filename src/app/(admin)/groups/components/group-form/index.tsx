@@ -1,4 +1,6 @@
+'use client';
 import React, { useCallback } from 'react';
+import dynamic from 'next/dynamic';
 
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
@@ -6,12 +8,18 @@ import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { groupFormSchema } from '~/validations/groups';
 import { Group, GroupFormMode, GroupPublicLightingPoint } from '~/interfaces/group';
-// import { useGroupList } from '../../contexts/group-list-context';
 import { useGroupDetail } from '../../contexts/group-detail-context';
 import { ROUTES } from '~/configs/routes';
 import { Column } from '~/components/DataTable';
 import { GroupPointsList } from './components/group-point-list';
 import { FormActions } from './components/group-form-action';
+import { useGroupList } from '../../contexts/group-list-context';
+import { FormAndMapContainer } from './components/group-form-container';
+import { GroupFormFields } from './components/group-form-fields';
+
+const GroupMap = dynamic(() => import('../group-map'), {
+  ssr: false,
+});
 
 type GroupFormData = z.infer<typeof groupFormSchema>;
 
@@ -21,17 +29,17 @@ interface GroupFormProps {
 }
 
 const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
-  // const initialCenter: [number, number] = [-23.3105, -51.1629];
+  const initialCenter: [number, number] = [-23.3105, -51.1629];
   const router = useRouter();
 
-  // const { geoJsonData, operatingModes, telemanagements } = useGroupList();
-  const { setGroup, save, loading, error } = useGroupDetail();
+  const { geoJsonData, operatingModes, telemanagements } = useGroupList();
+  const { setGroup, save } = useGroupDetail();
 
+  console.log(initialCenter, geoJsonData);
   const {
     register,
     setValue,
     trigger,
-    reset,
     formState: { errors },
   } = useForm<GroupFormData>({
     resolver: zodResolver(groupFormSchema),
@@ -76,8 +84,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
           />
         )}
 
-        <div>Mapa aqui no modo de {type}</div>
-        {/* <FormAndMapContainer type={type}>
+        <FormAndMapContainer type={type}>
           {type !== GroupFormMode.LIST && (
             <GroupFormFields
               group={group!}
@@ -89,21 +96,20 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
               mode={type}
             />
           )}
-
           <GroupMap
             geoJsonData={geoJsonData}
             group={group!}
             initialCenter={initialCenter}
-            type={mode}
+            type={type}
           />
-        </FormAndMapContainer> */}
+        </FormAndMapContainer>
       </div>
 
       {type !== GroupFormMode.LIST && (
         <FormActions
           type={type}
           cancelHref={ROUTES.GROUPS}
-          editHref={ROUTES.GROUPS_EDIT(group?.id!)}
+          editHref={ROUTES.GROUPS_EDIT(group?.id as number)}
           onSave={handleAction}
         />
       )}

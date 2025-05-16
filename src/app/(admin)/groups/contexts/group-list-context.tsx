@@ -64,11 +64,23 @@ export const GroupListProvider = ({ children }: { children: ReactNode }) => {
       setGeoJsonData(geoJsonRes.data);
       setTelemanagements(telemanagementRes.data ?? []);
       setOperatingModes(operationModesRes.data ?? []);
+      setVersion((v) => v + 1);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro desconhecido');
     } finally {
       setLoading(false);
-      setVersion((v) => v + 1);
+    }
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      const updatedGroups = await getGroupsAction();
+      if (updatedGroups.success && updatedGroups.data) {
+        setGroups([...updatedGroups.data]);
+        setVersion((prev) => prev + 1);
+      }
+    } catch (error) {
+      console.error('Erro ao atualizar grupos:', error);
     }
   }, []);
 
@@ -86,7 +98,7 @@ export const GroupListProvider = ({ children }: { children: ReactNode }) => {
         loading,
         error,
         version,
-        refresh: fetchAll,
+        refresh,
       }}
     >
       {children}

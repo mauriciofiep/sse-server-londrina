@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
 import { DefaultResponse } from '~/interfaces/api';
-import { useRouter } from 'next/navigation';
 import { Group, GroupFormMode } from '~/interfaces/group';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import {
@@ -11,6 +10,7 @@ import {
   DeleteGroupAction,
   updateGroupAction,
 } from '~/app/actions/group';
+import { useGroupList } from './group-list-context';
 
 interface GroupDetailContextType {
   group: Group | null;
@@ -29,9 +29,8 @@ interface GroupDetailContextType {
 const GroupDetailContext = createContext<GroupDetailContextType | undefined>(undefined);
 
 export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
-  const router = useRouter();
-
   const { showSuccess, showError } = useMessageDialog();
+  const { refresh: refreshGroups } = useGroupList();
 
   const [group, setGroupState] = useState<Group | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -112,11 +111,12 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
     try {
       let result: DefaultResponse<Group> = { success: false, statusCode: 400 };
       if (mode === GroupFormMode.EDIT) {
-        const result = await updateGroupAction(group.id as number, group);
+        result = await updateGroupAction(group.id as number, group);
         messageText = 'Grupo editado com sucesso';
       } else if (mode === GroupFormMode.CREATE) {
-        const result = await StoreGroupAction(group);
+        result = await StoreGroupAction(group);
         messageText = 'Grupo cadastrado com sucesso';
+        console.log(result);
       } else {
         setLoading(false);
         return;
@@ -133,38 +133,42 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setLoading(false);
     }
-  }, [mode, group, showSuccess, router]);
+  }, [mode, group, showSuccess, showError]);
 
-  const remove = useCallback(async (id: number): Promise<DefaultResponse<Group>> => {
-    if (!id) return { success: false, error: 'ID inválido', statusCode: 400 };
+  const remove = useCallback(
+    async (id: number): Promise<DefaultResponse<Group>> => {
+      if (!id) return { success: false, error: 'ID inválido', statusCode: 400 };
 
-    setLoading(true);
-    setError(null);
-    try {
-      const result = await DeleteGroupAction(Number(id), true);
-      if (result.success) {
-        showSuccess('Sucesso', ['Grupo removido com sucesso.']);
-        setGroupState(null); // Limpa o grupo do estado
-      } else {
-        setError(result.error || 'Erro ao remover o grupo.');
-        showError('Erro ao Remover', [result.error || 'Erro ao remover o grupo.']);
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await DeleteGroupAction(Number(id), true);
+        if (result.success) {
+          showSuccess('Sucesso', ['Grupo removido com sucesso.']);
+          setGroupState(null); // Limpa o grupo do estado
+          refreshGroups();
+        } else {
+          setError(result.error || 'Erro ao remover o grupo.');
+          showError('Erro ao Remover', [result.error || 'Erro ao remover o grupo.']);
+        }
+        return result;
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido ao remover';
+        setError(errorMessage);
+        showError('Erro ao Remover', [errorMessage]);
+        return { success: false, error: errorMessage, statusCode: 500 };
+      } finally {
+        setLoading(false);
       }
-      return result;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erro desconhecido ao remover';
-      setError(errorMessage);
-      showError('Erro ao Remover', [errorMessage]);
-      return { success: false, error: errorMessage, statusCode: 500 };
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [refreshGroups, showError, showSuccess],
+  );
 
   const refresh = useCallback(async () => {
     if (group?.id && typeof group.id === 'number' && group.id > 0) {
       await fetchGroup(group?.id);
     }
-  }, [group?.id]);
+  }, [fetchGroup, group]);
 
   return (
     <GroupDetailContext.Provider

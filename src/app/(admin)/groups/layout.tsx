@@ -1,4 +1,3 @@
-'use client';
 import React, { ReactNode } from 'react';
 
 import { GroupListProvider } from './contexts/group-list-context';
