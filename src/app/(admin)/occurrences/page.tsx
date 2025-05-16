@@ -135,11 +135,11 @@ export default function OccurrencesPage() {
           {/* Filtro descrição */}
           <div className="flex-1">
             <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="search">
-              Pesquisar Descrição
+              Pesquisar
             </label>
             <Input
               id="search"
-              placeholder="Pesquisar Descrição"
+              placeholder="Pesquisar por ID da Ocorrência, Código do Gateway, Código do Dispositivo"
               value={filters?.search}
               onChange={(e) => {
                 setFilters((prev) => ({

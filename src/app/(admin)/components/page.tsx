@@ -129,7 +129,7 @@ export default function ComponentsPage() {
   return (
     <PageLayout
       routeKey={ROUTES.COMPONENTS}
-      title="Listagem de Perfis"
+      title="Listagem de Componentes"
       buttons={
         <LinkButton
           label="Novo Componente"
