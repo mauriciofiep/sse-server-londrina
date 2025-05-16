@@ -20,7 +20,7 @@ export const GroupPageComponent = ({
 }: GroupPageComponentProps) => {
   const router = useRouter();
 
-  const { groups, version } = useGroupList();
+  const { groups, version, refresh: refreshGroupList } = useGroupList();
   const { remove } = useGroupDetail();
   const { showError, showSuccess } = useMessageDialog();
 
@@ -52,11 +52,13 @@ export const GroupPageComponent = ({
           showError('Erro', [result.error ?? 'Erro ao excluir grupo']);
           return;
         }
+        await refreshGroupList();
         showSuccess('success', [result.message ?? 'Grupo excluído com sucesso!']);
+
         router.push(ROUTES.GROUPS);
       });
     },
-    [showError, showSuccess, router, remove],
+    [remove, showSuccess, refreshGroupList, router, showError],
   );
 
   const handleView = useCallback(

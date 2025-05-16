@@ -25,7 +25,7 @@ interface GroupListContextType {
   loading: boolean;
   error: string | null;
   version: number;
-  refresh: () => void;
+  refresh: () => Promise<void>;
 }
 
 const GroupListContext = createContext<GroupListContextType | undefined>(undefined);
@@ -75,6 +75,7 @@ export const GroupListProvider = ({ children }: { children: ReactNode }) => {
   const refresh = useCallback(async () => {
     try {
       const updatedGroups = await getGroupsAction();
+
       if (updatedGroups.success && updatedGroups.data) {
         setGroups([...updatedGroups.data]);
         setVersion((prev) => prev + 1);

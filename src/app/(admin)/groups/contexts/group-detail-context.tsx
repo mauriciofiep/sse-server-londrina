@@ -10,7 +10,6 @@ import {
   DeleteGroupAction,
   updateGroupAction,
 } from '~/app/actions/group';
-import { useGroupList } from './group-list-context';
 
 interface GroupDetailContextType {
   group: Group | null;
@@ -30,7 +29,6 @@ const GroupDetailContext = createContext<GroupDetailContextType | undefined>(und
 
 export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
   const { showSuccess, showError } = useMessageDialog();
-  const { refresh: refreshGroups } = useGroupList();
 
   const [group, setGroupState] = useState<Group | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -57,7 +55,6 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
       setMode(GroupFormMode.CREATE);
       setError(null);
       setLoading(false);
-      console.log('Context: Initialized for new group with data:', initialData);
     },
     [getEmptyGroup],
   );
@@ -146,7 +143,6 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
         if (result.success) {
           showSuccess('Sucesso', ['Grupo removido com sucesso.']);
           setGroupState(null); // Limpa o grupo do estado
-          refreshGroups();
         } else {
           setError(result.error || 'Erro ao remover o grupo.');
           showError('Erro ao Remover', [result.error || 'Erro ao remover o grupo.']);
@@ -161,7 +157,7 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
         setLoading(false);
       }
     },
-    [refreshGroups, showError, showSuccess],
+    [showError, showSuccess],
   );
 
   const refresh = useCallback(async () => {

@@ -35,7 +35,6 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
   const { geoJsonData, operatingModes, telemanagements } = useGroupList();
   const { setGroup, save } = useGroupDetail();
 
-  console.log(initialCenter, geoJsonData);
   const {
     register,
     setValue,
