@@ -10,6 +10,7 @@ import { useCallback, useState } from 'react';
 import { CreatePane } from './components/create-pane';
 import { Group, GroupFormMode } from '~/interfaces/group';
 import { GeoJsonCollections } from '~/interfaces/geojson-map';
+import { LegendMap } from './components/legend';
 
 interface GroupMapProps {
   geoJsonData?: GeoJsonCollections;
@@ -61,6 +62,7 @@ export default function GroupMap({ geoJsonData, group, initialCenter, type }: Gr
         <CreatePane onReady={handlePaneReady} />
         {type !== GroupFormMode.LIST && paneReady && <CirclesWithPane group={group} />}
       </GeoJsonMap>
+      <LegendMap type={type} />
     </div>
   );
 }
