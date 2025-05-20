@@ -154,6 +154,17 @@ interface GeoJsonMapProps<P = GeoJSONTypes.GeoJsonProperties> {
   enablePolygonSelection?: boolean;
 
   /**
+   * @property showLayersControl
+   * @description Controla a exibição do controle de camadas quando múltiplas camadas GeoJSON são fornecidas.
+   * Se `true` (padrão), o LayersControl é exibido.
+   * Se `false`, as camadas são renderizadas diretamente sem o controle.
+   * @optional
+   * @default true
+   * @type {boolean}
+   */
+  showLayersControl?: boolean;
+
+  /**
    * @property onPolygonSelect
    * @description Callback chamado com as features de Ponto selecionadas após o desenho de um polígono.
    * Ativado apenas se `enablePolygonSelection` for `true`.
@@ -223,6 +234,7 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
   tileLayerAttribution,
   children,
   enablePolygonSelection = false,
+  showLayersControl = false,
   onPolygonSelect,
   ...restMapOptions
 }: GeoJsonMapProps<P>) => {
@@ -399,7 +411,20 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
 
       {geoJsonData &&
         !isStandardGeoJsonObject(geoJsonData) &&
-        renderMultiLayers(geoJsonData as MultiLayerGeoJsonData)}
+        (showLayersControl
+          ? // Se showLayersControl for true, renderiza com o LayersControl
+            renderMultiLayers(geoJsonData as MultiLayerGeoJsonData)
+          : // Se showLayersControl for false, renderiza cada camada GeoJSON diretamente
+            Object.entries(geoJsonData as MultiLayerGeoJsonData).map(([layerName, data], index) => (
+              <GeoJSON
+                ref={index === 0 ? geoJsonLayerRef : null}
+                key={`geo-${layerName}-${JSON.stringify(data)}`}
+                data={data}
+                style={geoJsonStyle}
+                onEachFeature={geoJsonOnEachFeature}
+                pointToLayer={geoJsonPointToLayer}
+              />
+            )))}
 
       {/* Renderiza quaisquer children adicionais passados para o GeoJsonMap */}
       {children}

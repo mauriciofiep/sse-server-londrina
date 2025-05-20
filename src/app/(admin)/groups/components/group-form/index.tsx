@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 import { useForm } from 'react-hook-form';
@@ -16,7 +16,8 @@ import { GroupFormFields } from './components/group-form-fields';
 import { useGroupList } from '../../contexts/group-list-context';
 import { useGroupDetail } from '../../contexts/group-detail-context';
 import { FormAndMapContainer } from './components/group-form-container';
-import { Group, GroupFormData, GroupFormMode, GroupPublicLightingPoint } from '~/interfaces/group';
+import { Group, GroupFormData, GroupFormMode, GroupListPoint } from '~/interfaces/group';
+import { GeoJsonFeature } from '~/interfaces/geojson-map';
 
 const GroupMap = dynamic(() => import('../group-map'), {
   ssr: false,
@@ -30,6 +31,8 @@ interface GroupFormProps {
 const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
   const initialCenter: [number, number] = [-23.3105, -51.1629];
   const router = useRouter();
+
+  const [selectedPoint, setSelectedPoint] = useState<GroupListPoint[]>([]);
 
   const {
     geoJsonData,
@@ -91,7 +94,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
     router.push(ROUTES.GROUPS);
   };
 
-  const columns: Column<GroupPublicLightingPoint>[] = [
+  const columns: Column<GroupListPoint>[] = [
     {
       key: 'tag',
       header: 'Etiquetas dos pontos IP',
@@ -99,13 +102,40 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
     },
   ];
 
+  const handleAddPoints = (features: GeoJsonFeature[]) => {
+    console.log('o que chega?', features);
+    const newPoints: GroupListPoint[] = features
+      .filter(
+        (feature) =>
+          feature.properties.point_id !== undefined && feature.properties.tag !== undefined,
+      )
+      .map((feature) => ({
+        id: feature.properties.point_id!,
+        tag: feature.properties.tag, // Garante que tag seja number
+      }));
+
+    setSelectedPoint((prev) => {
+      const prevIds = new Set(prev.map((p) => p.id));
+      const uniquePoints = newPoints.filter((p) => !prevIds.has(p.id));
+      return uniquePoints.length > 0 ? [...prev, ...uniquePoints] : prev;
+    });
+
+    const newPointIds = newPoints.map((point) => point.id);
+    const currentFormPointIds: number[] = getValues('public_lighting_points') || [];
+
+    const combinedIds = Array.from(new Set([...currentFormPointIds, ...newPointIds]));
+    setValue('public_lighting_points', combinedIds, { shouldValidate: true, shouldDirty: true });
+  };
+
   useEffect(() => {
     if (group) {
-      const pointIds =
+      const points: GroupListPoint[] =
         group.public_lighting_points
           ?.filter((point) => point.group_id === group.id)
-          .map(({ id }) => id)
-          .filter(Boolean) ?? [];
+          .map(({ id, tag }) => ({ id, tag })) // Aqui criamos o novo objeto
+          .filter((point) => point.id) ?? [];
+
+      setSelectedPoint(points);
 
       reset({
         name: group?.name ?? '',
@@ -120,7 +150,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
             ? group.telemanagement_parameter.id
             : Number(group.telemanagement_parameter)
           : undefined,
-        public_lighting_points: pointIds,
+        public_lighting_points: points.map((point) => point.id),
       });
     }
   }, [group, reset]);
@@ -129,11 +159,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
     <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {type !== GroupFormMode.LIST && (
-          <GroupPointsList
-            points={group?.public_lighting_points ?? []}
-            columns={columns}
-            mode={type}
-          />
+          <GroupPointsList points={selectedPoint ?? []} columns={columns} mode={type} />
         )}
 
         <FormAndMapContainer type={type}>
@@ -153,6 +179,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
             group={group!}
             initialCenter={initialCenter}
             type={type}
+            onAddPointsToGroup={handleAddPoints}
           />
         </FormAndMapContainer>
       </div>

@@ -23,8 +23,10 @@ export interface FeatureProperties {
   abnormality?: number;
 
   // Propriedades adicionadas para o destaque no GroupMap
-  isCurrentGroupMember?: boolean;
-  isAssociatedWithOtherGroup?: boolean;
+  isCurrentGroupMember?: boolean; // se true é do grupo visualizado
+  isMemberOfCurrentGroupSubgroup?: boolean; // se true pertence a um subgroup do grupo atual
+  belongsToUnrelatedGroup?: boolean; // se true pertence a um grupo não relacionado
+  hasNoGroup?: boolean; // não pertence a um grupo
 }
 
 export type GeoJsonCollections = Record<
