@@ -1,9 +1,11 @@
 'use client';
-import React from 'react';
-import { MapContainer, TileLayer } from 'react-leaflet';
-import { LatLngExpression, MapOptions } from 'leaflet';
 
-interface BaseMapProps extends MapOptions {
+import React, { forwardRef } from 'react';
+
+import L, { LatLngExpression } from 'leaflet';
+import { MapContainer, TileLayer, MapContainerProps } from 'react-leaflet';
+
+interface BaseMapProps extends Omit<MapContainerProps, 'children' | 'center' | 'zoom'> {
   center: LatLngExpression;
   zoom: number;
   minHeight?: string;
@@ -13,28 +15,32 @@ interface BaseMapProps extends MapOptions {
   children?: React.ReactNode;
 }
 
-const BaseMap = ({
-  center,
-  zoom,
-  minHeight = '400px',
-  className = '',
-  tileLayerUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-  tileLayerAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-  children,
-  ...restMapOptions
-}: BaseMapProps) => {
-  return (
-    <MapContainer
-      center={center}
-      zoom={zoom}
-      className={`h-full w-full ${className} z-1`}
-      style={{ minHeight }}
-      {...restMapOptions}
-    >
-      <TileLayer attribution={tileLayerAttribution} url={tileLayerUrl} />
-      {children}
-    </MapContainer>
-  );
-};
+const BaseMap = forwardRef<L.Map, BaseMapProps>(
+  ({
+    center,
+    zoom,
+    minHeight = '400px',
+    className = '',
+    tileLayerUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    tileLayerAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    children,
+    ...restMapOptions
+  }: BaseMapProps) => {
+    return (
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        className={`h-full w-full ${className} z-1`}
+        style={{ minHeight }}
+        {...restMapOptions}
+      >
+        <TileLayer attribution={tileLayerAttribution} url={tileLayerUrl} />
+        {children}
+      </MapContainer>
+    );
+  },
+);
+
+BaseMap.displayName = 'BaseMap';
 
 export default BaseMap;

@@ -2,9 +2,15 @@
 
 import React, { ReactNode, useRef } from 'react';
 import BaseMap from './base-map';
-import { GeoJSON, LayersControl } from 'react-leaflet';
-import L, { LatLng, LatLngExpression, Layer, MapOptions, PathOptions } from 'leaflet';
 import * as GeoJSONTypes from 'geojson';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+
+import { EditControl } from 'react-leaflet-draw';
+import { point as turfPoint } from '@turf/helpers';
+import { GeoJSON, LayersControl, FeatureGroup } from 'react-leaflet';
+import L, { LatLng, LatLngExpression, Layer, PathOptions, DrawEvents } from 'leaflet';
+
+import 'leaflet-draw/dist/leaflet.draw.css';
 
 /**
  * @interface MultiLayerGeoJsonData
@@ -25,7 +31,7 @@ interface MultiLayerGeoJsonData {
  * @description Props para o componente GeoJsonMap.
  * @template P - Tipo para as propriedades das features GeoJSON.
  */
-interface GeoJsonMapProps<P = GeoJSONTypes.GeoJsonProperties> extends MapOptions {
+interface GeoJsonMapProps<P = GeoJSONTypes.GeoJsonProperties> {
   /**
    * @property geoJsonData
    * @description Os dados GeoJSON a serem renderizados.
@@ -136,6 +142,26 @@ interface GeoJsonMapProps<P = GeoJSONTypes.GeoJsonProperties> extends MapOptions
    * @type {ReactNode}
    */
   children?: ReactNode;
+
+  /**
+   * @property enablePolygonSelection
+   * @description Habilita a ferramenta de desenho de polígono para seleção de pontos.
+   * @optional
+   * @default false
+   * @type {boolean}
+   * @novo
+   */
+  enablePolygonSelection?: boolean;
+
+  /**
+   * @property onPolygonSelect
+   * @description Callback chamado com as features de Ponto selecionadas após o desenho de um polígono.
+   * Ativado apenas se `enablePolygonSelection` for `true`.
+   * @optional
+   * @param {GeoJSONTypes.Feature<GeoJSONTypes.Point, P>[]} selectedFeatures - Array de features de Ponto GeoJSON selecionadas.
+   * @novo
+   */
+  onPolygonSelect?: (selectedFeatures: GeoJSONTypes.Feature<GeoJSONTypes.Point, P>[]) => void;
 }
 
 /**
@@ -196,6 +222,8 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
   tileLayerUrl,
   tileLayerAttribution,
   children,
+  enablePolygonSelection = false,
+  onPolygonSelect,
   ...restMapOptions
 }: GeoJsonMapProps<P>) => {
   /**
@@ -206,6 +234,7 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
    * No modo de camada única, refere-se à única camada GeoJSON.
    */
   const geoJsonLayerRef = useRef<L.GeoJSON | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
 
   // Lida com o estado vazio se nenhum dado GeoJSON for fornecido ou se estiver vazio.
   if (!geoJsonData || (typeof geoJsonData === 'object' && Object.keys(geoJsonData).length === 0)) {
@@ -218,6 +247,75 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
       </div>
     );
   }
+
+  /**
+   * @private
+   * @function handlePolygonCreated
+   * @description Chamado quando um polígono é desenhado no mapa.
+   * Filtra os pontos GeoJSON dentro do polígono e chama onPolygonSelect.
+   */
+  const handlePolygonCreated = (e: DrawEvents.Created) => {
+    if (!onPolygonSelect) return;
+
+    const drawnLayer = e.layer as L.Polygon;
+    const drawnPolygonFeature =
+      drawnLayer.toGeoJSON() as GeoJSONTypes.Feature<GeoJSONTypes.Polygon>;
+
+    const selectedPoints: GeoJSONTypes.Feature<GeoJSONTypes.Point, P>[] = [];
+
+    /**
+     * @private
+     * @function processGeoJsonLayerForSelection
+     * @description Itera sobre um objeto GeoJSON (esperado ser FeatureCollection ou Feature)
+     * e adiciona pontos que estão dentro do drawnPolygonFeature à lista selectedPoints.
+     * @param {GeoJSONTypes.GeoJsonObject | undefined} dataToProcess - O GeoJSON a ser processado.
+     */
+    const processGeoJsonLayerForSelection = (
+      dataToProcess: GeoJSONTypes.GeoJsonObject | undefined,
+    ) => {
+      if (!dataToProcess) return;
+      if (dataToProcess.type === 'FeatureCollection') {
+        const featureCollection = dataToProcess as GeoJSONTypes.FeatureCollection<
+          GeoJSONTypes.Geometry,
+          P
+        >;
+        featureCollection.features.forEach((feature) => {
+          if (feature.geometry?.type === 'Point') {
+            const pointFeature = feature as GeoJSONTypes.Feature<GeoJSONTypes.Point, P>;
+            const turfPt = turfPoint(pointFeature.geometry.coordinates);
+            if (booleanPointInPolygon(turfPt, drawnPolygonFeature.geometry)) {
+              selectedPoints.push(pointFeature);
+            }
+          }
+        });
+      } else if (dataToProcess.type === 'Feature') {
+        const feature = dataToProcess as GeoJSONTypes.Feature<GeoJSONTypes.Geometry, P>;
+
+        if (feature.geometry && feature.geometry.type === 'Point') {
+          const pointFeature = feature as GeoJSONTypes.Feature<GeoJSONTypes.Point, P>;
+          const turfPt = turfPoint(pointFeature.geometry.coordinates);
+          if (booleanPointInPolygon(turfPt, drawnPolygonFeature.geometry)) {
+            selectedPoints.push(pointFeature);
+          }
+        }
+      }
+    };
+
+    if (geoJsonData) {
+      if (isStandardGeoJsonObject(geoJsonData)) {
+        processGeoJsonLayerForSelection(geoJsonData);
+      } else {
+        Object.values(geoJsonData as MultiLayerGeoJsonData).forEach((layerGeoJson) => {
+          processGeoJsonLayerForSelection(layerGeoJson);
+        });
+      }
+    }
+    onPolygonSelect(selectedPoints);
+    if (mapRef.current && drawnLayer) {
+      // mapRef.current ainda será a instância L.Map
+      mapRef.current.removeLayer(drawnLayer);
+    }
+  };
 
   /**
    * @private
@@ -247,8 +345,10 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
     </LayersControl>
   );
 
+  // const editableLayers = new L.FeatureGroup();
   return (
     <BaseMap
+      ref={mapRef}
       center={center}
       zoom={zoom}
       minHeight={minHeight}
@@ -257,11 +357,37 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
       tileLayerAttribution={tileLayerAttribution}
       {...restMapOptions}
     >
+      {enablePolygonSelection && (
+        <FeatureGroup>
+          <EditControl
+            position="topright"
+            onCreated={handlePolygonCreated}
+            draw={{
+              polygon: {
+                allowIntersection: false,
+                shapeOptions: {
+                  color: '#007bff',
+                  weight: 2,
+                  fillOpacity: 0.2,
+                },
+              },
+              rectangle: false,
+              circle: false,
+              marker: false,
+              circlemarker: false,
+              polyline: false,
+            }}
+            edit={{
+              remove: true,
+            }}
+          />
+        </FeatureGroup>
+      )}
       {/* Renderização condicional:
           Se 'geoJsonData' é um objeto GeoJSON padrão, renderiza uma única camada GeoJSON.
           Caso contrário, assume que é 'MultiLayerGeoJsonData' e renderiza múltiplas camadas.
       */}
-      {isStandardGeoJsonObject(geoJsonData) ? (
+      {geoJsonData && isStandardGeoJsonObject(geoJsonData) && (
         <GeoJSON
           ref={geoJsonLayerRef}
           data={geoJsonData}
@@ -269,9 +395,11 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
           onEachFeature={geoJsonOnEachFeature}
           pointToLayer={geoJsonPointToLayer}
         />
-      ) : (
-        renderMultiLayers(geoJsonData as MultiLayerGeoJsonData)
       )}
+
+      {geoJsonData &&
+        !isStandardGeoJsonObject(geoJsonData) &&
+        renderMultiLayers(geoJsonData as MultiLayerGeoJsonData)}
 
       {/* Renderiza quaisquer children adicionais passados para o GeoJsonMap */}
       {children}

@@ -17,6 +17,11 @@ export interface GroupPublicLightingPoint extends DefaultPublicLightingPoint {
   abnormality_label: string;
 }
 
+export interface GroupListPoint {
+  id: number;
+  tag: number | string;
+}
+
 export interface Group {
   id: string | number;
   name: string;
