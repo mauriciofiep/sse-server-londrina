@@ -15,8 +15,8 @@ const EditStandardOperationModePageContent: React.FC = () => {
     return (
       <PageLayout
         routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
-        title="Editar Módulo de Telegestão"
-        description="Carregando dados do módulo..."
+        title="Editar Modos de Operação Padrão"
+        description="Carregando dados do Modos de Operação Padrão"
       >
         <div className="flex justify-center items-center">
           <LoadingSpinner />
@@ -29,8 +29,8 @@ const EditStandardOperationModePageContent: React.FC = () => {
     return (
       <PageLayout
         routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
-        title="Editar Módulo de Telegestão"
-        description="Não foi possível carregar os dados para editar o módulo de telegestão."
+        title="Editar Modos de Operação Padrão"
+        description="Não foi possível carregar os dados para editar o Modos de Operação Padrão."
       >
         <ErrorCard
           title="Erro ao buscar daos"
@@ -44,8 +44,8 @@ const EditStandardOperationModePageContent: React.FC = () => {
   return (
     <PageLayout
       routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode.id)}
-      title="Editar Módulo de Telegestão"
-      description="Edite os dados do módulo de telegestão."
+      title="Editar Modos de Operação Padrão"
+      description="Edite os dados do Modos de Operação Padrão."
     >
       <EditStandardOperationModeForm operation_mode={operation_mode} />
     </PageLayout>

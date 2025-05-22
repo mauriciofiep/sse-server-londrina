@@ -14,8 +14,8 @@ const ViewStandardOperationModePageContent: React.FC = () => {
     return (
       <PageLayout
         routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
-        title="Visualizar Módulo de Telegestão"
-        description="Não foi possível carregar os dados para visualizar o módulo de telegestão."
+        title="Visualizar Modos de Operação Padrão"
+        description="Não foi possível carregar os dados para visualizar o Modos de Operação Padrão."
       >
         <ErrorCard
           title="Erro ao buscar daos"
@@ -29,8 +29,8 @@ const ViewStandardOperationModePageContent: React.FC = () => {
   return (
     <PageLayout
       routeKey={ROUTES.OPERATION_MODES_STANDARD_SHOW(operation_mode?.id ?? 0)}
-      title="Visualizar Módulo de Telegestão"
-      description="Visualize os dados do módulo de telegestão."
+      title="Visualizar Modos de Operação Padrão"
+      description="Visualize os dados do Modos de Operação Padrão."
       loading={loading}
     >
       <EditStandardOperationModeForm operation_mode={operation_mode!} read_only />

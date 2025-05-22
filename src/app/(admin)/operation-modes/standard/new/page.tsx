@@ -8,7 +8,7 @@ export default async function NewStandardOperationModePage() {
   return (
     <PageLayout
       routeKey={ROUTES.OPERATION_MODES_STANDARD_NEW}
-      title="Cadastro de Módulos de Telegestão"
+      title="Cadastrar Modos de Operação Padrão"
       description="Preencha os dados do mode de operação padrão."
     >
       <NewStandardOperationModeForm />
