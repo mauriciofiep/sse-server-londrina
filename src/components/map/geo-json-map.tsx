@@ -389,9 +389,6 @@ const GeoJsonMap = <P extends GeoJSONTypes.GeoJsonProperties = GeoJSONTypes.GeoJ
               circlemarker: false,
               polyline: false,
             }}
-            edit={{
-              remove: true,
-            }}
           />
         </FeatureGroup>
       )}

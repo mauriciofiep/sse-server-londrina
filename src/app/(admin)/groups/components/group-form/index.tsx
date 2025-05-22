@@ -16,8 +16,15 @@ import { GroupFormFields } from './components/group-form-fields';
 import { useGroupList } from '../../contexts/group-list-context';
 import { useGroupDetail } from '../../contexts/group-detail-context';
 import { FormAndMapContainer } from './components/group-form-container';
-import { Group, GroupFormData, GroupFormMode, GroupListPoint } from '~/interfaces/group';
+import {
+  Group,
+  GroupFormData,
+  GroupFormMode,
+  GroupListPoint,
+  GroupPublicLightingPoint,
+} from '~/interfaces/group';
 import { GeoJsonFeature } from '~/interfaces/geojson-map';
+import { useWatch } from 'react-hook-form';
 
 const GroupMap = dynamic(() => import('../group-map'), {
   ssr: false,
@@ -28,11 +35,15 @@ interface GroupFormProps {
   group?: Group;
 }
 
-const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
+const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: GroupFormProps) => {
   const initialCenter: [number, number] = [-23.3105, -51.1629];
   const router = useRouter();
 
   const [selectedPoint, setSelectedPoint] = useState<GroupListPoint[]>([]);
+  // Estado para o grupo efetivo que será passado ao mapa
+  const [effectiveGroupForMap, setEffectiveGroupForMap] = useState<Group | undefined>(
+    initialGroupProp,
+  );
 
   const {
     geoJsonData,
@@ -64,6 +75,12 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
     },
   });
 
+  // Observar 'public_lighting_points' do formulário para reatividade
+  const watchedPublicLightingPoints: number[] | undefined = useWatch({
+    control,
+    name: 'public_lighting_points',
+  });
+
   const handleValueChange = useCallback(
     (field: keyof GroupFormData, value: unknown) => {
       setValue(field, value as never);
@@ -73,7 +90,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
 
   const handleAction = async () => {
     if (type === GroupFormMode.VIEW) {
-      router.push(ROUTES.GROUPS_EDIT(group?.id as number));
+      router.push(ROUTES.GROUPS_EDIT(initialGroupProp?.id as number));
       return;
     }
 
@@ -111,7 +128,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
       )
       .map((feature) => ({
         id: feature.properties.point_id!,
-        tag: feature.properties.tag, // Garante que tag seja number
+        tag: feature.properties.tag,
       }));
 
     setSelectedPoint((prev) => {
@@ -127,33 +144,144 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
     setValue('public_lighting_points', combinedIds, { shouldValidate: true, shouldDirty: true });
   };
 
-  useEffect(() => {
-    if (group) {
-      const points: GroupListPoint[] =
-        group.public_lighting_points
-          ?.filter((point) => point.group_id === group.id)
-          .map(({ id, tag }) => ({ id, tag })) // Aqui criamos o novo objeto
-          .filter((point) => point.id) ?? [];
+  const handleRemovePoint = useCallback(
+    (pointIdToRemove: number) => {
+      // Atualiza a tabela de pontos seleciondos
+      setSelectedPoint((prevSelectedPoints) =>
+        prevSelectedPoints.filter((point) => point.id !== pointIdToRemove),
+      );
 
-      setSelectedPoint(points);
-
-      reset({
-        name: group?.name ?? '',
-        group_id: group?.group_id ?? '',
-        operating_mode: group.operating_mode
-          ? typeof group.operating_mode === 'object'
-            ? group.operating_mode.id
-            : Number(group.operating_mode)
-          : undefined,
-        telemanagement_parameter: group.telemanagement_parameter
-          ? typeof group.telemanagement_parameter === 'object'
-            ? group.telemanagement_parameter.id
-            : Number(group.telemanagement_parameter)
-          : undefined,
-        public_lighting_points: points.map((point) => point.id),
+      // Atualizar o objeto do form para envio a api
+      const currentFormPointIds: number[] = getValues('public_lighting_points') || [];
+      const updatedFormPointIds = currentFormPointIds.filter((id) => id !== pointIdToRemove);
+      setValue('public_lighting_points', updatedFormPointIds, {
+        shouldValidate: true,
+        shouldDirty: true,
       });
+    },
+    [getValues, setValue],
+  );
+
+  // useEffect para popular o formulário e selectedPoint quando initialGroupProp muda
+  useEffect(() => {
+    if (!initialGroupProp) return;
+
+    const points: GroupListPoint[] =
+      initialGroupProp.public_lighting_points
+        ?.filter((point) => point.group_id === initialGroupProp.id)
+        .map(({ id, tag }) => ({ id, tag })) // Aqui criamos o novo objeto
+        .filter((point) => point.id) ?? [];
+
+    setSelectedPoint(points);
+
+    reset({
+      name: initialGroupProp?.name ?? '',
+      group_id: initialGroupProp?.group_id ?? '',
+      operating_mode: initialGroupProp.operating_mode
+        ? typeof initialGroupProp.operating_mode === 'object'
+          ? initialGroupProp.operating_mode.id
+          : Number(initialGroupProp.operating_mode)
+        : undefined,
+      telemanagement_parameter: initialGroupProp.telemanagement_parameter
+        ? typeof initialGroupProp.telemanagement_parameter === 'object'
+          ? initialGroupProp.telemanagement_parameter.id
+          : Number(initialGroupProp.telemanagement_parameter)
+        : undefined,
+      public_lighting_points: points.map((point) => point.id),
+    });
+  }, [initialGroupProp, reset]);
+
+  useEffect(() => {
+    const currentFormPointIds = new Set(watchedPublicLightingPoints || []);
+    const mainGroupId = initialGroupProp?.id as number;
+    const currentGroupName = getValues('name') || initialGroupProp?.name || '';
+
+    // Mapear pontos do initialGroupProp para fácil acesso
+    const initialPointsData = new Map<number, Omit<GroupPublicLightingPoint, 'id'>>();
+    initialGroupProp?.public_lighting_points?.forEach((p) => {
+      initialPointsData.set(p.id, { ...p });
+    });
+
+    // 2. Mapear pontos do geoJsonData para dados geoespaciais e group_id original (se não estiver em initialGroupProp)
+    const geoJsonSourceData = new Map<
+      number,
+      {
+        latitude: string;
+        longitude: string;
+        tag?: number;
+        point_type?: string;
+        geoJsonOriginalGroupId?: number;
+      }
+    >();
+
+    if (geoJsonData) {
+      for (const layerName in geoJsonData) {
+        geoJsonData[layerName].features.forEach((feature) => {
+          if (feature.properties?.point_id !== undefined && feature.geometry.type === 'Point') {
+            geoJsonSourceData.set(feature.properties.point_id, {
+              latitude: String(feature.geometry.coordinates[1]),
+              longitude: String(feature.geometry.coordinates[0]),
+              tag: feature.properties.tag as unknown as number,
+              point_type: feature.properties.point_type as unknown as string,
+              geoJsonOriginalGroupId: feature.properties.group as number | undefined,
+            });
+          }
+        });
+      }
     }
-  }, [group, reset]);
+
+    const newPublicLightingPoints: GroupPublicLightingPoint[] = [];
+
+    // Processar apenas os pontos que estão no formulário (currentFormPointIds)
+    currentFormPointIds.forEach((pointId) => {
+      const initialData = initialPointsData.get(pointId);
+      const geoData = geoJsonSourceData.get(pointId);
+
+      // Determinar tag
+      let tag: number;
+      if (initialData?.tag !== undefined) {
+        tag = Number(initialData.tag);
+      } else if (geoData?.tag !== undefined) {
+        tag = typeof geoData.tag === 'string' ? parseInt(geoData.tag, 10) : Number(geoData.tag);
+      } else {
+        const sp = selectedPoint.find((p) => p.id === pointId);
+        tag = sp ? Number(sp.tag) : 0;
+      }
+
+      // Determinar grupo original
+      let originalGroupId: number | undefined | null;
+      if (initialData?.group_id !== undefined) {
+        originalGroupId = initialData.group_id;
+      } else if (geoData?.geoJsonOriginalGroupId !== undefined) {
+        originalGroupId = geoData.geoJsonOriginalGroupId;
+      }
+
+      newPublicLightingPoints.push({
+        id: pointId,
+        tag,
+        latitude: initialData?.latitude || geoData?.latitude || '0',
+        longitude: initialData?.longitude || geoData?.longitude || '0',
+        point_type: initialData?.point_type || geoData?.point_type || '',
+        is_risk_area_for_wining_theft: initialData?.is_risk_area_for_wining_theft || false,
+        status: initialData?.status || 1,
+        abnormality_label: initialData?.abnormality_label || '',
+        group_id: mainGroupId, // Sempre pertence ao grupo principal quando está no formulário
+        original_group_id: originalGroupId as number,
+      });
+    });
+
+    setEffectiveGroupForMap({
+      ...(initialGroupProp || { name: currentGroupName, id: undefined }),
+      id: mainGroupId,
+      name: currentGroupName,
+      public_lighting_points: newPublicLightingPoints,
+      group_id: initialGroupProp?.group_id || getValues('group_id') || null,
+      operating_mode: initialGroupProp?.operating_mode || getValues('operating_mode'),
+      telemanagement_parameter:
+        initialGroupProp?.telemanagement_parameter || getValues('telemanagement_parameter'),
+      sub_groups: initialGroupProp?.sub_groups || [],
+    });
+  }, [watchedPublicLightingPoints, initialGroupProp, getValues, geoJsonData, selectedPoint]);
 
   return (
     <>
@@ -176,10 +304,11 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
           )}
           <GroupMap
             geoJsonData={geoJsonData}
-            group={group!}
+            group={effectiveGroupForMap}
             initialCenter={initialCenter}
             type={type}
             onAddPointsToGroup={handleAddPoints}
+            onRemovePointFromGroup={handleRemovePoint}
           />
         </FormAndMapContainer>
       </div>
@@ -188,7 +317,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group }: GroupFormProps) => {
         <FormActions
           type={type}
           cancelHref={ROUTES.GROUPS}
-          editHref={ROUTES.GROUPS_EDIT(group?.id as number)}
+          editHref={ROUTES.GROUPS_EDIT(initialGroupProp?.id as number)}
           onSave={handleAction}
         />
       )}

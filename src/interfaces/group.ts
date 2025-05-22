@@ -15,6 +15,9 @@ export enum GroupFormMode {
 export interface GroupPublicLightingPoint extends DefaultPublicLightingPoint {
   group_id: number;
   abnormality_label: string;
+
+  // Para manipulação do objeto
+  original_group_id?: number | undefined;
 }
 
 export interface GroupListPoint {
