@@ -1,8 +1,8 @@
-import React, { startTransition, useCallback } from 'react';
+import React, { startTransition, useCallback, useMemo, useState } from 'react';
 import GroupForm from './group-form';
 
-import { Button } from '~/components/ui';
-import { CirclePlus } from 'lucide-react';
+import { Button, Input } from '~/components/ui';
+import { CirclePlus, XCircle } from 'lucide-react';
 import { ROUTES } from '~/configs/routes';
 import { useRouter } from 'next/navigation';
 import { GroupTreeView } from './group-tree-view';
@@ -11,10 +11,30 @@ import { useGroupList } from '../contexts/group-list-context';
 import { useGroupDetail } from '../contexts/group-detail-context';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
+const filterGroups = (nodes: Group[], filterTerm: string): Group[] => {
+  if (!filterTerm.trim()) return nodes;
+
+  const lowerCaseFilter = filterTerm.toLowerCase();
+  return nodes.reduce((acc, group) => {
+    const isMatch = group.name.toLowerCase().includes(lowerCaseFilter);
+
+    const filteredSubGroups = group.sub_groups ? filterGroups(group.sub_groups, filterTerm) : [];
+
+    if (isMatch || filteredSubGroups.length > 0) {
+      acc.push({
+        ...group,
+        sub_groups: filteredSubGroups,
+      });
+    }
+    return acc;
+  }, [] as Group[]);
+};
+
 interface GroupPageComponentProps {
   type?: GroupFormMode;
   dataGroup?: Group;
 }
+
 export const GroupPageComponent = ({
   type = GroupFormMode.LIST,
   dataGroup,
@@ -24,6 +44,12 @@ export const GroupPageComponent = ({
   const { groups, version, refresh: refreshGroupList } = useGroupList();
   const { remove } = useGroupDetail();
   const { showError, showSuccess } = useMessageDialog();
+
+  const [filter, setFilter] = useState<string>('');
+
+  const filteredGroups = useMemo(() => {
+    return filterGroups(groups, filter);
+  }, [groups, filter]);
 
   const handleCreateRoot = useCallback(() => {
     router.push(ROUTES.GROUPS_NEW);
@@ -74,13 +100,32 @@ export const GroupPageComponent = ({
       {/* Lado Esquerdo: Árvore de Grupos */}
       <div className="md:col-span-5 lg:col-span-4">
         <div className="sticky top-0">
+          <div className="relative w-full my-2">
+            <Input
+              id="Filter group"
+              placeholder="Pesquisar grupo"
+              value={filter}
+              onChange={(e) => {
+                startTransition(() => {
+                  setFilter(e.target.value);
+                });
+              }}
+              className="pr-10"
+            />
+            {filter && (
+              <XCircle
+                className="absolute right-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400 hover:text-gray-600 cursor-pointer"
+                onClick={() => setFilter('')}
+              />
+            )}
+          </div>
           <Button type="button" className="w-full mb-4" onClick={handleCreateRoot}>
             <CirclePlus className="mr-2 h-5 w-5" /> Novo Grupo Raiz
           </Button>
 
           <GroupTreeView
             key={`tree-${version}`}
-            groups={groups}
+            groups={filteredGroups}
             version={version}
             onAddChild={handleAddChild}
             onEdit={handleEdit}
