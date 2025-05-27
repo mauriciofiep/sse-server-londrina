@@ -120,7 +120,6 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
   ];
 
   const handleAddPoints = (features: GeoJsonFeature[]) => {
-    console.log('o que chega?', features);
     const newPoints: GroupListPoint[] = features
       .filter(
         (feature) =>

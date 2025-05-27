@@ -55,7 +55,8 @@ export default function GroupMap({
             const pointProps = feature.properties as FeatureProperties;
             pointProps.isCurrentGroupMember = false;
             pointProps.isMemberOfCurrentGroupSubgroup = false;
-            pointProps.belongsToUnrelatedGroup = false;
+            pointProps.belongsToUnrelatedGroup =
+              type === GroupFormMode.LIST ? false : pointProps.group ? true : false;
             pointProps.hasNoGroup =
               feature.properties.group === null || feature.properties.group === undefined;
           }
@@ -76,8 +77,6 @@ export default function GroupMap({
         }
       });
     }
-
-    // console.log('??', listedPointsMap, group.public_lighting_points);
 
     for (const layerName in newGeoJsonData) {
       const featureCollection = newGeoJsonData[layerName];
@@ -114,9 +113,8 @@ export default function GroupMap({
       });
     }
 
-    // console.log('o que esta sendo editado no geojson?', newGeoJsonData);
     setProcessedGeoJsonData(newGeoJsonData);
-  }, [initialGeoJsonData, group]);
+  }, [initialGeoJsonData, group, type]);
 
   const createPopupContent = (props: FeatureProperties) => {
     let popupContent = ``;
@@ -188,7 +186,20 @@ export default function GroupMap({
     [paneReady],
   );
 
-  const handlePolygonSelection = useCallback(
+  const handlePolygonDeleted = useCallback(
+    (deletedFeatures: GeoJSONTypes.Feature<GeoJSONTypes.Point, FeatureProperties>[]) => {
+      if (!onRemovePointFromGroup) return;
+
+      deletedFeatures.forEach((feature) => {
+        if (feature.properties && feature.properties.point_id !== undefined) {
+          onRemovePointFromGroup(feature.properties.point_id as number);
+        }
+      });
+    },
+    [onRemovePointFromGroup],
+  );
+
+  const handlePolygonSelected = useCallback(
     (selectedFeatures: GeoJSONTypes.Feature<GeoJSONTypes.Point, FeatureProperties>[]) => {
       if (!onAddPointsToGroup) return;
 
@@ -241,8 +252,9 @@ export default function GroupMap({
         center={initialCenter}
         zoom={13}
         minHeight="500px"
-        enablePolygonSelection={type === GroupFormMode.EDIT}
-        onPolygonSelect={handlePolygonSelection}
+        enablePolygonSelection={type === GroupFormMode.EDIT || type === GroupFormMode.CREATE}
+        onPolygonSelected={handlePolygonSelected}
+        onPolygonDeleted={handlePolygonDeleted}
       >
         <CreatePane onReady={handlePaneReady} />
       </GeoJsonMap>
