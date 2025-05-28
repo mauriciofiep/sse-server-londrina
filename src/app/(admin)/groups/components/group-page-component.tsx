@@ -98,7 +98,7 @@ export const GroupPageComponent = ({
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4">
       {/* Lado Esquerdo: Árvore de Grupos */}
-      <div className="md:col-span-5 lg:col-span-4">
+      <div className="md:col-span-5 lg:col-span-4 2xl:col-span-3">
         <div className="sticky top-0">
           <div className="relative w-full my-2">
             <Input
@@ -134,7 +134,7 @@ export const GroupPageComponent = ({
           />
         </div>
       </div>
-      <div className="md:col-span-7 lg:col-span-8">
+      <div className="md:col-span-7 lg:col-span-8 2xl:col-span-9">
         <GroupForm type={type} group={dataGroup} />
       </div>
     </div>

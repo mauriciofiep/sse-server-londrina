@@ -8,7 +8,7 @@ interface FormAndMapContainerProps {
 export function FormAndMapContainer({ children, type }: FormAndMapContainerProps) {
   return (
     <div
-      className={`col-span-12 ${type !== GroupFormMode.LIST ? 'xl:col-span-8' : ''} space-y-4`}
+      className={`col-span-12 ${type !== GroupFormMode.LIST ? 'xl:col-span-9' : ''} space-y-4`}
       style={{ zIndex: 1 }}
     >
       {children}

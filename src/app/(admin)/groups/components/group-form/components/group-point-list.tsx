@@ -10,9 +10,9 @@ interface GroupPointsListProps {
 export function GroupPointsList({ points, columns, mode }: GroupPointsListProps) {
   if (mode === GroupFormMode.LIST) return;
   return (
-    <div className="col-span-12 xl:col-span-4">
-      <div className="bg-card rounded-lg border py-1 h-full">
-        <div className="h-[calc(300px+6rem)] overflow-y-auto">
+    <div className="col-span-12 xl:col-span-3">
+      <div className="bg-card rounded-lg border h-full flex flex-col">
+        <div className="flex-1 overflow-y-auto max-h-[calc(300px+21rem)]">
           <DataTable<GroupListPoint>
             columns={columns}
             data={points}
