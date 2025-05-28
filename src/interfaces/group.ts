@@ -22,7 +22,7 @@ export interface GroupPublicLightingPoint extends DefaultPublicLightingPoint {
 
 export interface GroupListPoint {
   id: number;
-  tag: number | string;
+  tag: number;
 }
 
 export interface Group {

@@ -6,8 +6,8 @@ export interface FeatureProperties {
 
   // ponto
   point_id?: number;
-  tag: string | number;
-  point_type?: number;
+  tag: number;
+  point_type?: string;
   luminaire_model_color?: string;
   group?: number;
 
