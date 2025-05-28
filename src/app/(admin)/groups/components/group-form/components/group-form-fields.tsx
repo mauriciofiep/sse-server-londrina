@@ -24,7 +24,10 @@ interface GroupFormFieldsProps {
   control: Control<GroupFormData>;
   operatingModes: OperationMode[];
   telemanagements: Telemanagement[];
-  onValueChange: (field: keyof GroupFormData, value: unknown) => void;
+  onValueChange: <TField extends keyof GroupFormData>(
+    field: TField,
+    value: GroupFormData[TField],
+  ) => void;
   mode: GroupFormMode;
 }
 

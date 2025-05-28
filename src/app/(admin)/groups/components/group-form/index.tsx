@@ -68,7 +68,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
     mode: 'onChange',
     defaultValues: {
       name: '',
-      group_id: '',
+      group_id: undefined,
       operating_mode: undefined,
       telemanagement_parameter: undefined,
       public_lighting_points: [],
@@ -175,7 +175,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
 
     reset({
       name: initialGroupProp?.name ?? '',
-      group_id: initialGroupProp?.group_id ?? '',
+      group_id: initialGroupProp?.group_id ?? undefined,
       operating_mode: initialGroupProp.operating_mode
         ? typeof initialGroupProp.operating_mode === 'object'
           ? initialGroupProp.operating_mode.id

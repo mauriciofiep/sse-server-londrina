@@ -102,7 +102,7 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
 
   const save = useCallback(
     async (data: GroupFormData) => {
-      if (!data && group) {
+      if (!data) {
         setError('Nenhum dado de grupo para salvar.');
         showError('Erro', ['Nenhum dado de grupo para salvar.']);
         return { success: false, error: 'Nenhum dado para salvar' };

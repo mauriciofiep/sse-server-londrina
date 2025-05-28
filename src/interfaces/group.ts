@@ -26,9 +26,9 @@ export interface GroupListPoint {
 }
 
 export interface Group {
-  id: string | number;
+  id: number;
   name: string;
-  group_id: string | number | null;
+  group_id: number | null;
   sub_groups: Group[];
   operating_mode?: OperationMode | number | undefined;
   telemanagement_parameter?: Telemanagement | number | undefined;

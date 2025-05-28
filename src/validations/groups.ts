@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const groupFormSchema = z.object({
   id: z.union([z.string(), z.number()]).optional(),
   name: z.string().min(1, 'Nome é obrigatório'),
-  group_id: z.union([z.string(), z.number(), z.null()]).optional(),
+  group_id: z.number().nullable().optional(),
   operating_mode: z.number({
     required_error: 'Modo de operação é obrigatório',
   }),
