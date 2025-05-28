@@ -317,4 +317,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'view_occurrences',
     protected: true,
   },
+  [ROUTES.PUBLIC_LIGHTING_POINTS]: {
+    path: ROUTES.PUBLIC_LIGHTING_POINTS,
+    label: 'Pontos IP',
+    parent: ROUTES.HOME,
+    permission: 'list_ip_point',
+    protected: true,
+  },
+  [ROUTES.PUBLIC_LIGHTING_POINTS_IMPORT]: {
+    path: ROUTES.PUBLIC_LIGHTING_POINTS_IMPORT,
+    label: 'Importa Pontos de iluminação',
+    parent: ROUTES.PUBLIC_LIGHTING_POINTS,
+    permission: 'Import_ippoint_exati',
+    protected: true,
+  },
 };

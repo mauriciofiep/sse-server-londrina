@@ -28,6 +28,8 @@ export type StaticRoutes = {
   OPERATION_MODES_TEMPORARY_NEW: string;
   ALERTS: string;
   OCCURRENCES: string;
+  PUBLIC_LIGHTING_POINTS: string;
+  PUBLIC_LIGHTING_POINTS_IMPORT: string;
 };
 
 export type DynamicRoutes = {
@@ -85,6 +87,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   OPERATION_MODES_TEMPORARY_NEW: '/operation-modes/temporary/new',
   ALERTS: '/alerts',
   OCCURRENCES: '/occurrences',
+  PUBLIC_LIGHTING_POINTS: '/public-lighting-points',
+  PUBLIC_LIGHTING_POINTS_IMPORT: '/public-lighting-points/import',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>

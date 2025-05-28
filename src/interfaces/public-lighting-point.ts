@@ -1,3 +1,5 @@
+import { DefaultFiltersProps } from './default-filters-props';
+
 export interface DefaultPublicLightingPoint {
   id: number;
   city?: string;
@@ -18,4 +20,8 @@ export interface DefaultPublicLightingPoint {
   selected?: boolean;
   abnormality?: boolean;
   status: number;
+}
+
+export interface LightingPointFilters extends DefaultFiltersProps {
+  search?: string;
 }
