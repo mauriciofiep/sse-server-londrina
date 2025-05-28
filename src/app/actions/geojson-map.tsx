@@ -14,7 +14,6 @@ export async function getGeoJsonDataAction(
 
   const result = await api<GeoJsonCollections>(`${BASE_ROUTE}?${query.toString()}`, {
     method: 'GET',
-    rawResponse: true,
     headers: {
       Accept: 'application/json',
     },

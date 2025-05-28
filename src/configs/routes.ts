@@ -28,6 +28,8 @@ export type StaticRoutes = {
   OPERATION_MODES_TEMPORARY_NEW: string;
   ALERTS: string;
   OCCURRENCES: string;
+  GROUPS: string;
+  GROUPS_NEW: string;
 };
 
 export type DynamicRoutes = {
@@ -54,6 +56,9 @@ export type DynamicRoutes = {
   PARAMETERS_TELEMANAGEMENT_SHOW: (id: number | string) => string;
   ALERTS_SHOW: (id: number | string) => string;
   OCCURRENCES_SHOW: (id: number | string) => string;
+  GROUPS_NEW_SUBGROUP: (id: number | string) => string;
+  GROUPS_EDIT: (id: number | string) => string;
+  GROUPS_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -85,6 +90,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   OPERATION_MODES_TEMPORARY_NEW: '/operation-modes/temporary/new',
   ALERTS: '/alerts',
   OCCURRENCES: '/occurrences',
+  GROUPS: '/groups',
+  GROUPS_NEW: '/groups/new',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -118,4 +125,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
     `/parameters/telemanagement/${encodeURIComponent(id)}`,
   ALERTS_SHOW: (id: number | string) => `/alerts/${encodeURIComponent(id)}`,
   OCCURRENCES_SHOW: (id: number | string) => `/occurrences/${encodeURIComponent(id)}`,
+  GROUPS_NEW_SUBGROUP: (id: number | string) => `/groups/new/${encodeURIComponent(id)}`,
+  GROUPS_EDIT: (id: number | string) => `/groups/${encodeURIComponent(id)}/edit`,
+  GROUPS_SHOW: (id: number | string) => `/groups/${encodeURIComponent(id)}`,
 };
