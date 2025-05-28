@@ -9,7 +9,7 @@ import { useGroupDetail } from '../contexts/group-detail-context';
 import { GroupPageComponent } from '../components/group-page-component';
 
 const GroupNewPage = () => {
-  const { initializeGroup } = useGroupDetail();
+  const { group, initializeGroup } = useGroupDetail();
 
   useEffect(() => {
     initializeGroup({});
@@ -17,7 +17,7 @@ const GroupNewPage = () => {
 
   return (
     <PageLayout routeKey={ROUTES.GROUPS} title="Cadastrar Grupo">
-      <GroupPageComponent type={GroupFormMode.CREATE} />
+      <GroupPageComponent type={GroupFormMode.CREATE} dataGroup={group!} />
     </PageLayout>
   );
 };

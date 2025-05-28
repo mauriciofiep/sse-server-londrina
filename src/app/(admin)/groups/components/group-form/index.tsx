@@ -114,7 +114,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
   const columns: Column<GroupListPoint>[] = [
     {
       key: 'tag',
-      header: 'Etiquetas dos pontos IP',
+      header: 'Pontos IP',
       render: (item) => item.tag,
     },
   ];

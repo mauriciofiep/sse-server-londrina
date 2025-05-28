@@ -42,7 +42,7 @@ export const GroupDetailProvider = ({ children }: { children: ReactNode }) => {
 
   const getEmptyGroup = useCallback(
     (overrides: Partial<Group> = {}): Group => ({
-      id: '',
+      id: -1,
       name: '',
       group_id: null,
       sub_groups: [],

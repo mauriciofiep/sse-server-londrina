@@ -225,7 +225,7 @@ export default function GroupMap({
     feature: GeoJSONTypes.Feature<GeoJSONTypes.Geometry, FeatureProperties>,
     layer: L.Layer,
   ) => {
-    if (type !== GroupFormMode.EDIT) return;
+    if (type !== GroupFormMode.EDIT && type !== GroupFormMode.CREATE) return;
 
     const props = feature.properties;
     if (!props || props.point_id === undefined) return;
