@@ -10,7 +10,7 @@ export interface DefaultPublicLightingPoint {
   observation?: string;
   tag: number;
   point_type: string;
-  is_risk_area_for_wining_theft: boolean;
+  is_risk_area_for_wiring_theft: boolean;
   consumer_unit_code?: number;
   photo_lighting_point?: string;
   latitude: string;
@@ -22,6 +22,17 @@ export interface DefaultPublicLightingPoint {
   status: number;
 }
 
+export interface LightingPoint extends DefaultPublicLightingPoint {
+  group_id: number | null;
+  abnormality_label: string | null;
+  group: unknown | null;
+}
+
 export interface LightingPointFilters extends DefaultFiltersProps {
+  tag?: string;
   search?: string;
+  group_id?: string;
+  point_type?: string;
+  type_luminaire?: string;
+  region?: string;
 }

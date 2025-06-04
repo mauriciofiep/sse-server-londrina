@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState, useTransition } from 'react';
 import PageLayout from '~/components/layout/PageLayout';
 
 import { Eye, FileUp, Pencil } from 'lucide-react';
@@ -8,65 +8,53 @@ import { ROUTES } from '~/configs/routes';
 import { LinkAction, LinkButton } from '~/components/actions';
 import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 import { Pagination } from '~/components/Pagination';
-import {
-  DefaultPublicLightingPoint,
-  LightingPointFilters,
-} from '~/interfaces/public-lighting-point';
+import { LightingPoint, LightingPointFilters } from '~/interfaces/public-lighting-point';
 import { Column, DataTable } from '~/components/DataTable';
+import { listLightingPointAction } from '~/app/actions/public-lighting-points';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 
 export default function PublicPointPage() {
-  const [filters, setFilters] = useState<LightingPointFilters>({});
+  const { showError } = useMessageDialog();
+
+  const [filters, setFilters] = useState<LightingPointFilters>({ per_page: 10 });
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
 
-  const columns: Column<DefaultPublicLightingPoint>[] = [
+  const [LightingPoints, setLightingPoints] = useState<LightingPoint[]>([]);
+
+  const [isPending, startTransition] = useTransition();
+
+  const columns: Column<LightingPoint>[] = [
     {
-      key: 'type',
+      key: 'point_type',
       header: 'Tipo',
-      render: (item) => {
-        console.log(item);
-        return 'Ornamento';
-      },
+      render: (item) => item.point_type,
     },
     {
       key: 'observation',
       header: 'Observação',
-      render: (item) => {
-        console.log(item);
-        return 'Atenção 1';
-      },
+      render: (item) => item.observation ?? '-',
     },
     {
       key: 'tag',
       header: 'Etiqueta',
-      render: (item) => {
-        console.log(item);
-        return '010000';
-      },
+      render: (item) => item.tag,
     },
     {
       key: 'address',
       header: 'Endereço',
-      render: (item) => {
-        console.log(item);
-        return 'Avenida 123, centro';
-      },
+      render: (item) => getPublicLightingPointAddress(item),
     },
     {
       key: 'region',
       header: 'Regição',
-      render: (item) => {
-        console.log(item);
-        return 'leste';
-      },
+      render: (item) => item.region ?? '-',
     },
     {
       key: 'group',
       header: 'Grupo',
-      render: (item) => {
-        console.log(item);
-        return 'Grupo 1';
-      },
+      render: (item) => item.group?.id ?? '-',
     },
     {
       key: 'operacoes',
@@ -91,6 +79,28 @@ export default function PublicPointPage() {
       className: 'text-center',
     },
   ];
+
+  useEffect(() => {
+    startTransition(async () => {
+      try {
+        // Limpa o valor do MAC antes de enviar para a API
+        const response = await listLightingPointAction(filters);
+        if (response.success) {
+          setMeta(response.meta ?? null);
+          setLinks(response.links ?? null);
+          setLightingPoints(response.data ?? []);
+        } else {
+          showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
+          return;
+        }
+      } catch (error) {
+        console.error(error);
+        // showError('Erro', ['Erro interno ao buscar componentes.']);
+        return;
+      }
+    });
+  }, [filters, showError]);
+
   return (
     <PageLayout
       routeKey={ROUTES.PUBLIC_LIGHTING_POINTS}
@@ -133,53 +143,10 @@ export default function PublicPointPage() {
         </CardFilters> */}
 
         <div className="flex-1 overflow-auto">
-          <DataTable<DefaultPublicLightingPoint>
+          <DataTable<LightingPoint>
             columns={columns}
-            data={[
-              {
-                id: 1,
-                city: 'São Paulo',
-                state: 'SP',
-                public_place: 'Rua das Flores',
-                number: 123,
-                neighborhood: 'Centro',
-                observation: 'Próximo ao mercado',
-                tag: 1001,
-                point_type: 'Poste',
-                is_risk_area_for_wining_theft: true,
-                consumer_unit_code: 567890,
-                photo_lighting_point: 'https://example.com/photo1.jpg',
-                latitude: '-23.550520',
-                longitude: '-46.633308',
-                region: 'Sudeste',
-                postal_code: 22021001,
-                selected: true,
-                abnormality: false,
-                status: 1,
-              },
-              {
-                id: 2,
-                city: 'Rio de Janeiro',
-                state: 'RJ',
-                public_place: 'Avenida Atlântica',
-                number: 456,
-                neighborhood: 'Copacabana',
-                observation: 'Em frente ao hotel',
-                tag: 1002,
-                point_type: 'Poste Decorativo',
-                is_risk_area_for_wining_theft: false,
-                consumer_unit_code: 987654,
-                photo_lighting_point: 'https://example.com/photo2.jpg',
-                latitude: '-22.971964',
-                longitude: '-43.182230',
-                region: 'Sudeste',
-                postal_code: 22021001,
-                selected: false,
-                abnormality: true,
-                status: 2,
-              },
-            ]}
-            // loading={isPending}
+            data={LightingPoints}
+            loading={isPending}
             noDataMessage="Nenhum modo de operação padrão encontrado."
             maxHeight="100%"
           />
