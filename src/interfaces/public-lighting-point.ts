@@ -1,4 +1,5 @@
 import { DefaultFiltersProps } from './default-filters-props';
+import { Group } from './group';
 
 export interface DefaultPublicLightingPoint {
   id: number;
@@ -22,10 +23,20 @@ export interface DefaultPublicLightingPoint {
   status: number;
 }
 
+export type LightingPointGroup = Omit<
+  Group,
+  'sub_groups' | 'operating_mode' | 'telemanagement_parameter' | 'public_lighting_points'
+> & {
+  operating_mode_id: number | null;
+  telemanagement_parameter_id: number | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export interface LightingPoint extends DefaultPublicLightingPoint {
   group_id: number | null;
   abnormality_label: string | null;
-  group: unknown | null;
+  group: LightingPointGroup | null;
 }
 
 export interface LightingPointFilters extends DefaultFiltersProps {

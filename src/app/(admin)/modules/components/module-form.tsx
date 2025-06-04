@@ -47,7 +47,6 @@ export const ModuleForm = ({ module, schema, readOnly = false }: ModuleFormProps
 
   useEffect(() => {
     if (module) {
-      console.log('chegou modulo? ', module);
       form.reset({ ...module, mac: formatMacAddress(module.mac) });
 
       if (module.public_lighting_points) {
@@ -73,7 +72,6 @@ export const ModuleForm = ({ module, schema, readOnly = false }: ModuleFormProps
       let result = null;
 
       let successMessage = '';
-      console.log('Salvando', values);
       if (module) {
         result = await updateModuleAction(module.id!, values);
         successMessage = `Modulo foi atualizada com sucesso!`;

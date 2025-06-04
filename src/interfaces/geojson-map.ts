@@ -1,31 +1,45 @@
 import * as GeoJSONTypes from 'geojson';
 import { DefaultFiltersProps } from './default-filters-props';
 
-interface MyFeatureProperties {
-  layer: string; // Tipo de dado (Alertas, ocorrencias, pontos e etc)
+export interface FeatureProperties {
+  layer?: 'point' | 'occurrence' | 'alert' | 'anomaly';
 
   // ponto
-  tag: string; // Tag do ponto
-  luminaire_model_color?: string; // cor do modelo da luminária
-  point_type?: number; // Tipo do ponto viario, ornamental ou comando
-  point_id?: number; // Id do ponto
+  point_id?: number;
+  tag: number;
+  point_type?: string;
+  luminaire_model_color?: string;
+  group?: number;
 
   // Alerta
-  alert_id?: number; // Id do alerta
+  alert_id?: number;
 
   // Ocorrencia
-  occurrence_id?: number; // Id da ocorrencia
-  occurrence_type?: number; // Tipo de ocorrencia acesa durante o dia ou apagada durante a noite
+  occurrence_id?: number;
+  occurrence_type?: number;
 
   // anormalidade
-  anomaly_id?: number; // Id da anormalidade
-  abnormality?: number; // Tipo da anormalidade (sem anergia ou fenomeno natural)
+  anomaly_id?: number;
+  abnormality?: number;
+
+  // Propriedades adicionadas para o destaque no GroupMap
+  isCurrentGroupMember?: boolean; // se true é do grupo visualizado
+  isMemberOfCurrentGroupSubgroup?: boolean; // se true pertence a um subgroup do grupo atual
+  belongsToUnrelatedGroup?: boolean; // se true pertence a um grupo não relacionado
+  hasNoGroup?: boolean; // não pertence a um grupo
 }
 
 export type GeoJsonCollections = Record<
   string,
-  GeoJSONTypes.FeatureCollection<GeoJSONTypes.Point, MyFeatureProperties>
+  GeoJSONTypes.FeatureCollection<GeoJSONTypes.Point, FeatureProperties>
 >;
+
+export interface GeoJsonFeature
+  extends GeoJSONTypes.Feature<GeoJSONTypes.Point, FeatureProperties> {
+  type: 'Feature';
+  geometry: GeoJSONTypes.Point;
+  properties: FeatureProperties;
+}
 
 export interface GeoJsonMapFiltersProps extends DefaultFiltersProps {
   include?: Array<'points' | 'occurrences' | 'alerts' | 'anomalies'>;
