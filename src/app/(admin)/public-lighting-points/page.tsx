@@ -2,8 +2,8 @@
 import React, { useEffect, useState, useTransition } from 'react';
 import PageLayout from '~/components/layout/PageLayout';
 
-import { Eye, FileUp, Pencil } from 'lucide-react';
-import { Card } from '~/components/ui';
+import { Eye, FileUp, MapIcon, Pencil, Zap } from 'lucide-react';
+import { Card, Input } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
 import { LinkAction, LinkButton } from '~/components/actions';
 import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
@@ -13,6 +13,17 @@ import { Column, DataTable } from '~/components/DataTable';
 import { listLightingPointAction } from '~/app/actions/public-lighting-points';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { CardFilters } from '~/components/layout/card-filters';
+import { SelectFilter } from '~/components/SelectFilter';
+import { DefaultSelectOptions } from '~/interfaces/default-select-options';
+import { BadgeCase } from '~/components/badge';
+import { getGroupsAction } from '~/app/actions/group';
+import { buildSelectOptions } from '~/misc/build-select-options';
+import { Group } from '~/interfaces/group';
+import { listAction as listLuminairesAction } from '~/app/actions/luminaires';
+import { Luminaire } from '~/interfaces/luminaires';
+import { TbCloudSearch } from 'react-icons/tb';
+import Modal from '~/components/Modal';
 
 export default function PublicPointPage() {
   const { showError } = useMessageDialog();
@@ -20,8 +31,33 @@ export default function PublicPointPage() {
   const [filters, setFilters] = useState<LightingPointFilters>({ per_page: 10 });
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
+  const [showMap, setShowMap] = useState<boolean>(false);
+  const [selectedPoint, setSelectedPoint] = useState<LightingPoint | null>(null);
 
   const [LightingPoints, setLightingPoints] = useState<LightingPoint[]>([]);
+  const [groupOptions, setGroupOptions] = useState<DefaultSelectOptions[]>([
+    { label: 'Todos', value: '0' },
+  ]);
+  const pointTypeOptions: DefaultSelectOptions[] = [
+    { label: 'Todos', value: '0' },
+    { label: 'Viario', value: 'V' },
+    { label: 'Ornamental', value: 'O' },
+    { label: 'Comando', value: 'C' },
+    { label: 'Generico', value: 'G' },
+  ];
+
+  const [luminaireTypeOptions, setLuminaireTypeOptions] = useState<DefaultSelectOptions[]>([
+    { label: 'Todos', value: '0' },
+  ]);
+  const regionOptions: DefaultSelectOptions[] = [
+    { label: 'Todos', value: '0' },
+    { label: 'Leste', value: 'L' },
+    { label: 'Oeste', value: 'O' },
+    { label: 'Norte', value: 'N' },
+    { label: 'Sul', value: 'S' },
+    { label: 'Central', value: 'C' },
+    { label: 'Distritos', value: 'D' },
+  ];
 
   const [isPending, startTransition] = useTransition();
 
@@ -29,7 +65,20 @@ export default function PublicPointPage() {
     {
       key: 'point_type',
       header: 'Tipo',
-      render: (item) => item.point_type,
+      render: (item) => {
+        return (
+          <BadgeCase
+            value={item.point_type}
+            cases={{
+              V: { label: 'Viário', variant: 'light' },
+              O: { label: 'Ornamental', variant: 'light' },
+              C: { label: 'Comando', variant: 'light' },
+              G: { label: 'Genérico', variant: 'light' },
+            }}
+            defaultCase={{ label: '-', variant: 'light' }}
+          />
+        );
+      },
     },
     {
       key: 'observation',
@@ -44,6 +93,7 @@ export default function PublicPointPage() {
     {
       key: 'address',
       header: 'Endereço',
+      width: 'min-w-[250px]',
       render: (item) => getPublicLightingPointAddress(item),
     },
     {
@@ -54,7 +104,8 @@ export default function PublicPointPage() {
     {
       key: 'group',
       header: 'Grupo',
-      render: (item) => item.group?.id ?? '-',
+      className: 'text-nowrap',
+      render: (item) => <span className="text-nowrap">{item.group?.name ?? '-'}</span>,
     },
     {
       key: 'operacoes',
@@ -62,9 +113,9 @@ export default function PublicPointPage() {
       width: 'w-[90px]',
       render: (item) => (
         <div className="text-center">
-          <div className="inline-flex items-center space-x-2">
+          <div className="inline-flex items-center gap-3">
             <LinkAction
-              href={ROUTES.OPERATION_MODES_TEMPORARY_SHOW(item.id)}
+              href={ROUTES.PUBLIC_LIGHTING_POINTS_SHOW(item.id)}
               permission="view_management_module"
               icon={<Eye className="cursor-pointer" />}
             />
@@ -72,6 +123,28 @@ export default function PublicPointPage() {
               href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
               permission="edit_management_module"
               icon={<Pencil className="cursor-pointer" />}
+            />
+
+            <button
+              className="inline-flex items-center text-gray-600 hover:text-gray-800"
+              onClick={() => {
+                setSelectedPoint(item);
+                setShowMap(true);
+              }}
+            >
+              <MapIcon className="cursor-pointer w-5 h-5" />
+            </button>
+
+            <LinkAction
+              href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
+              permission="edit_management_module"
+              icon={<TbCloudSearch className="cursor-pointer w-6 h-6" />}
+            />
+
+            <LinkAction
+              href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
+              permission="edit_management_module"
+              icon={<Zap className="cursor-pointer" />}
             />
           </div>
         </div>
@@ -83,19 +156,48 @@ export default function PublicPointPage() {
   useEffect(() => {
     startTransition(async () => {
       try {
-        // Limpa o valor do MAC antes de enviar para a API
-        const response = await listLightingPointAction(filters);
-        if (response.success) {
-          setMeta(response.meta ?? null);
-          setLinks(response.links ?? null);
-          setLightingPoints(response.data ?? []);
-        } else {
-          showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
-          return;
+        const [lightingPointRes, groupRes, luminaireRes] = await Promise.all([
+          listLightingPointAction(filters),
+          getGroupsAction({ per_page: 1000 }),
+          listLuminairesAction({ per_page: 1000 }),
+        ]);
+        const errors = [
+          [!lightingPointRes.success, lightingPointRes.error],
+          [!groupRes.success, groupRes.error],
+          [!luminaireRes.success, luminaireRes.error],
+        ].filter(([hasError]) => hasError);
+
+        if (errors.length > 0) {
+          throw new Error(errors.map(([, e]) => e).join(' | '));
         }
+
+        setMeta(lightingPointRes.meta);
+        setLinks(lightingPointRes.links);
+        setLightingPoints(lightingPointRes?.data ?? []);
+        setGroupOptions(
+          buildSelectOptions<Group>({
+            items: groupRes?.data ?? [],
+            valueKey: 'id',
+            labelKey: 'name',
+            defaultValue: '0',
+            defaultLabel: 'todos',
+            childrenKey: 'sub_groups',
+          }),
+        );
+        setLuminaireTypeOptions(
+          buildSelectOptions<Luminaire>({
+            items: luminaireRes?.data ?? [],
+            valueKey: 'id',
+            labelKey: 'model',
+            defaultValue: '0',
+            defaultLabel: 'todos',
+          }),
+        );
+
+        console.log(selectedPoint);
       } catch (error) {
         console.error(error);
-        // showError('Erro', ['Erro interno ao buscar componentes.']);
+        showError('Erro', ['Erro interno ao buscar componentes.']);
         return;
       }
     });
@@ -117,40 +219,108 @@ export default function PublicPointPage() {
       {/* Card que envolve filtros, tabela e paginação */}
       <Card className="component-card">
         {/* Filtros */}
-        {/* <CardFilters>
-          <div className="flex-1">
-            <label className="block text-sm font-medium mb-1" htmlFor="searchDescription">
+        <CardFilters breakpoint="md">
+          {/* Filtro descrição */}
+          <div className="flex-1 min-w-[200px] sm:min-w-[250px]">
+            <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="search">
               Pesquisar Descrição
             </label>
             <Input
-              id="searchDescription"
-              placeholder="Pesquisar Descrição"
-              value={description}
+              id="search"
+              placeholder="Etiqueta ou endereço"
+              value={filters?.search}
               onChange={(e) => {
-                setDescription(e.target.value);
-                setPage(1);
+                setFilters((prev) => ({
+                  ...prev,
+                  search: e.target.value,
+                  page: 1,
+                }));
               }}
+              className="w-full"
+            />
+          </div>
+          <div className="w-full lg:w-auto lg:min-w-[200px]">
+            {/* Filtro de Grupo */}
+            <SelectFilter
+              label="Grupo"
+              value={filters?.group_id ?? ''}
+              onChange={(val) => {
+                setFilters((prev) => ({
+                  ...prev,
+                  group_id: val,
+                  page: 1,
+                }));
+              }}
+              options={groupOptions}
+              defaultValue="0"
+              responsive
             />
           </div>
 
-          <SelectFilter
-            value={status}
-            onChange={(val) => {
-              setStatus(val);
-              setPage(1);
-            }}
-          />
-        </CardFilters> */}
+          <div className="flex flex-col md:flex-row gap-4 w-full lg:flex-grow ">
+            {/* Filtro de Tipo */}
+            <div className="w-full Dialogmd:flex-1 md:min-w-[180px]">
+              <SelectFilter
+                label="Tipo"
+                value={filters?.point_type ?? ''}
+                onChange={(val) => {
+                  setFilters((prev) => ({
+                    ...prev,
+                    point_type: val,
+                    page: 1,
+                  }));
+                }}
+                options={pointTypeOptions}
+                defaultValue="0"
+                responsive
+              />
+            </div>
 
-        <div className="flex-1 overflow-auto">
-          <DataTable<LightingPoint>
-            columns={columns}
-            data={LightingPoints}
-            loading={isPending}
-            noDataMessage="Nenhum modo de operação padrão encontrado."
-            maxHeight="100%"
-          />
-        </div>
+            {/* Filtro de Modelo */}
+            <div className="w-full md:flex-1 md:min-w-[180px]">
+              <SelectFilter
+                label="Modelo da luminária"
+                value={filters?.type_luminaire ?? ''}
+                onChange={(val) => {
+                  setFilters((prev) => ({
+                    ...prev,
+                    type_luminaire: val,
+                    page: 1,
+                  }));
+                }}
+                options={luminaireTypeOptions}
+                defaultValue="0"
+                responsive
+              />
+            </div>
+
+            {/* Filtro de Região */}
+            <div className="w-full md:flex-1 md:min-w-[180px]">
+              <SelectFilter
+                label="Região"
+                value={filters?.region ?? ''}
+                onChange={(val) => {
+                  setFilters((prev) => ({
+                    ...prev,
+                    region: val,
+                    page: 1,
+                  }));
+                }}
+                options={regionOptions}
+                defaultValue="0"
+                responsive
+              />
+            </div>
+          </div>
+        </CardFilters>
+
+        <DataTable<LightingPoint>
+          columns={columns}
+          data={LightingPoints}
+          loading={isPending}
+          noDataMessage="Nenhum ponto de iluminação pública encontrado."
+          maxHeight="100%"
+        />
 
         {/* Paginação sempre visível, fora do scroll */}
         {meta && links && (
@@ -176,6 +346,9 @@ export default function PublicPointPage() {
           </div>
         )}
       </Card>
+      <Modal open={showMap} title="Modal Title" size="xl" onClose={() => setShowMap(!showMap)}>
+        mapa aqui
+      </Modal>
     </PageLayout>
   );
 }

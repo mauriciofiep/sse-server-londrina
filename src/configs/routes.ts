@@ -61,6 +61,7 @@ export type DynamicRoutes = {
   GROUPS_NEW_SUBGROUP: (id: number | string) => string;
   GROUPS_EDIT: (id: number | string) => string;
   GROUPS_SHOW: (id: number | string) => string;
+  PUBLIC_LIGHTING_POINTS_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -132,4 +133,6 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   GROUPS_NEW_SUBGROUP: (id: number | string) => `/groups/new/${encodeURIComponent(id)}`,
   GROUPS_EDIT: (id: number | string) => `/groups/${encodeURIComponent(id)}/edit`,
   GROUPS_SHOW: (id: number | string) => `/groups/${encodeURIComponent(id)}`,
+  PUBLIC_LIGHTING_POINTS_SHOW: (id: number | string) =>
+    `/public-lighting-points/${encodeURIComponent(id)}`,
 };

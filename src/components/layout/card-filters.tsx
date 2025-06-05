@@ -1,5 +1,5 @@
 'use client';
-import React, { ReactNode, useCallback, useEffect, useState } from 'react';
+import React, { ReactNode, useCallback, useEffect, useId, useState } from 'react';
 import { Button } from '../ui';
 import { FaSliders } from 'react-icons/fa6';
 
@@ -23,6 +23,7 @@ const breakpoints: Record<string, number> = {
 
 export const CardFilters: React.FC<CardFiltersProps> = ({ children, breakpoint = 'sm' }) => {
   const [showFilters, setShowFilters] = useState<boolean>(false);
+  const filterContentId = useId();
 
   const handleResize = useCallback(() => {
     const minWidth = breakpoints[breakpoint] ?? 640;
@@ -47,12 +48,15 @@ export const CardFilters: React.FC<CardFiltersProps> = ({ children, breakpoint =
         className={breakpointClasses[breakpoint].hidden}
         variant="outlineGreen"
         onClick={() => setShowFilters(!showFilters)}
+        aria-expanded={showFilters}
+        aria-controls={filterContentId}
       >
         <FaSliders />
         <span>Filtrar dados</span>
       </Button>
 
       <div
+        id={filterContentId}
         className={`flex flex-col gap-4 p-2 ${breakpointClasses[breakpoint].flexRow}
         ${showFilters ? 'flex' : `hidden `} flex-wrap`}
       >
