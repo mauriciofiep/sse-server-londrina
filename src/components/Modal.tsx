@@ -13,8 +13,10 @@ interface ModalProps {
   title: string;
   description?: string;
   showCloseButton?: boolean;
+  showCloseButtonText?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   onClose: () => void;
+  footer?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -24,7 +26,9 @@ const Modal: React.FC<ModalProps> = ({
   description,
   onClose,
   showCloseButton = false,
+  showCloseButtonText = 'Fechar',
   size = 'md',
+  footer,
   children,
 }) => {
   const sizeClasses = {
@@ -42,9 +46,9 @@ const Modal: React.FC<ModalProps> = ({
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
         <div className="p-4">{children ? children : description}</div>
-        {showCloseButton && (
+        {(footer || showCloseButton) && (
           <DialogFooter>
-            <Button onClick={onClose}>Fechar</Button>
+            {footer || <Button onClick={onClose}>{showCloseButtonText}</Button>}
           </DialogFooter>
         )}
       </DialogContent>

@@ -1,10 +1,13 @@
-import { DefaultFiltersProps } from './default-filters-props';
+import { z } from 'zod';
 import { Group } from './group';
+import { DefaultFiltersProps } from './default-filters-props';
+import { LightingPointFormDataSchema } from '~/validations/public-lighting-point';
+import { City, State } from './state-city';
 
 export interface DefaultPublicLightingPoint {
   id: number;
-  city?: string;
-  state?: string;
+  city?: City;
+  state?: State;
   public_place?: string;
   number?: number;
   neighborhood?: string;
@@ -23,6 +26,16 @@ export interface DefaultPublicLightingPoint {
   status: number;
 }
 
+export interface ComponentsProps {
+  id?: number;
+  type: string;
+  model: string;
+  mac: string;
+  reuse: boolean;
+  monitored: string;
+  direction: string;
+}
+
 export type LightingPointGroup = Omit<
   Group,
   'sub_groups' | 'operating_mode' | 'telemanagement_parameter' | 'public_lighting_points'
@@ -37,13 +50,17 @@ export interface LightingPoint extends DefaultPublicLightingPoint {
   group_id: number | null;
   abnormality_label: string | null;
   group: LightingPointGroup | null;
+  is_super: boolean;
+  components?: { data: ComponentsProps[] };
 }
 
 export interface LightingPointFilters extends DefaultFiltersProps {
   tag?: string;
-  search?: string;
+  address?: string;
   group_id?: string;
   point_type?: string;
   type_luminaire?: string;
   region?: string;
 }
+
+export type LightingPointFormData = z.infer<typeof LightingPointFormDataSchema>;

@@ -60,6 +60,7 @@ interface BuildSelectOptionsParams<T> {
   defaultValue?: string;
   defaultLabel?: string;
   childrenKey?: keyof T;
+  includeDefaultOption?: boolean;
   _isRecursiveCall?: boolean;
 }
 export const buildSelectOptions = <T>({
@@ -69,11 +70,12 @@ export const buildSelectOptions = <T>({
   defaultValue = '0',
   defaultLabel = 'Todos',
   childrenKey,
+  includeDefaultOption = true,
   _isRecursiveCall = false,
 }: BuildSelectOptionsParams<T>): { value: string; label: string }[] => {
   const options: { value: string; label: string }[] = [];
 
-  if (!_isRecursiveCall) {
+  if (!_isRecursiveCall && includeDefaultOption) {
     options.push({ value: defaultValue, label: defaultLabel });
   }
 
@@ -94,6 +96,7 @@ export const buildSelectOptions = <T>({
           childrenKey,
           defaultValue,
           defaultLabel,
+          includeDefaultOption: false,
           _isRecursiveCall: true,
         });
         options.push(...subOptions);

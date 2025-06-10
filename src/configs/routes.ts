@@ -29,6 +29,7 @@ export type StaticRoutes = {
   ALERTS: string;
   OCCURRENCES: string;
   PUBLIC_LIGHTING_POINTS: string;
+  PUBLIC_LIGHTING_POINTS_NEW: string;
   PUBLIC_LIGHTING_POINTS_IMPORT: string;
   GROUPS: string;
   GROUPS_NEW: string;
@@ -62,6 +63,7 @@ export type DynamicRoutes = {
   GROUPS_EDIT: (id: number | string) => string;
   GROUPS_SHOW: (id: number | string) => string;
   PUBLIC_LIGHTING_POINTS_SHOW: (id: number | string) => string;
+  PUBLIC_LIGHTING_POINTS_EDIT: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -94,6 +96,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   ALERTS: '/alerts',
   OCCURRENCES: '/occurrences',
   PUBLIC_LIGHTING_POINTS: '/public-lighting-points',
+  PUBLIC_LIGHTING_POINTS_NEW: '/public-lighting-points/new',
   PUBLIC_LIGHTING_POINTS_IMPORT: '/public-lighting-points/import',
   GROUPS: '/groups',
   GROUPS_NEW: '/groups/new',
@@ -135,4 +138,6 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   GROUPS_SHOW: (id: number | string) => `/groups/${encodeURIComponent(id)}`,
   PUBLIC_LIGHTING_POINTS_SHOW: (id: number | string) =>
     `/public-lighting-points/${encodeURIComponent(id)}`,
+  PUBLIC_LIGHTING_POINTS_EDIT: (id: number | string) =>
+    `/public-lighting-points/${encodeURIComponent(id)}/edit`,
 };

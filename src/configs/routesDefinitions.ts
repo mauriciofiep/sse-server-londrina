@@ -324,11 +324,32 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'list_ip_point',
     protected: true,
   },
+  [ROUTES.PUBLIC_LIGHTING_POINTS_NEW]: {
+    path: ROUTES.PUBLIC_LIGHTING_POINTS,
+    label: 'Cadastrar Pontos IP',
+    parent: ROUTES.HOME,
+    permission: 'create_ip_point',
+    protected: true,
+  },
   [ROUTES.PUBLIC_LIGHTING_POINTS_IMPORT]: {
     path: ROUTES.PUBLIC_LIGHTING_POINTS_IMPORT,
     label: 'Importa Pontos de iluminação',
     parent: ROUTES.PUBLIC_LIGHTING_POINTS,
     permission: 'Import_ippoint_exati',
+    protected: true,
+  },
+  '/public-lighting-points/:id': {
+    path: '/public-lighting-points/:id',
+    label: 'Visualizar Ponto IP',
+    parent: ROUTES.PUBLIC_LIGHTING_POINTS,
+    permission: 'view_ip_point',
+    protected: true,
+  },
+  '/public-lighting-points/:id/edit': {
+    path: '/public-lighting-points/:id/edit',
+    label: 'Editar Ponto IP',
+    parent: ROUTES.PUBLIC_LIGHTING_POINTS,
+    permission: 'edit_ip_point',
     protected: true,
   },
   [ROUTES.GROUPS]: {
