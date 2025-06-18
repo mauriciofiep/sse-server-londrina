@@ -164,6 +164,7 @@ export default function Components({ components, isPending, readOnly }: Componen
   );
 
   const handleDelete = async (data: ComponentsProps) => {
+    if (!point?.id) return;
     showConfirmation(
       'Confirmar Exclusão',
       ['Você tem certeza que deseja excluir este item?'],
@@ -206,7 +207,7 @@ export default function Components({ components, isPending, readOnly }: Componen
 
   useEffect(() => {
     if (selectedComponent) {
-      form.reset({
+      const resetData: Partial<ComponentModalFormData> = {
         component_type: selectedComponent?.type,
         is_reuse: selectedComponent?.reuse,
         installation_date: selectedComponent?.installation_date,
@@ -225,7 +226,8 @@ export default function Components({ components, isPending, readOnly }: Componen
         gateway_id: Number(
           gatewayOptions.find((option) => option.label === selectedComponent?.mac)?.value,
         ),
-      });
+      };
+      form.reset(resetData);
     }
   }, [
     selectedComponent,
@@ -669,7 +671,7 @@ export default function Components({ components, isPending, readOnly }: Componen
           </form>
         </Form>
         <div>
-          {isComponentMapModalOpen && (
+          {point && isComponentMapModalOpen && (
             <Modal
               open={isComponentMapModalOpen}
               onClose={() => setIsComponentMapModalOpen(false)}
@@ -679,12 +681,12 @@ export default function Components({ components, isPending, readOnly }: Componen
               showCloseButtonText="Selecionar"
             >
               <MapPositionDirectionPicker
-                lat={parseFloat(point?.latitude!)}
-                lng={parseFloat(point?.longitude!)}
+                lat={parseFloat(point?.latitude)}
+                lng={parseFloat(point?.longitude)}
                 color={point?.representative_color ?? '#4c5046'}
                 direction={form.getValues('direction') as DirectionMap['label']}
                 onChange={({ direction }) => {
-                  form.setValue('direction', direction, {
+                  form.setValue('direction', direction as DirectionMap['label'], {
                     shouldValidate: true,
                     shouldTouch: true,
                   });
