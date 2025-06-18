@@ -42,10 +42,10 @@ const Modal: React.FC<ModalProps> = ({
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className={`${sizeClasses[size]} flex flex-col`}>
-        <DialogHeader className="p-4">
+        <DialogHeader className="p-1">
           <DialogTitle>{title}</DialogTitle>
         </DialogHeader>
-        <div className="p-4">{children ? children : description}</div>
+        <div className="p-1">{children ? children : description}</div>
         {(footer || showCloseButton) && (
           <DialogFooter>
             {footer || <Button onClick={onClose}>{showCloseButtonText}</Button>}

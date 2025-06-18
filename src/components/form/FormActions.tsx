@@ -9,6 +9,7 @@ interface FormActionsProps {
   backHref?: string;
   editHref?: string;
   // Caso precise de outros textos, rotas, etc. coloque mais props aqui
+  submitLabel?: string;
 }
 
 export function FormActions({
@@ -17,6 +18,7 @@ export function FormActions({
   cancelHref = '/',
   backHref = '/',
   editHref = '/',
+  submitLabel = 'Salvar',
 }: FormActionsProps) {
   return (
     <div className="flex justify-end space-x-4 mt-4">
@@ -40,7 +42,7 @@ export function FormActions({
             disabled={isPending}
           />
           <Button type="submit" disabled={isPending}>
-            Salvar
+            {submitLabel}
           </Button>
         </>
       )}

@@ -96,12 +96,12 @@ export default function PublicPointPage() {
           <div className="inline-flex items-center gap-3">
             <LinkAction
               href={ROUTES.PUBLIC_LIGHTING_POINTS_SHOW(item.id)}
-              permission="view_management_module"
+              permission="view_ip_point"
               icon={<Eye className="cursor-pointer" />}
             />
             <LinkAction
-              href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
-              permission="edit_management_module"
+              href={ROUTES.PUBLIC_LIGHTING_POINTS_EDIT(item.id)}
+              permission="edit_ip_point"
               icon={<Pencil className="cursor-pointer" />}
             />
 

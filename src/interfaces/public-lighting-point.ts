@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { Group } from './group';
 import { DefaultFiltersProps } from './default-filters-props';
-import { LightingPointFormDataSchema } from '~/validations/public-lighting-point';
+import {
+  componentModalSchema,
+  LightingPointFormDataSchema,
+} from '~/validations/public-lighting-point';
 import { City, State } from './state-city';
 
 export interface DefaultPublicLightingPoint {
@@ -26,14 +29,18 @@ export interface DefaultPublicLightingPoint {
   status: number;
 }
 
+type ComponentType = 'module' | 'gateway' | 'luminaire' | 'components';
+type directionProps = 'L' | 'O' | 'N' | 'S' | null;
 export interface ComponentsProps {
   id?: number;
-  type: string;
-  model: string;
+  type: ComponentType;
+  model: string | null;
   mac: string;
   reuse: boolean;
-  monitored: string;
-  direction: string;
+  monitored: string | null;
+  direction: directionProps;
+  installation_date: string | null;
+  pivot_id?: number;
 }
 
 export type LightingPointGroup = Omit<
@@ -52,6 +59,7 @@ export interface LightingPoint extends DefaultPublicLightingPoint {
   group: LightingPointGroup | null;
   is_super: boolean;
   components?: { data: ComponentsProps[] };
+  representative_color?: string;
 }
 
 export interface LightingPointFilters extends DefaultFiltersProps {
@@ -63,4 +71,17 @@ export interface LightingPointFilters extends DefaultFiltersProps {
   region?: string;
 }
 
+export type DirectionMap = { label: 'N' | 'L' | 'S' | 'O'; angle: number };
+
 export type LightingPointFormData = z.infer<typeof LightingPointFormDataSchema>;
+export type ComponentModalFormData = z.infer<typeof componentModalSchema>;
+export type ComponentModalRemoveFormData = {
+  component_type: ComponentType;
+  pivot_id: number;
+};
+
+export interface CustomError {
+  message: string;
+  errors: string[];
+  statusCode?: number;
+}

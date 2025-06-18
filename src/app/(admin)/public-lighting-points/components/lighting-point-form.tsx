@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import Modal from '~/components/Modal';
+import Components from './lighting-point-component';
 import Localization from './form-fields/localization';
 import Identification from './form-fields/identification';
 
@@ -10,17 +11,10 @@ import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { ROUTES } from '~/configs/routes';
 import { Group } from '~/interfaces/group';
-import {
-  ComponentsProps,
-  LightingPoint,
-  LightingPointFormData,
-} from '~/interfaces/public-lighting-point';
-import { BadgeCase } from '~/components/badge';
 import { getGroupsAction } from '~/app/actions/group';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { City, State } from '~/interfaces/state-city';
 import { Form, LoadingSpinner } from '~/components/ui';
-import { Column, DataTable } from '~/components/DataTable';
 import { FormActions } from '~/components/form/FormActions';
 import { listStatesOrCities } from '~/app/actions/states-cities';
 import { buildSelectOptions } from '~/misc/build-select-options';
@@ -28,26 +22,43 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { DefaultSelectOptions } from '~/interfaces/default-select-options';
 import { getAddressFromCoordinates } from '~/app/actions/geo-localization';
 import { basePointTypeOptions, baseRegionOptions } from '../helpers/select-options';
+import { LightingPoint, LightingPointFormData } from '~/interfaces/public-lighting-point';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
+import { useRouter } from 'next/navigation';
+import { saveLightingPoint } from '../helpers/helpers';
 
-const LocationMap = dynamic(() => import('./location-selector-point'), {
-  ssr: false,
-  loading: () => <LoadingSpinner />,
-});
+const MapPositionDirectionPicker = dynamic(
+  () => import('./form-components/map-position-direction-picker'),
+  {
+    ssr: false,
+    loading: () => <LoadingSpinner />,
+  },
+);
 
 interface LightingPointFormProps {
   point?: LightingPoint;
   schema: z.ZodSchema<unknown>;
   readOnly?: boolean;
+  isCreateForm?: boolean;
+}
+
+const DEFAULT_LAT = -23.3105;
+const DEFAULT_LNG = -51.1628;
+
+function parseOrDefault(value: string | undefined, defaultValue: number): number {
+  const parsed = parseFloat(value ?? '');
+  return isNaN(parsed) ? defaultValue : parsed;
 }
 
 export default function LightingPointForm({
   point,
   schema,
   readOnly = false,
+  isCreateForm = false,
 }: LightingPointFormProps) {
-  // const router = useRouter();
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const { showError, showSuccess, showConfirmation } = useMessageDialog();
+  const { showError, showSuccess } = useMessageDialog();
 
   const [cities, setCities] = useState<DefaultSelectOptions[]>([]);
   const [states, setStates] = useState<DefaultSelectOptions[]>([]);
@@ -86,104 +97,48 @@ export default function LightingPointForm({
     [form],
   );
 
-  async function onSubmit(values: LightingPointFormData) {
+  const onSubmit = async (values: LightingPointFormData) => {
     if (readOnly) {
       return;
     }
 
     startTransition(async () => {
-      console.log(values);
+      try {
+        // values.citie_id = values.city_id;
+        // values.selected = 0;
+        const response = await saveLightingPoint(point, values);
 
-      // let result = null;
-      // const successMessage = '';
-      // if (point.id !== 0) {
-      //   result = await updateTemporaryAction(point.id, values);
-      // } else {
-      //   result = await StoreTemporaryAction(values);
-      // }
+        if (!response.success) {
+          console.warn('Falha na resposta da API:', response);
 
-      // const msg = [] as string[];
+          if (response.errors) {
+            setFormErrorsFromApi(response.errors, form.setError);
+          }
 
-      // if (!result?.success) {
-      //   if (result.errors) {
-      //     setFormErrorsFromApi(result.errors, form.setError);
+          showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
+          return;
+        }
 
-      //     showError('Erro', [result.error || 'Ocorreu um erro desconhecido.']);
-      //   }
+        showSuccess('Sucesso', [response.message || 'Ponto de iluminação salvo com sucesso.']);
 
-      //   return;
-      // }
+        const id = response?.data?.id;
 
-      // msg.push(result?.message || successMessage);
-      // showSuccess('Sucesso', msg);
+        if (id == null) {
+          throw new Error('ID do ponto não foi retornado pela API.');
+        }
 
-      // router.push(ROUTES.PUBLIC_LIGHTING_POINTS);
+        const isUpdate = point?.id && point.id !== 0;
+        const redirectTo = isUpdate
+          ? ROUTES.PUBLIC_LIGHTING_POINTS
+          : ROUTES.PUBLIC_LIGHTING_POINTS_EDIT(id);
+
+        router.push(redirectTo);
+      } catch (error) {
+        console.error('Erro no onSubmit:', error);
+        showError('Erro', ['Falha ao processar os dados do ponto de iluminação.']);
+      }
     });
-  }
-
-  const columns: Column<ComponentsProps>[] = [
-    {
-      key: 'type',
-      header: 'Tipo',
-      render: (item) => (
-        <BadgeCase
-          value={item.type}
-          cases={{
-            luminaire: { label: 'Luminaria', variant: 'success' },
-            gateway: { label: 'Gateway', variant: 'info' },
-            module: { label: 'Modulo', variant: 'warning' },
-            components: { label: 'Componente', variant: 'secondary' },
-          }}
-        />
-      ),
-    },
-    {
-      key: 'model',
-      header: 'Modelo de luminária',
-      render: (item) => <span className="text-nowrap">{item.model}</span>,
-    },
-    {
-      key: 'mac',
-      header: 'código de identificação',
-      render: (item) => item.mac,
-    },
-    {
-      key: 'reuse',
-      header: 'Reaproveitamento',
-      render: (item) => (
-        <BadgeCase
-          value={item.reuse}
-          cases={{
-            true: { label: 'Sim', variant: 'success' },
-            false: { label: 'Não', variant: 'danger' },
-          }}
-        />
-      ),
-    },
-    {
-      key: 'monitored',
-      header: 'Monitorado por',
-      render: (item) => item.monitored,
-    },
-    {
-      key: 'direction',
-      header: 'Direção',
-      render: (item) => (
-        <BadgeCase
-          value={item.direction}
-          cases={{
-            L: { label: 'Leste', variant: 'light' },
-            O: { label: 'Oeste', variant: 'light' },
-            N: { label: 'Norte', variant: 'light' },
-            S: { label: 'Sul', variant: 'light' },
-            C: { label: 'Central', variant: 'light' },
-            D: { label: 'Distritos', variant: 'light' },
-          }}
-          defaultCase={{ label: '---', variant: 'light' }}
-        />
-      ),
-    },
-  ];
+  };
 
   useEffect(() => {
     startTransition(async () => {
@@ -224,7 +179,7 @@ export default function LightingPointForm({
         return;
       }
     });
-  }, []);
+  }, [showError]);
 
   const fetchCities = useCallback(async (stateId: number | undefined) => {
     const defaultCityOption = buildSelectOptions({
@@ -331,7 +286,7 @@ export default function LightingPointForm({
         handleValueChange('city_id', point.city.id);
       }
     }
-  }, [cities, point, form]);
+  }, [cities, point, handleValueChange]);
 
   return (
     <>
@@ -358,15 +313,11 @@ export default function LightingPointForm({
           />
 
           {point && (
-            <>
-              <h3 className="text-base font-semibold border-b py-1 mt-6 mb-4">Componentes</h3>
-              <DataTable<ComponentsProps>
-                columns={columns}
-                data={point?.components?.data || []}
-                loading={isPending}
-                noDataMessage="Nenhum dado disponível"
-              />
-            </>
+            <Components
+              components={point?.components?.data || []}
+              isPending={isPending}
+              readOnly={readOnly}
+            />
           )}
 
           <FormActions
@@ -375,6 +326,7 @@ export default function LightingPointForm({
             cancelHref={ROUTES.PUBLIC_LIGHTING_POINTS}
             backHref={ROUTES.PUBLIC_LIGHTING_POINTS}
             editHref={ROUTES.PUBLIC_LIGHTING_POINTS_EDIT(point?.id ?? 0)}
+            submitLabel={isCreateForm ? 'Salvar e Continuar' : 'Salvar'}
           />
         </form>
       </Form>
@@ -389,13 +341,11 @@ export default function LightingPointForm({
           showCloseButton
           showCloseButtonText="Selecionar"
         >
-          <LocationMap
-            initialPosition={
-              form.getValues('latitude') && form.getValues('longitude')
-                ? [parseFloat(form.getValues('latitude')), parseFloat(form.getValues('longitude'))]
-                : [-23.3105, -51.1628]
-            }
-            onLocationChange={handleLocationUpdate}
+          <MapPositionDirectionPicker
+            lat={parseOrDefault(form.getValues('latitude'), DEFAULT_LAT)}
+            lng={parseOrDefault(form.getValues('longitude'), DEFAULT_LNG)}
+            color={point?.representative_color ?? '#4c5046'}
+            onChange={({ lat, lng }) => handleLocationUpdate(lat, lng)}
             readOnly={readOnly}
           />
         </Modal>

@@ -30,7 +30,7 @@ export default function GatewayPage() {
     search: '',
     mac: '',
     status: '',
-    linked_point: '',
+    linked: '',
     page: 1,
     per_page: 10,
   });
@@ -200,19 +200,20 @@ export default function GatewayPage() {
           <div className="flex-1">
             <SelectFilter
               label="Vinculado a Ponto IP"
-              value={filters?.linked_point ?? ''}
+              value={String(filters?.linked ?? '')}
               onChange={(val) => {
                 setFilters((prev) => ({
                   ...prev,
-                  linked_point: val,
+                  linked: val,
                   page: 1,
                 }));
               }}
               options={[
-                { value: '2', label: 'Todos' },
+                { value: '99', label: 'Todos' },
                 { value: '1', label: 'Sim' },
                 { value: '0', label: 'Não' },
               ]}
+              defaultValue="99"
             />
           </div>
 
