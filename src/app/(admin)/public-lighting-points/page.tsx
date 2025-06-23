@@ -25,6 +25,7 @@ import { Luminaire } from '~/interfaces/luminaires';
 import { TbCloudSearch } from 'react-icons/tb';
 import Modal from '~/components/Modal';
 import { basePointTypeOptions, baseRegionOptions } from './helpers/select-options';
+import MapPositionDirectionPicker from './components/form-components/map-position-direction-picker';
 
 export default function PublicPointPage() {
   const { showError } = useMessageDialog();
@@ -344,8 +345,15 @@ export default function PublicPointPage() {
           </div>
         )}
       </Card>
-      <Modal open={showMap} title="Modal Title" size="xl" onClose={() => setShowMap(!showMap)}>
-        mapa aqui
+      <Modal open={showMap} title="Modal Title" size="map" onClose={() => setShowMap(!showMap)}>
+        {selectedPoint && (
+          <MapPositionDirectionPicker
+            lat={parseFloat(selectedPoint.latitude)}
+            lng={parseFloat(selectedPoint.longitude)}
+            color="blue"
+            readOnly
+          />
+        )}
       </Modal>
     </PageLayout>
   );

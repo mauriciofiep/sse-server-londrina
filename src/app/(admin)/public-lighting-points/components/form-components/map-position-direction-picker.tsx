@@ -347,8 +347,6 @@ export default function MapPositionDirectionPicker({
         zoomControl={false}
         attributionControl={false}
         boxZoom={isDraggable}
-        // minZoom={zoom}
-        // maxZoom={zoom}
         style={{ position: 'relative' }}
       >
         <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />

@@ -14,7 +14,7 @@ interface ModalProps {
   description?: string;
   showCloseButton?: boolean;
   showCloseButtonText?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full' | 'map';
   onClose: () => void;
   footer?: React.ReactNode;
   children?: React.ReactNode;
@@ -37,16 +37,20 @@ const Modal: React.FC<ModalProps> = ({
     lg: 'max-w-lg',
     xl: 'max-w-3xl',
     full: 'w-full max-w-screen-xl min-h-[80vh]',
+    map: 'max-w-3xl',
   };
 
+  const isMapMode = size === 'map';
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className={`${sizeClasses[size]} flex flex-col`}>
-        <DialogHeader className="p-1">
-          <DialogTitle>{title}</DialogTitle>
-        </DialogHeader>
+        {!isMapMode && (
+          <DialogHeader className="p-1">
+            <DialogTitle>{title}</DialogTitle>
+          </DialogHeader>
+        )}
         <div className="p-1">{children ? children : description}</div>
-        {(footer || showCloseButton) && (
+        {(footer || (showCloseButton && !isMapMode)) && (
           <DialogFooter>
             {footer || <Button onClick={onClose}>{showCloseButtonText}</Button>}
           </DialogFooter>
