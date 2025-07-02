@@ -258,6 +258,7 @@ const moduleSchema = baseComponentSchema.extend({
     .optional()
     .nullable()
     .transform((val) => (val === undefined ? null : val)),
+  pivot_luminaire_model_id: z.number().optional().nullable(),
 });
 
 /**

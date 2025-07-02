@@ -242,6 +242,7 @@ export const PointComponentProvider: React.FC<PointComponentProviderProps> = ({
             component_type: data.type,
             pivot_id: data.pivot_id!,
           });
+
           if (response.success) {
             showSuccess('Sucesso', ['Exclusão realizada com sucesso!']);
             refresh();
@@ -283,10 +284,12 @@ export const PointComponentProvider: React.FC<PointComponentProviderProps> = ({
           pivot_id: selected_id,
           mode,
         });
+
         if (!component) {
           showError('Erro', ['Não foi possível carregar os dados do componente.']);
           return { success: false };
         }
+
         switch (item.type) {
           case 'luminaire':
             formData.luminaire_model_id = (component as ResponseShowBindToComponent).id;
@@ -313,6 +316,7 @@ export const PointComponentProvider: React.FC<PointComponentProviderProps> = ({
             formData.component_id = item.id;
             break;
         }
+
         return { success: true, formData };
       } catch (error) {
         console.error('Erro ao carregar detalhes do componente:', error);
@@ -348,7 +352,8 @@ export const PointComponentProvider: React.FC<PointComponentProviderProps> = ({
   const handleSubmit = (onSuccess: () => void) => async (data: ComponentModalFormData) => {
     if (modalFormMode === 'view') return;
     try {
-      if (data.component_type === 'module') {
+      // Garante que sempre terei o pivot_luminaire_model_id atualizado de acordo com o luminaire_model_id informado caso seja editado
+      if (data.component_type === 'module' && data.luminaire_model_id) {
         data.pivot_luminaire_model_id =
           components.find(
             (component) =>
