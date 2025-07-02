@@ -1,10 +1,7 @@
 import { z } from 'zod';
 import { Group } from './group';
 import { DefaultFiltersProps } from './default-filters-props';
-import {
-  componentModalSchema,
-  LightingPointFormDataSchema,
-} from '~/validations/public-lighting-point';
+import { LightingPointFormDataSchema } from '~/validations/public-lighting-point';
 import { City, State } from './state-city';
 
 export interface DefaultPublicLightingPoint {
@@ -29,18 +26,18 @@ export interface DefaultPublicLightingPoint {
   status: number;
 }
 
-type ComponentType = 'module' | 'gateway' | 'luminaire' | 'components';
+export type ComponentPointType = 'module' | 'gateway' | 'luminaire' | 'components';
 type directionProps = 'L' | 'O' | 'N' | 'S' | null;
 export interface ComponentsProps {
   id?: number;
-  type: ComponentType;
+  type: ComponentPointType;
   model: string | null;
   mac: string;
   reuse: boolean;
   monitored: string | null;
   direction: directionProps;
   installation_date: string | null;
-  pivot_id?: number;
+  pivot_id: number;
 }
 
 export type LightingPointGroup = Omit<
@@ -60,6 +57,11 @@ export interface LightingPoint extends DefaultPublicLightingPoint {
   is_super: boolean;
   components?: { data: ComponentsProps[] };
   representative_color?: string;
+  luminaires_count: number | null;
+  off_power_min?: number;
+  off_power_max?: number;
+  on_power_min?: number;
+  on_power_max?: number;
 }
 
 export interface LightingPointFilters extends DefaultFiltersProps {
@@ -74,9 +76,21 @@ export interface LightingPointFilters extends DefaultFiltersProps {
 export type DirectionMap = { label: 'N' | 'L' | 'S' | 'O'; angle: number };
 
 export type LightingPointFormData = z.infer<typeof LightingPointFormDataSchema>;
-export type ComponentModalFormData = z.infer<typeof componentModalSchema>;
+// export type ComponentModalFormData = z.infer<typeof componentModalSchema>;
+export interface ComponentModalFormData {
+  component_type: ComponentPointType;
+  is_reuse: boolean;
+  installation_date: string | null;
+  direction?: directionProps;
+  luminaire_model_id?: number | null;
+  remote_management_module_id?: number | null;
+  gateway_id?: number | null;
+  component_id?: number | null;
+  pivot_id?: number;
+  pivot_luminaire_model_id?: number | null;
+}
 export type ComponentModalRemoveFormData = {
-  component_type: ComponentType;
+  component_type: ComponentPointType;
   pivot_id: number;
 };
 
@@ -84,4 +98,19 @@ export interface CustomError {
   message: string;
   errors: string[];
   statusCode?: number;
+}
+
+// Response interface for show bind component to point
+export interface ResponseShowBindToComponent {
+  component_type: ComponentPointType;
+  luminaire_model_id: number | null;
+  id: number;
+  mac: string | null;
+  pivot_id: number;
+  is_reuse: boolean;
+  status: number | null;
+  installation_date: string | null;
+  remote_management_module_id: number | null;
+  direction: string | null;
+  pivot_luminaire_model_id?: number | null;
 }

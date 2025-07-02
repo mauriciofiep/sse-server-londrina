@@ -7,7 +7,6 @@ import { MapContainer, TileLayer, Marker, useMap, useMapEvents } from 'react-lea
 import { DirectionMap } from '~/interfaces/public-lighting-point';
 
 // --- Tipos e Constantes ---
-// type Direction = { label: 'N' | 'L' | 'S' | 'O'; angle: number };
 const directions: DirectionMap[] = [
   { label: 'N', angle: 270 },
   { label: 'L', angle: 0 },

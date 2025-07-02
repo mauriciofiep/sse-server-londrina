@@ -132,6 +132,9 @@ const config: Config = {
       spacing: {
         '7.5': '1.875rem', // 30px (7.5 * 0.25rem)
       },
+      screens: {
+        sidebarCollapse: '1168px',
+      },
     },
   },
   plugins: [require('tailwindcss-animate')],

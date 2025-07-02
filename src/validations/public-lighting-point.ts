@@ -36,7 +36,9 @@ export const LightingPointFormDataSchema = z
     tag: z.number({ message: 'Etiqueta é obrigatória' }).min(1, 'Etiqueta do ponto é obrigatório'),
 
     /** Código da unidade consumidora */
-    consumer_unit_code: z.number().min(1, 'Código da unidade consumidora é obrigatório').optional(),
+    consumer_unit_code: z
+      .union([z.number().min(1, 'Se for um número, deve ser ≥ 1'), z.null()])
+      .transform((val) => (val === null ? '' : val)),
 
     /** Tipo do ponto de iluminação */
     point_type: z
@@ -45,15 +47,28 @@ export const LightingPointFormDataSchema = z
 
     /** Foto do ponto de iluminação */
     photo_lighting_point: z
-      .custom<File>((val) => val instanceof File, {
-        message: 'Arquivo inválido. Por favor, selecione uma imagem.',
-      })
+      .any() // Permite qualquer tipo inicialmente (string, File, null)
+      .refine((file) => {
+        // Se for uma string (URL existente) ou nulo, a validação passa.
+        if (typeof file === 'string' || !file) {
+          return true;
+        }
+        // Se for um File, aplicamos as validações.
+        if (file instanceof File) {
+          return file.size <= MAX_FILE_SIZE_BYTES;
+        }
+        return false; // Rejeita outros tipos
+      }, `O tamanho máximo é de ${MAX_FILE_SIZE_MB}MB.`)
       .refine(
-        (file) => !file || file.size <= MAX_FILE_SIZE_BYTES,
-        `O tamanho máximo é de ${MAX_FILE_SIZE_MB}MB.`,
-      )
-      .refine(
-        (file) => !file || ACCEPTED_IMAGE_MIME_TYPES.includes(file.type),
+        (file) => {
+          if (typeof file === 'string' || !file) {
+            return true;
+          }
+          if (file instanceof File) {
+            return ACCEPTED_IMAGE_MIME_TYPES.includes(file.type);
+          }
+          return false;
+        },
         `Formato de imagem inválido. Aceitos: ${ACCEPTED_IMAGE_EXTENSIONS.join(', ')}.`,
       )
       .optional()
@@ -111,6 +126,35 @@ export const LightingPointFormDataSchema = z
       .positive('A quantidade de luminárias deve ser maior que zero.')
       .nullable()
       .optional(),
+
+    off_power_min: z
+      .number()
+      .min(0, 'Valor mínimo permitido: 0%')
+      .max(100, 'Valor máximo permitido: 100%')
+      .optional()
+      .nullable(),
+
+    off_power_max: z
+      .number()
+      .min(0, 'Valor mínimo permitido: 0%')
+      .max(100, 'Valor máximo permitido: 100%')
+      .optional()
+      .nullable(),
+
+    /** Limites de potência para ponto ligado */
+    on_power_min: z
+      .number()
+      .min(0, 'Valor mínimo permitido: 0%')
+      .max(150, 'Valor máximo permitido: 150%')
+      .optional()
+      .nullable(),
+
+    on_power_max: z
+      .number()
+      .min(0, 'Valor mínimo permitido: 0%')
+      .max(150, 'Valor máximo permitido: 150%')
+      .optional()
+      .nullable(),
   })
   .refine(
     (data) =>
@@ -119,7 +163,70 @@ export const LightingPointFormDataSchema = z
       message: 'Quantidade de luminárias é obrigatória para pontos super.',
       path: ['luminaires_count'],
     },
-  );
+  )
+  .superRefine((data, ctx) => {
+    if (data.point_type === 'C') {
+      const { off_power_min, off_power_max, on_power_min, on_power_max } = data;
+
+      // Valida o intervalo de potência para o estado "desligada"
+      const offMinProvided = off_power_min != null;
+      const offMaxProvided = off_power_max != null;
+
+      if (offMinProvided && !offMaxProvided) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Valor máximo é obrigatório se o mínimo for informado.',
+          path: ['off_power_max'],
+        });
+      } else if (!offMinProvided && offMaxProvided) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Valor mínimo é obrigatório se o máximo for informado.',
+          path: ['off_power_min'],
+        });
+      } else if (offMinProvided && offMaxProvided && off_power_min > off_power_max) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'O valor mínimo não pode ser maior que o máximo.',
+          path: ['off_power_min'],
+        });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'O valor máximo não pode ser menor que o mínimo.',
+          path: ['off_power_max'],
+        });
+      }
+
+      // Valida o intervalo de potência para o estado "ligada"
+      const onMinProvided = on_power_min != null;
+      const onMaxProvided = on_power_max != null;
+
+      if (onMinProvided && !onMaxProvided) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Valor máximo é obrigatório se o mínimo for informado.',
+          path: ['on_power_max'],
+        });
+      } else if (!onMinProvided && onMaxProvided) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Valor mínimo é obrigatório se o máximo for informado.',
+          path: ['on_power_min'],
+        });
+      } else if (onMinProvided && onMaxProvided && on_power_min > on_power_max) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'O valor mínimo não pode ser maior que o máximo.',
+          path: ['on_power_min'],
+        });
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'O valor máximo não pode ser menor que o mínimo.',
+          path: ['on_power_max'],
+        });
+      }
+    }
+  });
 
 /**
  * Schema base para componentes do sistema.

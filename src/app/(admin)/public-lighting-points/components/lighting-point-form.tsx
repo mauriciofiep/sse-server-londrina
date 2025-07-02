@@ -6,15 +6,20 @@ import Modal from '~/components/Modal';
 import Components from './lighting-point-component';
 import Localization from './form-fields/localization';
 import Identification from './form-fields/identification';
+import LinkedLightingPoints from './linked-lighting-points';
+import OccurrenceLimits from './form-fields/ocurrence-limits';
 
 import { z } from 'zod';
 import { useForm } from 'react-hook-form';
 import { ROUTES } from '~/configs/routes';
 import { Group } from '~/interfaces/group';
+import { useRouter } from 'next/navigation';
 import { getGroupsAction } from '~/app/actions/group';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { City, State } from '~/interfaces/state-city';
 import { Form, LoadingSpinner } from '~/components/ui';
+import { saveLightingPoint } from '../helpers/helpers';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
 import { FormActions } from '~/components/form/FormActions';
 import { listStatesOrCities } from '~/app/actions/states-cities';
 import { buildSelectOptions } from '~/misc/build-select-options';
@@ -23,9 +28,7 @@ import { DefaultSelectOptions } from '~/interfaces/default-select-options';
 import { getAddressFromCoordinates } from '~/app/actions/geo-localization';
 import { basePointTypeOptions, baseRegionOptions } from '../helpers/select-options';
 import { LightingPoint, LightingPointFormData } from '~/interfaces/public-lighting-point';
-import { setFormErrorsFromApi } from '~/misc/set-form-errors';
-import { useRouter } from 'next/navigation';
-import { saveLightingPoint } from '../helpers/helpers';
+import { PointComponentProvider } from '../contexts/public-lighting-point-component-context';
 
 const MapPositionDirectionPicker = dynamic(
   () => import('./form-components/map-position-direction-picker'),
@@ -45,10 +48,10 @@ interface LightingPointFormProps {
 const DEFAULT_LAT = -23.3105;
 const DEFAULT_LNG = -51.1628;
 
-function parseOrDefault(value: string | undefined, defaultValue: number): number {
+const parseOrDefault = (value: string | undefined, defaultValue: number): number => {
   const parsed = parseFloat(value ?? '');
   return isNaN(parsed) ? defaultValue : parsed;
-}
+};
 
 export default function LightingPointForm({
   point,
@@ -72,7 +75,7 @@ export default function LightingPointForm({
       tag: undefined,
       consumer_unit_code: undefined,
       point_type: '',
-      photo_lighting_point: null,
+      photo_lighting_point: undefined,
       is_risk_area_for_wiring_theft: false,
       latitude: '',
       longitude: '',
@@ -84,9 +87,13 @@ export default function LightingPointForm({
       city_id: undefined,
       state_id: undefined,
       observation: '',
-      group_id: null,
+      group_id: undefined,
       is_super: false,
       luminaires_count: undefined,
+      off_power_min: undefined,
+      off_power_max: undefined,
+      on_power_min: undefined,
+      on_power_max: undefined,
     },
   });
 
@@ -104,8 +111,6 @@ export default function LightingPointForm({
 
     startTransition(async () => {
       try {
-        // values.citie_id = values.city_id;
-        // values.selected = 0;
         const response = await saveLightingPoint(point, values);
 
         if (!response.success) {
@@ -218,7 +223,7 @@ export default function LightingPointForm({
         tag: point.tag,
         consumer_unit_code: point.consumer_unit_code ?? undefined,
         point_type: point.point_type ?? '',
-        photo_lighting_point: null,
+        photo_lighting_point: undefined,
         is_risk_area_for_wiring_theft: point.is_risk_area_for_wiring_theft ?? false,
         latitude: point.latitude ?? '',
         longitude: point.longitude ?? '',
@@ -230,9 +235,13 @@ export default function LightingPointForm({
         city_id: point.city?.id ?? undefined,
         state_id: point.state?.id ?? undefined,
         observation: point.observation ?? '',
-        group_id: point.group_id ?? null,
+        group_id: point?.group_id ?? undefined,
         is_super: point.is_super ?? false,
-        luminaires_count: undefined,
+        luminaires_count: point.luminaires_count ?? undefined,
+        off_power_min: point.off_power_min ?? undefined,
+        off_power_max: point.off_power_max ?? undefined,
+        on_power_min: point.on_power_min ?? undefined,
+        on_power_max: point.on_power_max ?? undefined,
       });
 
       setIsSuperPoint(point.is_super ?? false);
@@ -272,6 +281,7 @@ export default function LightingPointForm({
   };
 
   const watchedStateId = form.watch('state_id');
+  const pointType = form.watch('point_type');
 
   useEffect(() => {
     if (watchedStateId && watchedStateId > 0 && states.length > 0) {
@@ -299,8 +309,8 @@ export default function LightingPointForm({
             pointTypeOptions={basePointTypeOptions}
             setIsSuperPoint={setIsSuperPoint}
             handleValueChange={handleValueChange}
+            point_photo={point?.photo_lighting_point}
           />
-
           <Localization
             control={form.control}
             readOnly={readOnly}
@@ -312,12 +322,18 @@ export default function LightingPointForm({
             setMapModalOpen={setMapModalOpen}
           />
 
-          {point && (
-            <Components
-              components={point?.components?.data || []}
-              isPending={isPending}
-              readOnly={readOnly}
-            />
+          {pointType === 'C' && (
+            <>
+              <OccurrenceLimits control={form.control} readOnly={readOnly} />
+              <LinkedLightingPoints isPending={isPending} readOnly={readOnly} />
+            </>
+          )}
+
+          {/* Listagem de componentes */}
+          {point?.id && (
+            <PointComponentProvider point_id={point.id}>
+              <Components isPending={isPending} readOnly={readOnly} />
+            </PointComponentProvider>
           )}
 
           <FormActions

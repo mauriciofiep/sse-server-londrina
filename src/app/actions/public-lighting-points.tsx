@@ -2,15 +2,18 @@
 
 import api from '~/services/api';
 
-import { DefaultResponse } from '~/interfaces/api';
+import { ApiOptions, DefaultResponse } from '~/interfaces/api';
 import { BuildUrlParams } from '~/misc/build-url-params';
 import {
   ComponentModalFormData,
   ComponentModalRemoveFormData,
+  ComponentPointType,
+  ComponentsProps,
   LightingPoint,
   LightingPointFilters,
-  LightingPointFormData,
+  ResponseShowBindToComponent,
 } from '~/interfaces/public-lighting-point';
+import { Luminaire } from '~/interfaces/luminaires';
 
 const BASE_URL = '/public-lighting-points';
 
@@ -41,15 +44,11 @@ export async function showLightingPointAction(id: number): Promise<DefaultRespon
 }
 
 export async function storeLightingPointAction(
-  payload: LightingPointFormData,
+  payload: FormData,
 ): Promise<DefaultResponse<LightingPoint>> {
   const result = await api<LightingPoint>(`${BASE_URL}/store`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(payload),
+    body: payload,
   });
 
   return result;
@@ -57,15 +56,11 @@ export async function storeLightingPointAction(
 
 export async function updateLightingPointAction(
   id: number,
-  payload: LightingPointFormData,
+  payload: FormData,
 ): Promise<DefaultResponse<LightingPoint>> {
   const result = await api<LightingPoint>(`${BASE_URL}/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify(payload),
+    method: 'POST',
+    body: payload,
   });
 
   return result;
@@ -114,6 +109,69 @@ export async function deleteComponentFromPoint(
     },
     body: JSON.stringify(payload),
   });
+
+  return result;
+}
+
+// Components
+export async function lisComponentsPoint(id: number): Promise<DefaultResponse<ComponentsProps[]>> {
+  const result = await api<ComponentsProps[]>(`${BASE_URL}/${id}/list/components`, {
+    method: 'GET',
+  });
+
+  return result;
+}
+
+export async function showComponentsPoint({
+  point_id,
+  type,
+  mode,
+  pivot_id,
+}: {
+  point_id: number;
+  type: ComponentPointType;
+  mode: 'update' | 'view' | 'create';
+  pivot_id: number;
+}): Promise<DefaultResponse<ResponseShowBindToComponent | Luminaire>> {
+  let url = '';
+  let options: ApiOptions = {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+  };
+
+  switch (type) {
+    case 'module':
+    case 'gateway':
+    case 'luminaire':
+      const query = new URLSearchParams({
+        component_type: type,
+        pivot_id: String(pivot_id),
+      }).toString();
+
+      if (type === 'luminaire' && mode === 'view') {
+        url = `/luminaires/${pivot_id}`;
+      } else {
+        url = `/public-lighting-points/${point_id}/components?${query}`;
+      }
+
+      options = {
+        ...options,
+      };
+      break;
+
+    case 'components':
+      url = `/components/${pivot_id}`;
+      break;
+
+    default:
+      throw new Error(`Tipo inválido: ${type}`);
+  }
+
+  const result = await api<ResponseShowBindToComponent | Luminaire>(url, options);
+  console.log('o que chega?', result);
 
   return result;
 }

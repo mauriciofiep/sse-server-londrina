@@ -34,9 +34,16 @@ export function buildHeaders(url: string, options?: ApiOptions): HeadersInit | n
 
   const baseHeaders: HeadersInit = {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
     ...(options?.headers || {}),
   };
+
+  if (options?.body instanceof FormData) {
+    delete baseHeaders['Content-Type'];
+  } else {
+    if (!baseHeaders['Content-Type']) {
+      baseHeaders['Content-Type'] = 'application/json';
+    }
+  }
 
   if (!apiPublicRoutes.includes(url) && !token) {
     return null;

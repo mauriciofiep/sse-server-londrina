@@ -13,18 +13,20 @@ import {
   LightingPoint,
   LightingPointFormData,
 } from '~/interfaces/public-lighting-point';
+import { objectToFormData } from '~/misc/build-object-to-formdata';
 
 export const saveLightingPoint = async (
   point: LightingPoint | undefined,
   values: LightingPointFormData,
 ): Promise<DefaultResponse<LightingPoint>> => {
+  const formData = objectToFormData(values);
+
   if (point?.id && point.id !== 0) {
-    console.log('Updating existing lighting point', point);
-    return await updateLightingPointAction(point.id, values);
+    formData.append('_method', 'PUT');
+    return await updateLightingPointAction(point.id, formData);
   }
 
-  console.log('Creating new lighting point');
-  return await storeLightingPointAction(values);
+  return await storeLightingPointAction(formData);
 };
 
 export const saveComponentLightingPoint = async (
@@ -40,19 +42,6 @@ export const saveComponentLightingPoint = async (
   console.log('Creating new lighting point');
   return await addComponentToPoint(point.id, values);
 };
-
-// export function getRegisteredComponentOptions(
-//   components: ComponentsProps[] = [],
-//   type: string,
-//   labelKey: keyof ComponentsProps,
-// ): DefaultSelectOptions[] {
-//   return components
-//     .filter((c) => c.type === type)
-//     .map((c) => ({
-//       label: String(c[labelKey] ?? ''), // Garante que sempre será string
-//       value: String(c.id ?? ''),
-//     }));
-// }
 
 export function getRegisteredComponentOptions(
   components: ComponentsProps[] = [],
@@ -82,4 +71,53 @@ export const isCustomError = (error: unknown): error is CustomError => {
     'errors' in error &&
     Array.isArray((error as CustomError).errors)
   );
+};
+
+/**
+ * Garante que o componente selecionado (como um módulo ou gateway vinculado)
+ * esteja presente na lista de opções, mesmo que a API não o retorne devido a vínculos existentes.
+ *
+ * Essa função é útil para contornar limitações da API que omite itens já associados
+ * a outros recursos, como módulos vinculados a pontos de iluminação.
+ *
+ * @param options - Lista atual de opções disponíveis no select (ex: módulos remotos).
+ * @param selected - Componente atualmente vinculado ao item, que pode não estar presente na lista original.
+ * @returns Um novo array de opções com o componente vinculado incluído, caso ele ainda não esteja presente.
+ */
+export const mergeOptionsWithLinkedComponent = ({
+  options,
+  selected,
+  components,
+}: {
+  options: DefaultSelectOptions[];
+  selected?: ComponentsProps | undefined;
+  components: ComponentsProps[];
+}): DefaultSelectOptions[] => {
+  if (!selected) return options;
+
+  const exists = options.some((opt) => opt.value === String(selected.id));
+  if (exists) return options;
+
+  let label: string = '';
+  let value: string = '';
+
+  switch (selected.type) {
+    case 'luminaire':
+      label = selected.monitored!;
+      value = String(components.find((item) => item.mac === selected.monitored)?.id);
+      break;
+    case 'module':
+    case 'gateway':
+      label = selected.mac;
+      value = String(components.find((item) => item.mac === selected.mac)?.id);
+      break;
+  }
+
+  return [
+    ...options,
+    {
+      label: label,
+      value: value,
+    },
+  ];
 };

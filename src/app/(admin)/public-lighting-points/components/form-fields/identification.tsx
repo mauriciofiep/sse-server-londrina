@@ -1,5 +1,7 @@
-import React from 'react';
-import { Control } from 'react-hook-form';
+import Image from 'next/image';
+import React, { useEffect, useState } from 'react';
+import { Control, useWatch } from 'react-hook-form';
+import Modal from '~/components/Modal';
 import {
   Checkbox,
   FormControl,
@@ -30,6 +32,7 @@ interface IdentificationProps {
     field: TField,
     value: TValue,
   ) => void;
+  point_photo?: string | null;
 }
 export default function Identification({
   control,
@@ -38,12 +41,36 @@ export default function Identification({
   pointTypeOptions,
   setIsSuperPoint,
   handleValueChange,
+  point_photo = null,
 }: IdentificationProps) {
+  const photoValue = useWatch({
+    control,
+    name: 'photo_lighting_point',
+  });
+
+  const [preview, setPreview] = useState<string | null>(null);
+  const [isImageModalOpen, setIsImageModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    // Lógica para definir a pré-visualização da imagem.
+    // Prioriza um novo arquivo (File) selecionado pelo usuário.
+    if (photoValue instanceof File) {
+      const objectUrl = URL.createObjectURL(photoValue);
+      setPreview(objectUrl);
+      // Limpa a URL do objeto para evitar vazamentos de memória quando o componente for desmontado.
+      return () => URL.revokeObjectURL(objectUrl);
+    } else {
+      // Caso contrário, usa o valor do formulário (se for uma string de URL)
+      // ou faz fallback para a foto inicial passada pela prop `point_photo`.
+      setPreview(photoValue || point_photo);
+    }
+  }, [photoValue, point_photo]);
+
   return (
     <>
       <h3 className="text-base font-semibold border-b py-1 mb-4">Identificação</h3>
       <div className="grid grid-cols-12 gap-4">
-        <div className="col-span-12 md:col-span-8">
+        <div className="col-span-12 md:col-span-9">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField
               control={control}
@@ -189,8 +216,75 @@ export default function Identification({
             )}
           </div>
         </div>
-        <div className="col-span-12 md:col-span-4">segunda coluna para upload de foto</div>
+        <div className="col-span-12 md:col-span-3">
+          <FormField
+            control={control}
+            name="photo_lighting_point"
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
+            render={({ field: { value, onChange, ...restField } }) => (
+              <FormItem>
+                <FormLabel>Fotografia do Ponto</FormLabel>
+                <FormControl>
+                  <div className="flex flex-col items-center space-y-2">
+                    {preview ? (
+                      <div
+                        className="relative h-[108px] w-full cursor-pointer overflow-hidden rounded-lg border"
+                        onClick={() => setIsImageModalOpen(true)}
+                        title="Visualizar imagem"
+                      >
+                        <Image
+                          src={preview ?? point_photo}
+                          alt="Pré-visualização do ponto"
+                          className="object-cover transition-transform duration-300 ease-in-out hover:scale-105"
+                          fill
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex h-[108px] w-full items-center justify-center rounded-lg bg-muted text-muted-foreground border">
+                        <span>Sem imagem</span>
+                      </div>
+                    )}
+                    <Input
+                      id="photo_lighting_point"
+                      type="file"
+                      accept="image/*"
+                      disabled={readOnly}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        onChange(file || null);
+                      }}
+                      className="bg-green-600 file:text-light text-light"
+                      {...restField}
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
       </div>
+      {isImageModalOpen && preview && (
+        <Modal
+          open={isImageModalOpen}
+          onClose={() => setIsImageModalOpen(false)}
+          title="Visualização da Imagem"
+          size="xl"
+          showCloseButton
+          showCloseButtonText="Fechar"
+        >
+          <div className="flex items-center justify-center p-4">
+            <Image
+              src={preview}
+              alt="Imagem do ponto ampliada"
+              width={1200}
+              height={800}
+              className="h-auto max-h-[80vh] w-auto rounded-md object-contain"
+            />
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

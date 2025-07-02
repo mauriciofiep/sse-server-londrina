@@ -5,13 +5,12 @@ import LightingPointForm from '../components/lighting-point-form';
 
 import { Card } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
-import { usePublicLightingPoint } from '../contexts/public-lighting-point-context';
-
 import { LightingPointFormDataSchema } from '~/validations/public-lighting-point';
+import { usePublicLightingPoint } from '../contexts/public-lighting-point-context';
 
 export default function ViewPublicLightingPointPage() {
   const { point } = usePublicLightingPoint();
-  console.log(point);
+
   return (
     <PageLayout
       routeKey={ROUTES.PUBLIC_LIGHTING_POINTS_SHOW(point?.id ?? 0)}
