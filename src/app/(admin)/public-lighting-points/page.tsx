@@ -1,31 +1,38 @@
 'use client';
 import React, { useEffect, useState, useTransition } from 'react';
+import dynamic from 'next/dynamic';
+import Modal from '~/components/Modal';
 import PageLayout from '~/components/layout/PageLayout';
 
-import { Eye, FileUp, MapIcon, Pencil, Zap } from 'lucide-react';
-import { Card, Input } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
-import { LinkAction, LinkButton } from '~/components/actions';
-import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
-import { Pagination } from '~/components/Pagination';
-import { LightingPoint, LightingPointFilters } from '~/interfaces/public-lighting-point';
-import { Column, DataTable } from '~/components/DataTable';
-import { listLightingPointAction } from '~/app/actions/public-lighting-points';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
-import { CardFilters } from '~/components/layout/card-filters';
-import { SelectFilter } from '~/components/SelectFilter';
-import { DefaultSelectOptions } from '~/interfaces/default-select-options';
-import { BadgeCase } from '~/components/badge';
-import { getGroupsAction } from '~/app/actions/group';
-import { buildSelectOptions } from '~/misc/build-select-options';
 import { Group } from '~/interfaces/group';
-import { listAction as listLuminairesAction } from '~/app/actions/luminaires';
-import { Luminaire } from '~/interfaces/luminaires';
+import { Card, Input } from '~/components/ui';
 import { TbCloudSearch } from 'react-icons/tb';
-import Modal from '~/components/Modal';
+import { BadgeCase } from '~/components/badge';
+import { Luminaire } from '~/interfaces/luminaires';
+import { Pagination } from '~/components/Pagination';
+import { getGroupsAction } from '~/app/actions/group';
+import { SelectFilter } from '~/components/SelectFilter';
+import { Column, DataTable } from '~/components/DataTable';
+import { LinkAction, LinkButton } from '~/components/actions';
+import { CardFilters } from '~/components/layout/card-filters';
+import { buildSelectOptions } from '~/misc/build-select-options';
+import { Eye, FileUp, MapIcon, Pencil, Zap } from 'lucide-react';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
+import { DefaultSelectOptions } from '~/interfaces/default-select-options';
+import { listAction as listLuminairesAction } from '~/app/actions/luminaires';
+import { listLightingPointAction } from '~/app/actions/public-lighting-points';
 import { basePointTypeOptions, baseRegionOptions } from './helpers/select-options';
-import MapPositionDirectionPicker from './components/form-components/map-position-direction-picker';
+import { LightingPoint, LightingPointFilters } from '~/interfaces/public-lighting-point';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+
+const MapPositionDirectionPicker = dynamic(
+  () => import('./components/form-components/map-position-direction-picker'),
+  {
+    ssr: false,
+  },
+);
 
 export default function PublicPointPage() {
   const { showError } = useMessageDialog();
