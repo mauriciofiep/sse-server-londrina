@@ -129,6 +129,12 @@ const config: Config = {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
       },
+      spacing: {
+        '7.5': '1.875rem', // 30px (7.5 * 0.25rem)
+      },
+      screens: {
+        sidebarCollapse: '1168px',
+      },
     },
   },
   plugins: [require('tailwindcss-animate')],

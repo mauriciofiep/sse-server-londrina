@@ -1,7 +1,7 @@
 // src/components/Pagination.tsx
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PaginationProps } from '~/interfaces/pagination';
 import {
   Button,
@@ -18,6 +18,34 @@ import {
   MdOutlineKeyboardDoubleArrowLeft,
   MdOutlineKeyboardDoubleArrowRight,
 } from 'react-icons/md';
+
+function generatePageOptions(
+  currentPage: number,
+  lastPage: number,
+  windowSize: number = 20,
+): number[] {
+  if (lastPage <= 0) return [];
+
+  if (lastPage <= windowSize) {
+    return Array.from({ length: lastPage }, (_, i) => i + 1);
+  }
+
+  const idealStartPage = currentPage - Math.floor(windowSize / 2);
+
+  let startPage = Math.max(1, idealStartPage);
+
+  if (startPage + windowSize - 1 > lastPage) {
+    startPage = lastPage - windowSize + 1;
+  }
+
+  const endPage = startPage + windowSize - 1;
+
+  const options: number[] = [];
+  for (let i = startPage; i <= endPage; i++) {
+    options.push(i);
+  }
+  return options;
+}
 
 export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: PaginationProps) {
   const [goToPage, setGoToPage] = useState(meta.current_page.toString());
@@ -38,6 +66,10 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
       setGoToPage(meta.current_page.toString());
     }
   }, [meta]);
+
+  const pageOptions = useMemo(() => {
+    return generatePageOptions(currentPage, lastPage, 20);
+  }, [currentPage, lastPage]);
 
   return (
     <div className="flex flex-col items-center justify-between lg:flex-row gap-2">
@@ -110,7 +142,7 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
               <SelectValue placeholder={`${currentPage}`} />
             </SelectTrigger>
             <SelectContent>
-              {Array.from({ length: lastPage }, (_, i) => i + 1).map((p) => (
+              {pageOptions.map((p) => (
                 <SelectItem key={p} value={p.toString()}>
                   {p}
                 </SelectItem>

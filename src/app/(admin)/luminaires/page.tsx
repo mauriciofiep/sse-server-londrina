@@ -2,7 +2,7 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { Input, Card } from '@/components/ui';
 import { SelectFilter } from '~/components/SelectFilter';
 import { Pagination } from '~/components/Pagination';
@@ -59,75 +59,78 @@ export default function LuminairesPage() {
   }, [model, status, perPage, page, showError]);
 
   // Defina as colunas para o DataTable
-  const columns: Column<Luminaire>[] = [
-    {
-      key: 'modelo',
-      header: 'Modelo',
-      render: (luminaire) => luminaire.model,
-    },
-    {
-      key: 'potencia',
-      header: 'Potência',
-      width: 'w-[90px]',
-      className: 'text-center',
-      render: (luminaire) => (
-        <div className="flex items-center justify-center">{`${luminaire.potency}W`}</div>
-      ),
-    },
-    {
-      key: 'cor',
-      header: 'Cor',
-      width: 'w-[90px]',
-      className: 'text-center',
-      render: (luminaire) => (
-        <div className="flex items-center justify-center">
-          <div
-            className="w-6 h-6 rounded-full"
-            style={{ backgroundColor: luminaire.representative_color }}
-          />
-        </div>
-      ),
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      width: 'w-[120px]',
-      className: 'text-center',
-      render: (luminaire) => (
-        <div className="flex items-center justify-center">
-          <BadgeCase
-            value={luminaire.status}
-            cases={{
-              1: { label: 'Ativo', variant: 'primary' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-          />
-        </div>
-      ),
-    },
-    {
-      key: 'operacoes',
-      header: 'Operações',
-      width: 'w-[90px]',
-      render: (luminaire) => (
-        <div className="text-center">
-          <div className="inline-flex items-center space-x-2">
-            <LinkAction
-              href={ROUTES.LUMINAIRES_SHOW(luminaire.id)}
-              permission="view_lighting_model"
-              icon={<Eye className="cursor-pointer" />}
-            />
-            <LinkAction
-              href={ROUTES.LUMINAIRES_EDIT(luminaire.id)}
-              permission="edit_lighting_model"
-              icon={<Pencil className="cursor-pointer" />}
+  const columns = useMemo(
+    (): Column<Luminaire>[] => [
+      {
+        key: 'modelo',
+        header: 'Modelo',
+        render: (luminaire) => luminaire.model,
+      },
+      {
+        key: 'potencia',
+        header: 'Potência',
+        width: 'w-[90px]',
+        className: 'text-center',
+        render: (luminaire) => (
+          <div className="flex items-center justify-center">{`${luminaire.potency}W`}</div>
+        ),
+      },
+      {
+        key: 'cor',
+        header: 'Cor',
+        width: 'w-[90px]',
+        className: 'text-center',
+        render: (luminaire) => (
+          <div className="flex items-center justify-center">
+            <div
+              className="w-6 h-6 rounded-full"
+              style={{ backgroundColor: luminaire.representative_color }}
             />
           </div>
-        </div>
-      ),
-      className: 'text-center',
-    },
-  ];
+        ),
+      },
+      {
+        key: 'status',
+        header: 'Status',
+        width: 'w-[120px]',
+        className: 'text-center',
+        render: (luminaire) => (
+          <div className="flex items-center justify-center">
+            <BadgeCase
+              value={luminaire.status}
+              cases={{
+                1: { label: 'Ativo', variant: 'primary' },
+                0: { label: 'Inativo', variant: 'danger' },
+              }}
+            />
+          </div>
+        ),
+      },
+      {
+        key: 'operacoes',
+        header: 'Operações',
+        width: 'w-[90px]',
+        render: (luminaire) => (
+          <div className="text-center">
+            <div className="inline-flex items-center space-x-2">
+              <LinkAction
+                href={ROUTES.LUMINAIRES_SHOW(luminaire.id)}
+                permission="view_lighting_model"
+                icon={<Eye className="cursor-pointer" />}
+              />
+              <LinkAction
+                href={ROUTES.LUMINAIRES_EDIT(luminaire.id)}
+                permission="edit_lighting_model"
+                icon={<Pencil className="cursor-pointer" />}
+              />
+            </div>
+          </div>
+        ),
+        className: 'text-center',
+      },
+    ],
+    [],
+  );
 
   return (
     <PageLayout

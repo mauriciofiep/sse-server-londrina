@@ -14,7 +14,7 @@ export interface GatewayFiltersProps extends DefaultFiltersProps {
   search?: string;
   mac?: string;
   status?: string;
-  linked_point?: string;
+  linked?: string;
 }
 
 export interface UpdateGatewayPayload {

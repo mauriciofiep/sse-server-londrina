@@ -16,6 +16,7 @@ import {
   TriangleAlert,
   Network,
   Zap,
+  LightbulbIcon,
   Group,
 } from 'lucide-react';
 import { ROUTES } from './routes';
@@ -133,5 +134,11 @@ export const items: MenuItem[] = [
     url: ROUTES.OCCURRENCES,
     icon: Zap,
     permission: 'view_occurrences',
+  },
+  {
+    title: 'Pontos IP',
+    url: ROUTES.PUBLIC_LIGHTING_POINTS,
+    icon: LightbulbIcon,
+    permission: 'list_ip_point',
   },
 ];

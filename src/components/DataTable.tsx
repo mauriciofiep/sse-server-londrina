@@ -78,10 +78,10 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
           </TableRow>
         </TableHeader>
         <TableBody>
-          {data.map((item) => {
+          {data.map((item, index) => {
             const rowKey = item.id ?? JSON.stringify(item);
             return (
-              <TableRow key={rowKey}>
+              <TableRow key={`${rowKey}-${index}`}>
                 {columns.map((col) => (
                   <TableCell key={col.key}>{col.render(item)}</TableCell>
                 ))}

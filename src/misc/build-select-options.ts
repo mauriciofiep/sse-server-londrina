@@ -10,6 +10,8 @@
  * @param {keyof T} params.labelKey - A chave do objeto `items` que será usada para o rótulo de cada opção no formato `{ label: string }`.
  * @param {string} [params.defaultValue='0'] - Valor padrão a ser incluído como a primeira opção, com o valor `defaultValue`. O valor padrão é `'0'`.
  * @param {string} [params.defaultLabel='Todos'] - Rótulo padrão a ser incluído como a primeira opção. O valor padrão é `'Todos'`.
+ * @param {keyof T} [params.childrenKey] - Chave opcional no objeto `item` que contém um array de sub-itens (filhos) do tipo `T`.
+ * Se fornecida, a função processará os itens de forma recursiva.
  *
  * @returns {{ value: string, label: string }[]} Array de objetos no formato `{ value, label }`, incluindo uma opção padrão no início do array.
  *
@@ -57,6 +59,9 @@ interface BuildSelectOptionsParams<T> {
   labelKey: keyof T;
   defaultValue?: string;
   defaultLabel?: string;
+  childrenKey?: keyof T;
+  includeDefaultOption?: boolean;
+  _isRecursiveCall?: boolean;
 }
 export const buildSelectOptions = <T>({
   items = [],
@@ -64,11 +69,40 @@ export const buildSelectOptions = <T>({
   labelKey,
   defaultValue = '0',
   defaultLabel = 'Todos',
+  childrenKey,
+  includeDefaultOption = true,
+  _isRecursiveCall = false,
 }: BuildSelectOptionsParams<T>): { value: string; label: string }[] => {
-  const options = items.map((item) => ({
-    value: String(item[valueKey]),
-    label: String(item[labelKey]),
-  }));
+  const options: { value: string; label: string }[] = [];
 
-  return [{ value: defaultValue, label: defaultLabel }, ...options];
+  if (!_isRecursiveCall && includeDefaultOption) {
+    options.push({ value: defaultValue, label: defaultLabel });
+  }
+
+  items.map((item) => {
+    options.push({
+      value: String(item[valueKey]),
+      label: String(item[labelKey]),
+    });
+
+    if (childrenKey && item[childrenKey] && Array.isArray(item[childrenKey])) {
+      const subItems = item[childrenKey] as T[];
+
+      if (subItems.length > 0) {
+        const subOptions = buildSelectOptions<T>({
+          items: subItems,
+          valueKey,
+          labelKey,
+          childrenKey,
+          defaultValue,
+          defaultLabel,
+          includeDefaultOption: false,
+          _isRecursiveCall: true,
+        });
+        options.push(...subOptions);
+      }
+    }
+  });
+
+  return options;
 };

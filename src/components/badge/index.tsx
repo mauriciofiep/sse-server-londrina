@@ -53,7 +53,7 @@ export const Badge = ({
 
 // Componente BadgeCase para condições (opcional)
 interface BadgeCaseProps {
-  value: string | number | boolean;
+  value: string | number | boolean | null;
   cases: Record<string, { label: string; variant?: Variant }>;
   defaultCase?: { label: string; variant?: Variant };
   rounded?: Rounded;

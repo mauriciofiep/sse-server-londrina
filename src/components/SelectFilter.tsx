@@ -19,6 +19,7 @@ interface StatusSelectProps {
   options?: { value: string; label: string }[];
   defaultValue?: string;
   placeholder?: string;
+  responsive?: boolean;
 }
 
 export function SelectFilter({
@@ -33,6 +34,7 @@ export function SelectFilter({
   ],
   defaultValue = '2',
   placeholder = 'Status',
+  responsive = false,
 }: StatusSelectProps) {
   // Converter o value interno para o Select
   // Se value === '', mostrar '2' no select para representar "Todos"
@@ -44,7 +46,7 @@ export function SelectFilter({
   }
 
   return (
-    <div className="w-48">
+    <div className={`${responsive ? 'w-full' : 'w-48'}`}>
       <label className="block text-sm font-medium mb-1" htmlFor={id}>
         {label}
       </label>

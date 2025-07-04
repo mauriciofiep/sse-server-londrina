@@ -129,7 +129,7 @@ export const buildPublicLightingPoints = (
       latitude: initialData?.latitude || geoData?.latitude || '0',
       longitude: initialData?.longitude || geoData?.longitude || '0',
       point_type: initialData?.point_type || geoData?.point_type || '',
-      is_risk_area_for_wining_theft: initialData?.is_risk_area_for_wining_theft || false,
+      is_risk_area_for_wiring_theft: initialData?.is_risk_area_for_wiring_theft || false,
       status: initialData?.status || 1,
       abnormality_label: initialData?.abnormality_label || '',
       group_id: mainGroupId as number,
