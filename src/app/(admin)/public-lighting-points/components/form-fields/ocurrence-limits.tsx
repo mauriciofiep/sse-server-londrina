@@ -32,10 +32,10 @@ export default function OccurrenceLimits({ control, readOnly }: OccurrenceLimits
               max={max}
               disabled={readOnly}
               placeholder={placeholder}
-              value={value ?? ''}
+              value={value === null || value === undefined ? '' : value}
               onChange={(e) => {
                 const val = e.target.value;
-                onChange(val === '' ? undefined : parseFloat(val));
+                onChange(val === '' ? null : parseFloat(val));
               }}
               {...restField}
             />

@@ -15,7 +15,7 @@ export interface DefaultPublicLightingPoint {
   tag: number;
   point_type: string;
   is_risk_area_for_wiring_theft: boolean;
-  consumer_unit_code?: number;
+  consumer_unit_code?: number | null;
   photo_lighting_point?: string;
   latitude: string;
   longitude: string;

@@ -33,12 +33,13 @@ const isValidDateFormat = (date: string): boolean => {
 export const LightingPointFormDataSchema = z
   .object({
     /** Etiqueta identificadora do ponto */
-    tag: z.number({ message: 'Etiqueta é obrigatória' }).min(1, 'Etiqueta do ponto é obrigatório'),
+    tag: z
+      .number({ message: 'Etiqueta é obrigatória' })
+      .min(1, 'Etiqueta do ponto é obrigatório')
+      .transform((val) => (val ? Number(val) : '')),
 
     /** Código da unidade consumidora */
-    consumer_unit_code: z
-      .union([z.number().min(1, 'Se for um número, deve ser ≥ 1'), z.null()])
-      .transform((val) => (val === null ? '' : val)),
+    consumer_unit_code: z.number().optional().nullable(),
 
     /** Tipo do ponto de iluminação */
     point_type: z
@@ -128,33 +129,25 @@ export const LightingPointFormDataSchema = z
       .optional(),
 
     off_power_min: z
-      .number()
-      .min(0, 'Valor mínimo permitido: 0%')
-      .max(100, 'Valor máximo permitido: 100%')
+      .union([z.number().min(0).max(100), z.null()])
       .optional()
-      .nullable(),
+      .transform((val) => (val === undefined ? null : val)),
 
     off_power_max: z
-      .number()
-      .min(0, 'Valor mínimo permitido: 0%')
-      .max(100, 'Valor máximo permitido: 100%')
+      .union([z.number().min(0).max(100), z.null()])
       .optional()
-      .nullable(),
+      .transform((val) => (val === undefined ? null : val)),
 
     /** Limites de potência para ponto ligado */
     on_power_min: z
-      .number()
-      .min(0, 'Valor mínimo permitido: 0%')
-      .max(150, 'Valor máximo permitido: 150%')
+      .union([z.number().min(0).max(150), z.null()])
       .optional()
-      .nullable(),
+      .transform((val) => (val === undefined ? null : val)),
 
     on_power_max: z
-      .number()
-      .min(0, 'Valor mínimo permitido: 0%')
-      .max(150, 'Valor máximo permitido: 150%')
+      .union([z.number().min(0).max(150), z.null()])
       .optional()
-      .nullable(),
+      .transform((val) => (val === undefined ? null : val)),
   })
   .refine(
     (data) =>
@@ -168,63 +161,46 @@ export const LightingPointFormDataSchema = z
     if (data.point_type === 'C') {
       const { off_power_min, off_power_max, on_power_min, on_power_max } = data;
 
-      // Valida o intervalo de potência para o estado "desligada"
-      const offMinProvided = off_power_min != null;
-      const offMaxProvided = off_power_max != null;
+      const validatePowerRange = (
+        min: number | null | undefined,
+        max: number | null | undefined,
+        fieldPrefix: string,
+      ) => {
+        const minProvided = min !== null && min !== undefined;
+        const maxProvided = max !== null && max !== undefined;
 
-      if (offMinProvided && !offMaxProvided) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Valor máximo é obrigatório se o mínimo for informado.',
-          path: ['off_power_max'],
-        });
-      } else if (!offMinProvided && offMaxProvided) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Valor mínimo é obrigatório se o máximo for informado.',
-          path: ['off_power_min'],
-        });
-      } else if (offMinProvided && offMaxProvided && off_power_min > off_power_max) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'O valor mínimo não pode ser maior que o máximo.',
-          path: ['off_power_min'],
-        });
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'O valor máximo não pode ser menor que o mínimo.',
-          path: ['off_power_max'],
-        });
-      }
+        // Valida obrigatoriedade mútua
+        if (minProvided && !maxProvided) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Valor máximo é obrigatório se o mínimo for informado.`,
+            path: [`${fieldPrefix}_max`],
+          });
+        } else if (!minProvided && maxProvided) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Valor mínimo é obrigatório se o máximo for informado.`,
+            path: [`${fieldPrefix}_min`],
+          });
+        }
 
-      // Valida o intervalo de potência para o estado "ligada"
-      const onMinProvided = on_power_min != null;
-      const onMaxProvided = on_power_max != null;
+        // Valida relação mínimo/máximo
+        if (minProvided && maxProvided && min! > max!) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `O valor mínimo não pode ser maior que o máximo.`,
+            path: [`${fieldPrefix}_min`],
+          });
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `O valor máximo não pode ser menor que o mínimo.`,
+            path: [`${fieldPrefix}_max`],
+          });
+        }
+      };
 
-      if (onMinProvided && !onMaxProvided) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Valor máximo é obrigatório se o mínimo for informado.',
-          path: ['on_power_max'],
-        });
-      } else if (!onMinProvided && onMaxProvided) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'Valor mínimo é obrigatório se o máximo for informado.',
-          path: ['on_power_min'],
-        });
-      } else if (onMinProvided && onMaxProvided && on_power_min > on_power_max) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'O valor mínimo não pode ser maior que o máximo.',
-          path: ['on_power_min'],
-        });
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: 'O valor máximo não pode ser menor que o mínimo.',
-          path: ['on_power_max'],
-        });
-      }
+      validatePowerRange(off_power_min, off_power_max, 'off_power');
+      validatePowerRange(on_power_min, on_power_max, 'on_power');
     }
   });
 

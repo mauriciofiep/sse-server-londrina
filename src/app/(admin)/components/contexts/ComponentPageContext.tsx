@@ -11,6 +11,7 @@ import React, {
 } from 'react';
 import { showAction, listTypes } from '~/app/actions/components';
 import { Component, ComponentType } from '~/interfaces/components';
+import { validateApiResponses } from '~/misc/api-error-handler';
 
 interface ComponentPageContextType {
   component: Component | null;
@@ -46,9 +47,7 @@ export const ComponentPageProvider: React.FC<ComponentPageProviderProps> = ({
         showAction(componentId),
       ]);
 
-      if (!componentTypesResult.success || !componentResult.success) {
-        throw new Error(componentTypesResult.error || componentResult.error || 'Erro desconhecido');
-      }
+      validateApiResponses([componentTypesResult, componentResult]);
 
       setTypes(componentTypesResult.data!);
       setComponentState(componentResult.data!);

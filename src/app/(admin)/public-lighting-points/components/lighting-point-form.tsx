@@ -29,6 +29,7 @@ import { getAddressFromCoordinates } from '~/app/actions/geo-localization';
 import { basePointTypeOptions, baseRegionOptions } from '../helpers/select-options';
 import { LightingPoint, LightingPointFormData } from '~/interfaces/public-lighting-point';
 import { PointComponentProvider } from '../contexts/public-lighting-point-component-context';
+import { validateApiResponses } from '~/misc/api-error-handler';
 
 const MapPositionDirectionPicker = dynamic(
   () => import('./form-components/map-position-direction-picker'),
@@ -73,7 +74,7 @@ export default function LightingPointForm({
     resolver: zodResolver(schema),
     defaultValues: {
       tag: undefined,
-      consumer_unit_code: undefined,
+      consumer_unit_code: null,
       point_type: '',
       photo_lighting_point: undefined,
       is_risk_area_for_wiring_theft: false,
@@ -152,14 +153,9 @@ export default function LightingPointForm({
           listStatesOrCities(),
           getGroupsAction({ per_page: 1000 }),
         ]);
-        const errors = [
-          [!statesRes.success, statesRes.error],
-          [!groupRes.success, groupRes.error],
-        ].filter(([hasError]) => hasError);
 
-        if (errors.length > 0) {
-          throw new Error(errors.map(([, e]) => e).join(' | '));
-        }
+        // Validação simples e direta
+        validateApiResponses([statesRes, groupRes]);
 
         setStates(
           buildSelectOptions({
@@ -220,8 +216,8 @@ export default function LightingPointForm({
         fetchCities(point.state.id);
       }
       form.reset({
-        tag: point.tag,
-        consumer_unit_code: point.consumer_unit_code ?? undefined,
+        tag: Number(point.tag) ?? undefined,
+        consumer_unit_code: point.consumer_unit_code ?? null,
         point_type: point.point_type ?? '',
         photo_lighting_point: undefined,
         is_risk_area_for_wiring_theft: point.is_risk_area_for_wiring_theft ?? false,

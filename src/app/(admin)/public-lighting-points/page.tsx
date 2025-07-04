@@ -26,6 +26,7 @@ import { listLightingPointAction } from '~/app/actions/public-lighting-points';
 import { basePointTypeOptions, baseRegionOptions } from './helpers/select-options';
 import { LightingPoint, LightingPointFilters } from '~/interfaces/public-lighting-point';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { validateApiResponses } from '~/misc/api-error-handler';
 
 const MapPositionDirectionPicker = dynamic(
   () => import('./components/form-components/map-position-direction-picker'),
@@ -86,7 +87,7 @@ export default function PublicPointPage() {
     },
     {
       key: 'region',
-      header: 'Regição',
+      header: 'Região',
       render: (item) => item.region ?? '-',
     },
     {
@@ -149,15 +150,8 @@ export default function PublicPointPage() {
           getGroupsAction({ per_page: 1000 }),
           listLuminairesAction({ per_page: 1000 }),
         ]);
-        const errors = [
-          [!lightingPointRes.success, lightingPointRes.error],
-          [!groupRes.success, groupRes.error],
-          [!luminaireRes.success, luminaireRes.error],
-        ].filter(([hasError]) => hasError);
 
-        if (errors.length > 0) {
-          throw new Error(errors.map(([, e]) => e).join(' | '));
-        }
+        validateApiResponses([lightingPointRes, groupRes, luminaireRes]);
 
         setMeta(lightingPointRes.meta);
         setLinks(lightingPointRes.links);

@@ -114,7 +114,7 @@ export async function deleteComponentFromPoint(
 }
 
 // Components
-export async function lisComponentsPoint(id: number): Promise<DefaultResponse<ComponentsProps[]>> {
+export async function listComponentsPoint(id: number): Promise<DefaultResponse<ComponentsProps[]>> {
   const result = await api<ComponentsProps[]>(`${BASE_URL}/${id}/list/components`, {
     method: 'GET',
   });
