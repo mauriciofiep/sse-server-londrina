@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useState, useTransition } from 'react';
+import React, { useEffect, useMemo, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
 import Modal from '~/components/Modal';
 import PageLayout from '~/components/layout/PageLayout';
@@ -55,92 +55,95 @@ export default function PublicPointPage() {
 
   const [isPending, startTransition] = useTransition();
 
-  const columns: Column<LightingPoint>[] = [
-    {
-      key: 'point_type',
-      header: 'Tipo',
-      render: (item) => {
-        return (
-          <BadgeCase
-            value={item.point_type}
-            cases={{
-              V: { label: 'Viário', variant: 'light' },
-              O: { label: 'Ornamental', variant: 'light' },
-              C: { label: 'Comando', variant: 'light' },
-              G: { label: 'Genérico', variant: 'light' },
-            }}
-            defaultCase={{ label: '-', variant: 'light' }}
-          />
-        );
-      },
-    },
-    {
-      key: 'tag',
-      header: 'Etiqueta',
-      render: (item) => item.tag,
-    },
-    {
-      key: 'address',
-      header: 'Endereço',
-      width: 'min-w-[250px]',
-      render: (item) => getPublicLightingPointAddress(item),
-    },
-    {
-      key: 'region',
-      header: 'Região',
-      render: (item) => item.region ?? '-',
-    },
-    {
-      key: 'group',
-      header: 'Grupo',
-      className: 'text-nowrap',
-      render: (item) => <span className="text-nowrap">{item.group?.name ?? '-'}</span>,
-    },
-    {
-      key: 'operacoes',
-      header: 'Operações',
-      width: 'w-[90px]',
-      render: (item) => (
-        <div className="text-center">
-          <div className="inline-flex items-center gap-3">
-            <LinkAction
-              href={ROUTES.PUBLIC_LIGHTING_POINTS_SHOW(item.id)}
-              permission="view_ip_point"
-              icon={<Eye className="cursor-pointer" />}
-            />
-            <LinkAction
-              href={ROUTES.PUBLIC_LIGHTING_POINTS_EDIT(item.id)}
-              permission="edit_ip_point"
-              icon={<Pencil className="cursor-pointer" />}
-            />
-
-            <button
-              className="inline-flex items-center text-gray-600 hover:text-gray-800"
-              onClick={() => {
-                setSelectedPoint(item);
-                setShowMap(true);
+  const columns = useMemo(
+    (): Column<LightingPoint>[] => [
+      {
+        key: 'point_type',
+        header: 'Tipo',
+        render: (item) => {
+          return (
+            <BadgeCase
+              value={item.point_type}
+              cases={{
+                V: { label: 'Viário', variant: 'light' },
+                O: { label: 'Ornamental', variant: 'light' },
+                C: { label: 'Comando', variant: 'light' },
+                G: { label: 'Genérico', variant: 'light' },
               }}
-            >
-              <MapIcon className="cursor-pointer w-5 h-5" />
-            </button>
-
-            <LinkAction
-              href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
-              permission="edit_management_module"
-              icon={<TbCloudSearch className="cursor-pointer w-6 h-6" />}
+              defaultCase={{ label: '-', variant: 'light' }}
             />
+          );
+        },
+      },
+      {
+        key: 'tag',
+        header: 'Etiqueta',
+        render: (item) => item.tag,
+      },
+      {
+        key: 'address',
+        header: 'Endereço',
+        width: 'min-w-[250px]',
+        render: (item) => getPublicLightingPointAddress(item),
+      },
+      {
+        key: 'region',
+        header: 'Região',
+        render: (item) => item.region ?? '-',
+      },
+      {
+        key: 'group',
+        header: 'Grupo',
+        className: 'text-nowrap',
+        render: (item) => <span className="text-nowrap">{item.group?.name ?? '-'}</span>,
+      },
+      {
+        key: 'operacoes',
+        header: 'Operações',
+        width: 'w-[90px]',
+        render: (item) => (
+          <div className="text-center">
+            <div className="inline-flex items-center gap-3">
+              <LinkAction
+                href={ROUTES.PUBLIC_LIGHTING_POINTS_SHOW(item.id)}
+                permission="view_ip_point"
+                icon={<Eye className="cursor-pointer" />}
+              />
+              <LinkAction
+                href={ROUTES.PUBLIC_LIGHTING_POINTS_EDIT(item.id)}
+                permission="edit_ip_point"
+                icon={<Pencil className="cursor-pointer" />}
+              />
 
-            <LinkAction
-              href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
-              permission="edit_management_module"
-              icon={<Zap className="cursor-pointer" />}
-            />
+              <button
+                className="inline-flex items-center text-gray-600 hover:text-gray-800"
+                onClick={() => {
+                  setSelectedPoint(item);
+                  setShowMap(true);
+                }}
+              >
+                <MapIcon className="cursor-pointer w-5 h-5" />
+              </button>
+
+              <LinkAction
+                href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
+                permission="edit_management_module"
+                icon={<TbCloudSearch className="cursor-pointer w-6 h-6" />}
+              />
+
+              <LinkAction
+                href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
+                permission="edit_management_module"
+                icon={<Zap className="cursor-pointer" />}
+              />
+            </div>
           </div>
-        </div>
-      ),
-      className: 'text-center',
-    },
-  ];
+        ),
+        className: 'text-center',
+      },
+    ],
+    [],
+  );
 
   useEffect(() => {
     startTransition(async () => {
