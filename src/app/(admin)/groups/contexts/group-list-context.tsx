@@ -17,6 +17,7 @@ import { getGeoJsonDataAction } from '~/app/actions/geojson-map';
 import { Telemanagement } from '~/interfaces/telemanagement-params';
 import { listAction } from '~/app/actions/operation-modes-standard';
 import { getTelemanagementsAction } from '~/app/actions/telemanagement-parameters';
+import { validateApiResponses } from '~/misc/api-error-handler';
 
 interface GroupListContextType {
   groups: Group[];
@@ -50,16 +51,8 @@ export const GroupListProvider = ({ children }: { children: ReactNode }) => {
         getTelemanagementsAction({ per_page: 100 }),
         listAction({ per_page: 100 }),
       ]);
-      const errors = [
-        [!groupsRes.success, groupsRes.error],
-        [!geoJsonRes.success, geoJsonRes.error],
-        [!telemanagementRes.success, telemanagementRes.error],
-        [!operationModesRes.success, operationModesRes.error],
-      ].filter(([hasError]) => hasError);
 
-      if (errors.length > 0) {
-        throw new Error(errors.map(([, e]) => e).join(' | '));
-      }
+      validateApiResponses([groupsRes, geoJsonRes, telemanagementRes, operationModesRes]);
 
       setGroups(groupsRes.data ?? []);
       setGeoJsonData(geoJsonRes.data);

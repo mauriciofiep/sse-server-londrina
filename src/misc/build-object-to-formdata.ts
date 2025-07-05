@@ -19,6 +19,8 @@ export const objectToFormData = <T extends Record<string, unknown>>(obj: T): For
       formData.append(key, value);
     } else if (typeof value === 'boolean') {
       formData.append(key, value ? '1' : '0');
+    } else if (value === null) {
+      formData.append(key, '');
     } else {
       formData.append(key, String(value));
     }

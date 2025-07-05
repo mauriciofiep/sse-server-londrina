@@ -11,7 +11,7 @@ import React, {
 
 import {
   deleteComponentFromPoint,
-  lisComponentsPoint,
+  listComponentsPoint,
   showComponentsPoint,
 } from '~/app/actions/public-lighting-points';
 import { DefaultSelectOptions } from '~/interfaces/default-select-options';
@@ -37,6 +37,7 @@ import { componentModalSchema } from '~/validations/public-lighting-point';
 import { isCustomError, saveComponentLightingPoint } from '../helpers/helpers';
 import { setFormErrorsFromApi } from '~/misc/set-form-errors';
 import { usePublicLightingPoint } from './public-lighting-point-context';
+import { validateApiResponses } from '~/misc/api-error-handler';
 
 interface PointComponentContextType {
   loading: boolean;
@@ -149,16 +150,7 @@ export const PointComponentProvider: React.FC<PointComponentProviderProps> = ({
         listModules({ status: '1', linked: '0', per_page: 1000 }),
       ]);
 
-      const errors = [
-        [!luminairesRes.success, luminairesRes.error],
-        [!componentsRes.success, componentsRes.error],
-        [!gatewayRes.success, gatewayRes.error],
-        [!moduleRes.success, moduleRes.error],
-      ].filter(([hasError]) => hasError);
-
-      if (errors.length > 0) {
-        throw new Error(errors.map(([, e]) => e).join(' | '));
-      }
+      validateApiResponses([luminairesRes, componentsRes, gatewayRes, moduleRes]);
 
       setLuminairesOptions(
         buildSelectOptions<Luminaire>({
@@ -203,7 +195,7 @@ export const PointComponentProvider: React.FC<PointComponentProviderProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const response = await lisComponentsPoint(point_id);
+      const response = await listComponentsPoint(point_id);
 
       if (!response.success) {
         throw new Error(response.error || 'Erro desconhecido');
