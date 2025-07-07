@@ -18,17 +18,21 @@ const nextConfig = {
       {
         protocol: 'http',
         hostname: 'localhost',
-        port: '5001', // Especifique a porta do seu backend/storage
-        pathname: '/storage/**', // Permite qualquer imagem dentro do caminho /storage/
+        port: '5001',
+        pathname: '/storage/**',
       },
-      // Adicione aqui outras configurações para o ambiente de produção se necessário
-      // Exemplo:
-      // {
-      //   protocol: 'https',
-      //   hostname: 'api.seu-dominio.com',
-      //   port: '',
-      //   pathname: '/storage/**',
-      // }
+      {
+        protocol: 'https',
+        hostname: '1142-review-develop-3zknud.k8s.senailondrina.com',
+        port: '',
+        pathname: '/storage/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cml-back-end.k8s.senailondrina.com',
+        port: '',
+        pathname: '/storage/**',
+      },
     ],
   },
 };

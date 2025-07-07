@@ -50,6 +50,11 @@ export default function Components({ isPending, readOnly }: ComponentProps) {
     clearForm,
   } = usePointComponent();
 
+  const luminaires_count =
+    components.filter((component) => component.type === 'luminaire').length ?? null;
+
+  console.log(luminaires_count);
+
   const { showError } = useMessageDialog();
   const [viewingLuminaire, setViewingLuminaire] = useState<Luminaire | null>(null);
 
@@ -127,7 +132,16 @@ export default function Components({ isPending, readOnly }: ComponentProps) {
       <h3 className="text-base font-semibold border-b py-1 mt-6 mb-4">Componentes</h3>
 
       <div className="grid grid-cols-1 md:grid-cols-4 mb-4">
-        <Button type="button" disabled={readOnly || isPending} onClick={handleOpenCreateModal}>
+        {/* Se ele for um superpost (point.is_super), eu preciso verificar a quantidade de componnentes do tipo luminaria com a quantidade do (point.luminaire_count), não pode cadastrar mais luminarias que o limit disponivel */}
+        <Button
+          type="button"
+          disabled={
+            readOnly ||
+            isPending ||
+            (point?.is_super && (luminaires_count || 0) >= (point?.luminaires_count || 0))
+          }
+          onClick={handleOpenCreateModal}
+        >
           <CirclePlus /> Adicionar componente
         </Button>
       </div>
