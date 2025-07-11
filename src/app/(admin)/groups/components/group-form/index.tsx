@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-// import dynamic from 'next/dynamic';
+import React, { useCallback, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 
 import { useForm } from 'react-hook-form';
 import { ROUTES } from '~/configs/routes';
@@ -18,10 +18,12 @@ import { useGroupDetail } from '../../contexts/group-detail-context';
 import { FormAndMapContainer } from './components/group-form-container';
 import { Group, GroupFormData, GroupFormMode, GroupListPoint } from '~/interfaces/group';
 import { extractInitialPoints } from './group-form-helpers';
+import { useGroupPointsReconciliation } from './hooks/use-group-points-reconciliation';
+import { LegendMap } from './components/legend';
 
-// const GroupMap = dynamic(() => import('../group-map'), {
-//   ssr: false,
-// });
+const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
+  ssr: false,
+});
 
 interface GroupFormProps {
   type?: GroupFormMode;
@@ -30,10 +32,7 @@ interface GroupFormProps {
 
 const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: GroupFormProps) => {
   const initialCenter: [number, number] = [-23.3105, -51.1629];
-  console.log(initialCenter);
   const router = useRouter();
-
-  const [selectedPoint, setSelectedPoint] = useState<GroupListPoint[]>([]);
 
   const { operatingModes, telemanagements, refresh: refreshGroupList } = useGroupList();
   const { save } = useGroupDetail();
@@ -57,8 +56,13 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
       operating_mode: undefined,
       telemanagement_parameter: undefined,
       public_lighting_points: [],
+      apply_telemanagement_parameters_for_subgroups: false,
+      apply_operation_parameters_for_subgroups: false,
     },
   });
+
+  const { selectedPoints, handlePointClick, handlePolygonChange, layerDefinitions } =
+    useGroupPointsReconciliation({ initialGroupProp, setValue });
 
   const handleValueChange = useCallback(
     (field: keyof GroupFormData, value: unknown) => {
@@ -103,7 +107,6 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
     if (!initialGroupProp) return;
 
     const points: GroupListPoint[] = extractInitialPoints(initialGroupProp);
-    setSelectedPoint(points);
 
     reset({
       name: initialGroupProp?.name ?? '',
@@ -119,14 +122,20 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
           : Number(initialGroupProp.telemanagement_parameter)
         : undefined,
       public_lighting_points: points.map((point) => point.id),
+      apply_telemanagement_parameters_for_subgroups:
+        initialGroupProp.apply_telemanagement_parameters_for_subgroups ?? false,
+      apply_operation_parameters_for_subgroups:
+        initialGroupProp.apply_operation_parameters_for_subgroups ?? false,
     });
   }, [initialGroupProp, reset]);
+
+  const isEditableMap = type === GroupFormMode.EDIT || type === GroupFormMode.CREATE;
 
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {type !== GroupFormMode.LIST && (
-          <GroupPointsList points={selectedPoint ?? []} columns={columns} mode={type} />
+          <GroupPointsList points={selectedPoints ?? []} columns={columns} mode={type} />
         )}
 
         <FormAndMapContainer type={type}>
@@ -141,14 +150,18 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
               mode={type}
             />
           )}
-          {/* <GroupMap
-            geoJsonData={undefined}
-            group={initialGroupProp}
-            initialCenter={initialCenter}
-            type={type}
-            onAddPointsToGroup={handleAddPoints}
-            onRemovePointFromGroup={handleRemovePoint}
-          /> */}
+          <div className="bg-card rounded-lg border p-4 z-1">
+            <GeoServerMap
+              center={initialCenter}
+              zoom={13}
+              layerDefinitions={layerDefinitions}
+              enableDrawing={isEditableMap}
+              readOnly={!isEditableMap}
+              onPointClick={handlePointClick}
+              onPolygonChange={handlePolygonChange}
+            />
+            <LegendMap type={type} />
+          </div>
         </FormAndMapContainer>
       </div>
 
