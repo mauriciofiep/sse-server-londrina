@@ -35,7 +35,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
   const router = useRouter();
 
   const { operatingModes, telemanagements, refresh: refreshGroupList } = useGroupList();
-  const { save } = useGroupDetail();
+  const { save, loading } = useGroupDetail();
 
   const {
     register,
@@ -71,7 +71,9 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
     [setValue],
   );
 
-  const handleAction = async () => {
+  const handleAction = useCallback(async () => {
+    if (loading) return;
+
     if (type === GroupFormMode.VIEW) {
       router.push(ROUTES.GROUPS_EDIT(initialGroupProp?.id as number));
       return;
@@ -92,7 +94,18 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
 
     await refreshGroupList();
     router.push(ROUTES.GROUPS);
-  };
+  }, [
+    clearErrors,
+    getValues,
+    initialGroupProp?.id,
+    loading,
+    refreshGroupList,
+    router,
+    save,
+    setError,
+    trigger,
+    type,
+  ]);
 
   const columns: Column<GroupListPoint>[] = [
     {
@@ -102,7 +115,6 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
     },
   ];
 
-  // useEffect para popular o formulário e selectedPoint quando initialGroupProp muda
   useEffect(() => {
     if (!initialGroupProp) return;
 
@@ -171,6 +183,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
           cancelHref={ROUTES.GROUPS}
           editHref={ROUTES.GROUPS_EDIT(initialGroupProp?.id as number)}
           onSave={handleAction}
+          isLoading={loading}
         />
       )}
     </>

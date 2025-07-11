@@ -44,7 +44,7 @@ export function GroupFormFields({
   const isDisabled = mode === GroupFormMode.VIEW;
 
   const renderCheckboxField = ({ name, label }: { name: keyof GroupFormData; label: string }) => {
-    if (mode !== GroupFormMode.EDIT) return;
+    if (mode !== GroupFormMode.EDIT && mode !== GroupFormMode.VIEW) return;
     return (
       <Controller
         name={name}

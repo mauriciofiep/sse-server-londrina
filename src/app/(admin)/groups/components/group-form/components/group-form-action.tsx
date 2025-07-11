@@ -7,9 +7,16 @@ interface FormActionsProps {
   cancelHref?: string;
   editHref?: string;
   onSave: () => void;
+  isLoading?: boolean;
 }
 
-export function FormActions({ type, cancelHref = '/', editHref = '/', onSave }: FormActionsProps) {
+export function FormActions({
+  type,
+  cancelHref = '/',
+  editHref = '/',
+  onSave,
+  isLoading = false,
+}: FormActionsProps) {
   return (
     <div className="flex justify-end gap-4 py-3">
       <LinkButton
@@ -20,7 +27,7 @@ export function FormActions({ type, cancelHref = '/', editHref = '/', onSave }: 
       {type === GroupFormMode.VIEW ? (
         <LinkButton label={'Editar'} variant="default" href={editHref} />
       ) : (
-        <Button type="button" onClick={onSave}>
+        <Button type="button" onClick={onSave} disabled={isLoading}>
           Salvar
         </Button>
       )}
