@@ -33,6 +33,8 @@ export interface Group {
   operating_mode?: OperationMode | number | undefined;
   telemanagement_parameter?: Telemanagement | number | undefined;
   public_lighting_points: GroupPublicLightingPoint[];
+  apply_telemanagement_parameters_for_subgroups?: boolean;
+  apply_operation_parameters_for_subgroups?: boolean;
 }
 
 export interface GroupFiltersProps extends DefaultFiltersProps {

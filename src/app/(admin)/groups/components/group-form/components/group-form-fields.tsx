@@ -1,4 +1,5 @@
 import {
+  Checkbox,
   Input,
   Label,
   Select,
@@ -41,6 +42,27 @@ export function GroupFormFields({
   mode,
 }: GroupFormFieldsProps) {
   const isDisabled = mode === GroupFormMode.VIEW;
+
+  const renderCheckboxField = ({ name, label }: { name: keyof GroupFormData; label: string }) => {
+    if (mode !== GroupFormMode.EDIT && mode !== GroupFormMode.VIEW) return;
+    return (
+      <Controller
+        name={name}
+        control={control}
+        render={({ field }) => (
+          <Label className="flex gap-1 items-center">
+            <Checkbox
+              checked={field.value ? true : false}
+              onCheckedChange={field.onChange}
+              disabled={isDisabled}
+            />
+            {label}
+          </Label>
+        )}
+      />
+    );
+  };
+
   return (
     <div className="grid grid-cols-1 2xl:grid-cols-3 gap-3">
       <div>
@@ -53,86 +75,104 @@ export function GroupFormFields({
           onChange={(e) => onValueChange('name', e.target.value)}
           disabled={isDisabled}
           aria-invalid={errors.name ? 'true' : 'false'}
+          className="mt-2"
         />
         {errors.name && <small className="text-danger">{errors.name.message}</small>}
       </div>
 
-      <div>
-        <Label htmlFor="operating_mode" className="text-nowrap">
-          Config. de Operação padrão*
-        </Label>
-        <Controller
-          name="operating_mode"
-          control={control}
-          render={({ field }) => (
-            <Select
-              value={field.value !== undefined ? String(field.value) : ''}
-              onValueChange={(value) => {
-                field.onChange(value ? Number(value) : undefined);
-              }}
-              disabled={isDisabled}
-            >
-              <SelectTrigger
-                id="operating_mode"
-                className="mt-2 w-full"
-                aria-invalid={errors.operating_mode ? 'true' : 'false'}
+      <div className="flex flex-col gap-2">
+        <div>
+          <Label htmlFor="operating_mode" className="text-nowrap">
+            Config. de Operação padrão*
+          </Label>
+          <Controller
+            name="operating_mode"
+            control={control}
+            render={({ field }) => (
+              <Select
+                value={field.value !== undefined ? String(field.value) : ''}
+                onValueChange={(value) => {
+                  field.onChange(value ? Number(value) : undefined);
+                }}
+                disabled={isDisabled}
               >
-                <SelectValue placeholder="Selecionar modo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {operatingModes.map((p) => (
-                    <SelectItem key={p.id} value={String(p.id)}>
-                      {p.description}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+                <SelectTrigger
+                  id="operating_mode"
+                  className="mt-2 w-full"
+                  aria-invalid={errors.operating_mode ? 'true' : 'false'}
+                >
+                  <SelectValue placeholder="Selecionar modo" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {operatingModes.map((p) => (
+                      <SelectItem key={p.id} value={String(p.id)}>
+                        {p.description}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.operating_mode && (
+            <small className="text-danger">{errors.operating_mode.message}</small>
           )}
-        />
-        {errors.operating_mode && (
-          <small className="text-danger">{errors.operating_mode.message}</small>
-        )}
+        </div>
+
+        <div className="mt-1 flex items-center gap-2">
+          {renderCheckboxField({
+            name: 'apply_operation_parameters_for_subgroups',
+            label: 'Aplicar config. de Operação padrão para subgrupos',
+          })}
+        </div>
       </div>
 
-      <div>
-        <Label htmlFor="telemanagement_parameter" className="text-nowrap">
-          Config. de Parâmetros*
-        </Label>
-        <Controller
-          name="telemanagement_parameter"
-          control={control}
-          render={({ field }) => (
-            <Select
-              value={field.value !== undefined ? String(field.value) : ''}
-              onValueChange={(value) => {
-                field.onChange(value ? Number(value) : undefined);
-              }}
-              disabled={isDisabled}
-            >
-              <SelectTrigger
-                id="telemanagement_parameter"
-                className="mt-2 w-full"
-                aria-invalid={errors.telemanagement_parameter ? 'true' : 'false'}
+      <div className="flex flex-col gap-2">
+        <div>
+          <Label htmlFor="telemanagement_parameter" className="text-nowrap">
+            Config. de Parâmetros*
+          </Label>
+          <Controller
+            name="telemanagement_parameter"
+            control={control}
+            render={({ field }) => (
+              <Select
+                value={field.value !== undefined ? String(field.value) : ''}
+                onValueChange={(value) => {
+                  field.onChange(value ? Number(value) : undefined);
+                }}
+                disabled={isDisabled}
               >
-                <SelectValue placeholder="Selecionar configuração" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectGroup>
-                  {telemanagements.map((p) => (
-                    <SelectItem key={p.id} value={String(p.id)}>
-                      {p.description}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+                <SelectTrigger
+                  id="telemanagement_parameter"
+                  className="mt-2 w-full"
+                  aria-invalid={errors.telemanagement_parameter ? 'true' : 'false'}
+                >
+                  <SelectValue placeholder="Selecionar configuração" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {telemanagements.map((p) => (
+                      <SelectItem key={p.id} value={String(p.id)}>
+                        {p.description}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.telemanagement_parameter && (
+            <small className="text-danger">{errors.telemanagement_parameter.message}</small>
           )}
-        />
-        {errors.telemanagement_parameter && (
-          <small className="text-danger">{errors.telemanagement_parameter.message}</small>
-        )}
+        </div>
+        <div className="mt-1 flex items-center gap-2">
+          {renderCheckboxField({
+            name: 'apply_telemanagement_parameters_for_subgroups',
+            label: 'Aplicar config. de parâmetros para subgrupos',
+          })}
+        </div>
       </div>
     </div>
   );
