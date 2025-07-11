@@ -11,4 +11,6 @@ export const groupFormSchema = z.object({
     required_error: 'Parâmetro de telegestão é obrigatório',
   }),
   public_lighting_points: z.array(z.number()).default([]),
+  apply_telemanagement_parameters_for_subgroups: z.boolean().default(false),
+  apply_operation_parameters_for_subgroups: z.boolean().default(false),
 });
