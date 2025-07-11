@@ -5,7 +5,7 @@ import * as GeoJSONTypes from 'geojson';
 import GeoJsonMap from '~/components/map/geo-json-map';
 
 import L from 'leaflet';
-import { LegendMap } from './components/legend';
+import { LegendMap } from '../group-form/components/legend';
 import { CreatePane } from './components/create-pane';
 import { BELONGS_TO_OTHER_GROUPS } from '../../helpers/map-icons';
 import { getAllSubgroupIDs } from '../../helpers/get-all-subgroups-ids';

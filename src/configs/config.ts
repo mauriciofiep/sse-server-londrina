@@ -11,6 +11,19 @@ const config = {
   api: {
     url: process.env.NEXT_PUBLIC_API_URL || '',
   },
+  geoserver: {
+    url: process.env.NEXT_PUBLIC_GEOSERVER_URL || '',
+    defaultOutputFormat: 'application/json',
+    defaultVersion: '1.3.0',
+
+    layers: {
+      groupPoints: 'cml_londrina:vw_group_public_lighting_points',
+      alertPoints: 'cml_londrina:vw_alert_points',
+      anomalyPoints: 'cml_londrina:vw_anomaly_points',
+      occurrencePoints: 'cml_londrina:vw_occurrence_points',
+      lightingPoints: 'cml_londrina:vw_public_lighting_points',
+    },
+  },
 };
 
 export { config };
