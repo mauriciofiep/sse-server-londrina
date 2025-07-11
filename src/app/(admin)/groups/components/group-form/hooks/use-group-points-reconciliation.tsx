@@ -118,7 +118,7 @@ export const useGroupPointsReconciliation = ({
 
   const layerDefinitions = useMemo(() => {
     const viewParams: Record<string, unknown> = {
-      group: initialGroupProp?.id,
+      group: initialGroupProp?.id === -1 ? null : initialGroupProp?.id,
       selected_point: Array.from(manuallyAddedPoints.keys()).join('|'),
       removed_point: Array.from(manuallyRemovedPoints.keys()).join('|'),
       intersect_geom: polygonFilterWKT,
