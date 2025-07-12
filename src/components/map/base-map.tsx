@@ -4,6 +4,7 @@ import React, { forwardRef } from 'react';
 
 import L, { LatLngExpression } from 'leaflet';
 import { MapContainer, TileLayer, MapContainerProps } from 'react-leaflet';
+import { translateDrawPtBr, applyMapTranslation } from './translate/pt-br';
 
 interface BaseMapProps extends Omit<MapContainerProps, 'children' | 'center' | 'zoom'> {
   center: LatLngExpression;
@@ -29,13 +30,28 @@ const BaseMap = forwardRef<L.Map, BaseMapProps>(
     }: BaseMapProps,
     ref,
   ) => {
+    // Callback para aplicar tradução quando o mapa estiver pronto
+    const handleMapCreated = (map: L.Map | null) => {
+      if (map) {
+        map.whenReady(async () => {
+          await translateDrawPtBr();
+          applyMapTranslation(map);
+        });
+      }
+
+      if (ref && typeof ref === 'function') {
+        ref(map);
+      } else if (ref) {
+        ref.current = map;
+      }
+    };
     return (
       <MapContainer
         center={center}
         zoom={zoom}
         className={`h-full w-full ${className} z-1`}
         style={{ minHeight }}
-        ref={ref}
+        ref={handleMapCreated}
         {...restMapOptions}
       >
         <TileLayer attribution={tileLayerAttribution} url={tileLayerUrl} />
