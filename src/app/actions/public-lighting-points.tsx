@@ -175,3 +175,34 @@ export async function showComponentsPoint({
 
   return result;
 }
+
+// Listagem de pontos ornamentais lincado ao ponto de compando
+export async function listLinkedOrnamentalPoints(
+  point_id: number,
+): Promise<DefaultResponse<LightingPoint[]>> {
+  const result = await api<LightingPoint[]>(`${BASE_URL}/${point_id}/children`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  return result;
+}
+
+export async function createLinkedOrnamentalPoints(
+  point: LightingPoint,
+  points: number[],
+): Promise<DefaultResponse<LightingPoint[]>> {
+  const result = await api<LightingPoint[]>(`${BASE_URL}/${point.id}/children/bind`, {
+    method: 'PATCH',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      public_lighting_point_id: points,
+    }),
+  });
+
+  return result;
+}

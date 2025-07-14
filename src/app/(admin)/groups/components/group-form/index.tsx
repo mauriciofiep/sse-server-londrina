@@ -143,7 +143,6 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
 
   const isEditableMap = type === GroupFormMode.EDIT || type === GroupFormMode.CREATE;
 
-  console.log(layerDefinitions);
   return (
     <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
