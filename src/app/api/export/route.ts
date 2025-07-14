@@ -4,6 +4,7 @@ import { config } from '~/configs/config';
 import { CONTENT_TYPES } from '~/configs/CONTENT_TYPES';
 
 const DEFAULT_TYPE = 'xlsx';
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
   try {

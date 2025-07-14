@@ -12,8 +12,6 @@ import React, {
 import { Group } from '~/interfaces/group';
 import { getGroupsAction } from '~/app/actions/group';
 import { OperationMode } from '~/interfaces/operation-modes';
-import { GeoJsonCollections } from '~/interfaces/geojson-map';
-import { getGeoJsonDataAction } from '~/app/actions/geojson-map';
 import { Telemanagement } from '~/interfaces/telemanagement-params';
 import { listAction } from '~/app/actions/operation-modes-standard';
 import { getTelemanagementsAction } from '~/app/actions/telemanagement-parameters';
@@ -21,7 +19,6 @@ import { validateApiResponses } from '~/misc/api-error-handler';
 
 interface GroupListContextType {
   groups: Group[];
-  geoJsonData: GeoJsonCollections | undefined;
   telemanagements: Telemanagement[];
   operatingModes: OperationMode[];
   loading: boolean;
@@ -37,7 +34,6 @@ export const GroupListProvider = ({ children }: { children: ReactNode }) => {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [geoJsonData, setGeoJsonData] = useState<GeoJsonCollections | undefined>(undefined);
   const [telemanagements, setTelemanagements] = useState<Telemanagement[]>([]);
   const [operatingModes, setOperatingModes] = useState<OperationMode[]>([]);
 
@@ -45,17 +41,15 @@ export const GroupListProvider = ({ children }: { children: ReactNode }) => {
     setLoading(true);
     setError(null);
     try {
-      const [groupsRes, geoJsonRes, telemanagementRes, operationModesRes] = await Promise.all([
+      const [groupsRes, telemanagementRes, operationModesRes] = await Promise.all([
         getGroupsAction(),
-        getGeoJsonDataAction(),
         getTelemanagementsAction({ per_page: 100 }),
         listAction({ per_page: 100 }),
       ]);
 
-      validateApiResponses([groupsRes, geoJsonRes, telemanagementRes, operationModesRes]);
+      validateApiResponses([groupsRes, telemanagementRes, operationModesRes]);
 
       setGroups(groupsRes.data ?? []);
-      setGeoJsonData(geoJsonRes.data);
       setTelemanagements(telemanagementRes.data ?? []);
       setOperatingModes(operationModesRes.data ?? []);
       setVersion((v) => v + 1);
@@ -87,7 +81,6 @@ export const GroupListProvider = ({ children }: { children: ReactNode }) => {
     <GroupListContext.Provider
       value={{
         groups,
-        geoJsonData,
         telemanagements,
         operatingModes,
         loading,
