@@ -6,20 +6,20 @@ import { listLinkedOrnamentalPoints } from '~/app/actions/public-lighting-points
 interface UseLinkedLightingPointsProps {
   point_id: number | undefined;
   onChangeLinkedPoints: (points: LightingPoint[]) => void;
+  onChangePointsToUnlink?: (pointIds: number[]) => void;
 }
 
 export const useLinkedLightingPoints = ({
   point_id,
   onChangeLinkedPoints,
+  onChangePointsToUnlink,
 }: UseLinkedLightingPointsProps) => {
   // Estados para gestão de pontos
   const [linkedPoints, setLinkedPoints] = useState<LightingPoint[]>([]);
   const [manuallyAddedPoints, setManuallyAddedPoints] = useState<Map<number, LightingPoint>>(
     new Map(),
   );
-  const [manuallyRemovedPoints, setManuallyRemovedPoints] = useState<Map<number, LightingPoint>>(
-    new Map(),
-  );
+  const [pointsToUnlink, setPointsToUnlink] = useState<Set<number>>(new Set());
   const [pointsFromPolygon, setPointsFromPolygon] = useState<LightingPoint[]>([]);
   const [polygonFilterWKT, setPolygonFilterWKT] = useState<string>('');
 
@@ -34,6 +34,12 @@ export const useLinkedLightingPoints = ({
     },
     [onChangeLinkedPoints],
   );
+
+  useEffect(() => {
+    if (onChangePointsToUnlink) {
+      onChangePointsToUnlink(Array.from(pointsToUnlink));
+    }
+  }, [pointsToUnlink, onChangePointsToUnlink]);
 
   // Carregar pontos já vinculados ao ponto
   useEffect(() => {
@@ -64,7 +70,7 @@ export const useLinkedLightingPoints = ({
   // Limpar seleções quando o point_id mudar
   useEffect(() => {
     setManuallyAddedPoints(new Map());
-    setManuallyRemovedPoints(new Map());
+    setPointsToUnlink(new Set());
     setPolygonFilterWKT('');
     setPointsFromPolygon([]);
     onChangeLinkedPoints([]);
@@ -100,25 +106,29 @@ export const useLinkedLightingPoints = ({
     (pointId: number) => {
       // Verifica se o ponto foi adicionado manualmente nesta sessão
       if (manuallyAddedPoints.has(pointId)) {
-        // Remove da lista de adicionados
         setManuallyAddedPoints((prev) => {
           const newMap = new Map(prev);
           newMap.delete(pointId);
           return newMap;
         });
-      } else {
-        // Ponto vem da lista original (já vinculado), marca para remoção
-        const pointToRemove =
-          linkedPoints.find((p) => p.id === pointId) ||
-          pointsFromPolygon.find((p) => p.id === pointId);
+        return;
+      }
 
-        if (pointToRemove) {
-          setManuallyRemovedPoints((prev) => {
-            const newMap = new Map(prev);
-            newMap.set(pointId, pointToRemove);
-            return newMap;
-          });
-        }
+      // Verifica se o ponto foi adicionado manualmente nesta sessão pela seleção multipla
+      const isFromPolygon = pointsFromPolygon.some((p) => p.id === pointId);
+      if (isFromPolygon) {
+        setPointsFromPolygon((prev) => prev.filter((p) => p.id !== pointId));
+        return;
+      }
+
+      // Se for um ponto que possui parent_id, vai realizar a remoção do ponto
+      const isLinkedPoint = linkedPoints.find((p) => p.id === pointId);
+      if (isLinkedPoint) {
+        setPointsToUnlink((prev) => {
+          const newSet = new Set(prev);
+          newSet.add(pointId);
+          return newSet;
+        });
       }
     },
     [linkedPoints, pointsFromPolygon, manuallyAddedPoints],
@@ -128,8 +138,10 @@ export const useLinkedLightingPoints = ({
   const finalPoints = useMemo(() => {
     const finalPointsMap = new Map<number, LightingPoint>();
 
-    // Adiciona pontos já vinculados (carregados da API)
-    linkedPoints.forEach((p) => finalPointsMap.set(p.id, p));
+    // Adiciona pontos já vinculados (exceto os marcados para desvinculação)
+    linkedPoints
+      .filter((p) => !pointsToUnlink.has(p.id))
+      .forEach((p) => finalPointsMap.set(p.id, p));
 
     // Adiciona pontos do polígono
     pointsFromPolygon.forEach((p) => finalPointsMap.set(p.id, p));
@@ -137,20 +149,27 @@ export const useLinkedLightingPoints = ({
     // Adiciona pontos selecionados manualmente
     manuallyAddedPoints.forEach((p) => finalPointsMap.set(p.id, p));
 
-    // Remove pontos marcados para remoção
-    manuallyRemovedPoints.forEach((p) => finalPointsMap.delete(p.id));
+    // // Adiciona pontos já vinculados (carregados da API)
+    // linkedPoints.forEach((p) => finalPointsMap.set(p.id, p));
 
-    const finalArray = Array.from(finalPointsMap.values());
-    updateFinalPoints(finalArray);
+    // // Adiciona pontos do polígono
+    // pointsFromPolygon.forEach((p) => finalPointsMap.set(p.id, p));
 
-    return finalArray;
-  }, [
-    linkedPoints,
-    pointsFromPolygon,
-    manuallyAddedPoints,
-    manuallyRemovedPoints,
-    updateFinalPoints,
-  ]);
+    // // Adiciona pontos selecionados manualmente
+    // manuallyAddedPoints.forEach((p) => finalPointsMap.set(p.id, p));
+
+    // // Remove pontos marcados para remoção
+    // manuallyRemovedPoints.forEach((p) => finalPointsMap.delete(p.id));
+
+    // const finalArray = Array.from(finalPointsMap.values());
+    // updateFinalPoints(finalArray);
+
+    return Array.from(finalPointsMap.values());
+  }, [linkedPoints, pointsFromPolygon, manuallyAddedPoints, pointsToUnlink]);
+
+  useEffect(() => {
+    updateFinalPoints(finalPoints);
+  }, [finalPoints, updateFinalPoints]);
 
   // Definições de camadas para o GeoServer (apenas pontos disponíveis para vinculação)
   const layerDefinitions = useMemo(() => {

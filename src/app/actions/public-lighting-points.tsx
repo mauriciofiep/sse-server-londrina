@@ -206,3 +206,20 @@ export async function createLinkedOrnamentalPoints(
 
   return result;
 }
+
+export async function deleteLinkedOrnamentalPoints(
+  point: LightingPoint,
+  points: number[],
+): Promise<DefaultResponse<LightingPoint[]>> {
+  const result = await api<LightingPoint[]>(`${BASE_URL}/${point.id}/children/unbind`, {
+    method: 'PATCH',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      public_lighting_point_id: points,
+    }),
+  });
+
+  return result;
+}

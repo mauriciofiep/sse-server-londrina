@@ -30,7 +30,10 @@ import { basePointTypeOptions, baseRegionOptions } from '../helpers/select-optio
 import { LightingPoint, LightingPointFormData } from '~/interfaces/public-lighting-point';
 import { PointComponentProvider } from '../contexts/public-lighting-point-component-context';
 import { validateApiResponses } from '~/misc/api-error-handler';
-import { createLinkedOrnamentalPoints } from '~/app/actions/public-lighting-points';
+import {
+  createLinkedOrnamentalPoints,
+  deleteLinkedOrnamentalPoints,
+} from '~/app/actions/public-lighting-points';
 
 const MapPositionDirectionPicker = dynamic(
   () => import('./form-components/map-position-direction-picker'),
@@ -71,6 +74,7 @@ export default function LightingPointForm({
   const [isMapModalOpen, setMapModalOpen] = useState<boolean>(false);
   const [isSuperPoint, setIsSuperPoint] = useState<boolean>(false);
   const [selectedOrnamentalPoints, setSelectedOrnamentalPoints] = useState<LightingPoint[]>([]);
+  const [pointsToUnlink, setPointsToUnlink] = useState<number[]>([]);
 
   const form = useForm<LightingPointFormData>({
     resolver: zodResolver(schema),
@@ -127,11 +131,12 @@ export default function LightingPointForm({
           return;
         }
 
-        // Persistir os dados dos pontos ornamentais que estão sendo vinculados ao ponto
         if (point && point.point_type === 'C') {
+          // Persistir os dados dos pontos ornamentais que estão sendo vinculados ao ponto
           const data = selectedOrnamentalPoints
             .filter((point) => point.parent_id === null)
             .map((point) => point.id);
+
           if (data.length > 0) {
             const resLinked = await createLinkedOrnamentalPoints(point, data);
 
@@ -141,6 +146,19 @@ export default function LightingPointForm({
               showError('Erro', [resLinked.error || 'Ocorreu um erro desconhecido.']);
               return;
             }
+          }
+
+          // Persistir os pontos que serão desvinculados do ponto
+          if (pointsToUnlink.length > 0) {
+            const resUnLinked = await deleteLinkedOrnamentalPoints(point, pointsToUnlink);
+
+            if (!resUnLinked.success) {
+              console.warn('Falha na resposta da API:', resUnLinked);
+
+              showError('Erro', [resUnLinked.error || 'Ocorreu um erro desconhecido.']);
+              return;
+            }
+            console.log('Pontos a serem removidos:', pointsToUnlink);
           }
         }
 
@@ -345,6 +363,7 @@ export default function LightingPointForm({
                 readOnly={readOnly}
                 point_id={point?.id}
                 onChangeLinkedPoints={setSelectedOrnamentalPoints}
+                onChangePointsToUnlink={setPointsToUnlink}
               />
             </>
           )}

@@ -19,6 +19,7 @@ interface LinkedLightingPointsProps {
   readOnly: boolean;
   point_id: number | undefined;
   onChangeLinkedPoints: (points: LightingPoint[]) => void;
+  onChangePointsToUnlink?: (pointIds: number[]) => void;
 }
 
 export default function LinkedLightingPoints({
@@ -26,6 +27,7 @@ export default function LinkedLightingPoints({
   readOnly,
   point_id,
   onChangeLinkedPoints,
+  onChangePointsToUnlink,
 }: LinkedLightingPointsProps) {
   const initialCenter: [number, number] = config.geoserver.initialCenter;
   const [show, setShow] = useState<boolean>(false);
@@ -38,7 +40,7 @@ export default function LinkedLightingPoints({
     handlePolygonChange,
     handleRemovePoint,
     layerDefinitions,
-  } = useLinkedLightingPoints({ point_id, onChangeLinkedPoints });
+  } = useLinkedLightingPoints({ point_id, onChangeLinkedPoints, onChangePointsToUnlink });
 
   const columns: Column<LightingPoint>[] = [
     {
@@ -66,7 +68,6 @@ export default function LinkedLightingPoints({
               size={'sm'}
               variant={'actionLink'}
               onClick={() => {
-                console.log('item id', item);
                 handleRemovePoint(item.id);
               }}
               className="p-0"
