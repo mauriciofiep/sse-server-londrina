@@ -126,13 +126,13 @@ export default function PublicPointPage() {
               </button>
 
               <LinkAction
-                href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
+                href={'#'}
                 permission="edit_management_module"
                 icon={<TbCloudSearch className="cursor-pointer w-6 h-6" />}
               />
 
               <LinkAction
-                href={ROUTES.OPERATION_MODES_TEMPORARY_EDIT(item.id)}
+                href={'#'}
                 permission="edit_management_module"
                 icon={<Zap className="cursor-pointer" />}
               />

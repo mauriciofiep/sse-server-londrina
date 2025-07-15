@@ -120,6 +120,7 @@ export const LightingPointFormDataSchema = z
 
     /** ID do grupo */
     group_id: z.number().nullable().optional(),
+    parent_id: z.number().nullable().optional().default(null),
 
     /** Quantidade de luminárias */
     luminaires_count: z
