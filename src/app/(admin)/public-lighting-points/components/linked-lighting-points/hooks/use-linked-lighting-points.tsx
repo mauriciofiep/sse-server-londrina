@@ -149,21 +149,6 @@ export const useLinkedLightingPoints = ({
     // Adiciona pontos selecionados manualmente
     manuallyAddedPoints.forEach((p) => finalPointsMap.set(p.id, p));
 
-    // // Adiciona pontos já vinculados (carregados da API)
-    // linkedPoints.forEach((p) => finalPointsMap.set(p.id, p));
-
-    // // Adiciona pontos do polígono
-    // pointsFromPolygon.forEach((p) => finalPointsMap.set(p.id, p));
-
-    // // Adiciona pontos selecionados manualmente
-    // manuallyAddedPoints.forEach((p) => finalPointsMap.set(p.id, p));
-
-    // // Remove pontos marcados para remoção
-    // manuallyRemovedPoints.forEach((p) => finalPointsMap.delete(p.id));
-
-    // const finalArray = Array.from(finalPointsMap.values());
-    // updateFinalPoints(finalArray);
-
     return Array.from(finalPointsMap.values());
   }, [linkedPoints, pointsFromPolygon, manuallyAddedPoints, pointsToUnlink]);
 

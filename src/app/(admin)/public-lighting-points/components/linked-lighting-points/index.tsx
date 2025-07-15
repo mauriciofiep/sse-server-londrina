@@ -1,14 +1,14 @@
-import { SquareDashedMousePointer, Trash } from 'lucide-react';
 import React, { useState } from 'react';
-import { Column, DataTable } from '~/components/DataTable';
-import { Button } from '~/components/ui';
-import { LightingPoint } from '~/interfaces/public-lighting-point';
-import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
-import { OrnamentalMapModal } from './components/ornamental-map-modal';
-
-import { config } from '~/configs/config';
-import { useLinkedLightingPoints } from './hooks/use-linked-lighting-points';
 import dynamic from 'next/dynamic';
+import Modal from '~/components/Modal';
+
+import { Button } from '~/components/ui';
+import { config } from '~/configs/config';
+import { Column, DataTable } from '~/components/DataTable';
+import { SquareDashedMousePointer, Trash } from 'lucide-react';
+import { LightingPoint } from '~/interfaces/public-lighting-point';
+import { useLinkedLightingPoints } from './hooks/use-linked-lighting-points';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
   ssr: false,
@@ -103,8 +103,15 @@ export default function LinkedLightingPoints({
         noDataMessage="Nenhum ponto ornamental vinculado"
       />
 
-      {/* Modal do Mapa */}
-      <OrnamentalMapModal isOpen={show} setShowModal={setShow}>
+      {/* Modal do Mapa de pontos ornamenais */}
+      <Modal
+        open={show}
+        onClose={() => setShow(false)}
+        title="Selecionar pontos ornamentais"
+        size="xl"
+        showCloseButton
+        showCloseButtonText="Selecionar"
+      >
         <GeoServerMap
           center={initialCenter}
           zoom={13}
@@ -114,7 +121,7 @@ export default function LinkedLightingPoints({
           onPointClick={handlePointClick}
           onPolygonChange={handlePolygonChange}
         />
-      </OrnamentalMapModal>
+      </Modal>
     </>
   );
 }
