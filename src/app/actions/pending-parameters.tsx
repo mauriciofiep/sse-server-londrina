@@ -1,0 +1,31 @@
+'use server';
+
+import api from '~/services/api';
+
+import { config } from '~/configs/config';
+import {
+  PendingParametersFiltersProps,
+  PendingParametersProps,
+} from '~/interfaces/pending-parameters';
+import { DefaultResponse } from '~/interfaces/api';
+import { BuildUrlParams } from '~/misc/build-url-params';
+
+const BASE_ROUTE = '/parameter-pendings';
+
+export async function listPendingParameters(
+  params: PendingParametersFiltersProps = {
+    page: 1,
+    per_page: config.pagination.pearPage as number,
+  },
+): Promise<DefaultResponse<PendingParametersProps[]>> {
+  const query = BuildUrlParams({ ...params });
+
+  const result = await api<PendingParametersProps[]>(`${BASE_ROUTE}?${query.toString()}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  return result;
+}

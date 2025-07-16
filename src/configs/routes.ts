@@ -33,6 +33,7 @@ export type StaticRoutes = {
   PUBLIC_LIGHTING_POINTS_IMPORT: string;
   GROUPS: string;
   GROUPS_NEW: string;
+  PENDING_PARAMETERS: string;
 };
 
 export type DynamicRoutes = {
@@ -100,6 +101,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PUBLIC_LIGHTING_POINTS_IMPORT: '/public-lighting-points/import',
   GROUPS: '/groups',
   GROUPS_NEW: '/groups/new',
+  PENDING_PARAMETERS: '/pending-parameters',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>

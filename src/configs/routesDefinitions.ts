@@ -387,4 +387,11 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'list_group',
     protected: true,
   },
+  [ROUTES.PENDING_PARAMETERS]: {
+    path: ROUTES.PENDING_PARAMETERS,
+    label: 'Pendências',
+    parent: ROUTES.HOME,
+    permission: 'list_report_pending_update_modules',
+    protected: true,
+  },
 };

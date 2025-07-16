@@ -18,6 +18,7 @@ import {
   Zap,
   LightbulbIcon,
   Group,
+  ClockAlert,
 } from 'lucide-react';
 import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
@@ -140,5 +141,11 @@ export const items: MenuItem[] = [
     url: ROUTES.PUBLIC_LIGHTING_POINTS,
     icon: LightbulbIcon,
     permission: 'list_ip_point',
+  },
+  {
+    title: 'Pendências',
+    url: ROUTES.PENDING_PARAMETERS,
+    icon: ClockAlert,
+    permission: 'list_report_pending_update_modules',
   },
 ];
