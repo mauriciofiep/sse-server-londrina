@@ -1,6 +1,7 @@
 'use server';
 
 import { cookies } from 'next/headers';
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
   GetStandardOperationModesParams,
@@ -77,16 +78,13 @@ export async function exportXLSXAction(): Promise<DefaultResponse<Blob>> {
     const storedToken = cookies().get('token')?.value || '';
     const token = decodeURIComponent(storedToken);
 
-    const response = await fetch(
-      (process.env.NEXT_PUBLIC_API_URL as string) + '/operating-mode/standard/export',
-      {
-        method: 'GET',
-        headers: {
-          Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          Authorization: `Bearer ${token}`,
-        },
+    const response = await fetch((config.api.url as string) + '/operating-mode/standard/export', {
+      method: 'GET',
+      headers: {
+        Accept: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        Authorization: `Bearer ${token}`,
       },
-    );
+    });
 
     if (!response.ok) {
       return {

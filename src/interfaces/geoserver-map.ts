@@ -10,16 +10,17 @@ export interface GeoServerLayer {
   viewParams?: Record<string, unknown>;
   isClickable?: boolean;
 }
-export interface GeoServerFeature extends GeoJSONTypes.Feature<GeoJSONTypes.Point> {
-  properties: {
-    id: number;
-    tag: number;
-    [key: string]: unknown;
-  };
-}
 
-export interface GeoServerResponse extends GeoJSONTypes.FeatureCollection<GeoJSONTypes.Point> {
-  features: GeoServerFeature[];
+export type GeoServerFeature<
+  G extends GeoJSONTypes.Geometry = GeoJSONTypes.Point,
+  P = { [key: string]: unknown },
+> = GeoJSONTypes.Feature<G, P>;
+
+export interface GeoServerResponse<
+  G extends GeoJSONTypes.Geometry = GeoJSONTypes.Point,
+  P = { [key: string]: unknown },
+> extends GeoJSONTypes.FeatureCollection<G, P> {
+  features: GeoServerFeature<G, P>[];
 }
 
 export interface GeoServerMapProps extends Omit<MapContainerProps, 'children'> {

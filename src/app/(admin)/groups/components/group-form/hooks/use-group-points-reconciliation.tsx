@@ -88,10 +88,34 @@ export const useGroupPointsReconciliation = ({
     return Array.from(finalPointsMap.values());
   }, [initialPoints, manuallyAddedPoints, manuallyRemovedPoints, pointsFromPolygon]);
 
+  const layerDefinitions = useMemo(() => {
+    const viewParams: Record<string, unknown> = {
+      group: initialGroupProp?.id === -1 ? null : initialGroupProp?.id,
+      selected_point: Array.from(manuallyAddedPoints.keys()).join('|'),
+      removed_point: Array.from(manuallyRemovedPoints.keys()).join('|'),
+      intersect_geom: polygonFilterWKT,
+    };
+
+    Object.keys(viewParams).forEach((key) => !viewParams[key] && delete viewParams[key]);
+
+    return [
+      {
+        key: 'group-points-layer',
+        typeName: 'cml_londrina:vw_group_public_lighting_points',
+        style: 'point_group',
+        isClickable: true,
+        viewParams,
+      },
+    ];
+  }, [initialGroupProp, manuallyAddedPoints, manuallyRemovedPoints, polygonFilterWKT]);
+
   useEffect(() => {
     const reconcilePoints = async () => {
       try {
-        const pointsPolygon = await fetchPointsInPolygon(polygonFilterWKT);
+        const pointsPolygon = await fetchPointsInPolygon<GroupListPoint>({
+          wkt: polygonFilterWKT,
+          layer: layerDefinitions[0].typeName,
+        });
         setPointsFromPolygon(pointsPolygon);
 
         const reconciledMap = new Map<number, GroupListPoint>();
@@ -114,28 +138,14 @@ export const useGroupPointsReconciliation = ({
     };
 
     reconcilePoints();
-  }, [initialPoints, manuallyAddedPoints, manuallyRemovedPoints, polygonFilterWKT, setValue]);
-
-  const layerDefinitions = useMemo(() => {
-    const viewParams: Record<string, unknown> = {
-      group: initialGroupProp?.id === -1 ? null : initialGroupProp?.id,
-      selected_point: Array.from(manuallyAddedPoints.keys()).join('|'),
-      removed_point: Array.from(manuallyRemovedPoints.keys()).join('|'),
-      intersect_geom: polygonFilterWKT,
-    };
-
-    Object.keys(viewParams).forEach((key) => !viewParams[key] && delete viewParams[key]);
-
-    return [
-      {
-        key: 'group-points-layer',
-        typeName: 'cml_londrina:vw_group_public_lighting_points',
-        style: 'point_group',
-        isClickable: true,
-        viewParams,
-      },
-    ];
-  }, [initialGroupProp, manuallyAddedPoints, manuallyRemovedPoints, polygonFilterWKT]);
+  }, [
+    initialPoints,
+    layerDefinitions,
+    manuallyAddedPoints,
+    manuallyRemovedPoints,
+    polygonFilterWKT,
+    setValue,
+  ]);
 
   return {
     selectedPoints,

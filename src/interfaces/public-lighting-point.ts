@@ -52,6 +52,7 @@ export type LightingPointGroup = Omit<
 
 export interface LightingPoint extends DefaultPublicLightingPoint {
   group_id: number | null;
+  parent_id: number | null;
   abnormality_label: string | null;
   group: LightingPointGroup | null;
   is_super: boolean;

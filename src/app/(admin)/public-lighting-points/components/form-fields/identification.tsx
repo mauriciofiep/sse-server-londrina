@@ -254,7 +254,7 @@ export default function Identification({
                         const file = e.target.files?.[0];
                         onChange(file || null);
                       }}
-                      className="bg-green-600 file:text-light text-light"
+                      className="h-[46px] bg-green-600 text-white font-medium cursor-pointer file:cursor-pointer file:bg-green-600 file:text-white file:px-4 file:py-2 file:font-medium"
                       {...restField}
                     />
                   </div>

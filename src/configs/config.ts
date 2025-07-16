@@ -12,6 +12,7 @@ const config = {
     url: process.env.NEXT_PUBLIC_API_URL || '',
   },
   geoserver: {
+    initialCenter: [-23.3105, -51.1629] as [number, number],
     url: process.env.NEXT_PUBLIC_GEOSERVER_URL || '',
     defaultOutputFormat: 'application/json',
     defaultVersion: '1.3.0',
