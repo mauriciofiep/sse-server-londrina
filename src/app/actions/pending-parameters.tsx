@@ -29,3 +29,19 @@ export async function listPendingParameters(
 
   return result;
 }
+
+export async function deletePendingParameters(
+  data: number[],
+): Promise<DefaultResponse<PendingParametersProps>> {
+  const result = await api<PendingParametersProps>(`${BASE_ROUTE}`, {
+    method: 'DELETE',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      parameter_pending_id: data,
+    }),
+  });
+
+  return result;
+}
