@@ -74,7 +74,12 @@ const GeoServerMap = ({
       {layerDefinitions
         .sort((a, b) => (a.zIndex || 1) - (b.zIndex || 1))
         .map((layer) => (
-          <SmoothWmsLayer key={layer.key} url={geoServerUrl} layer={layer} transitionDuration={300} />
+          <SmoothWmsLayer
+            key={layer.key}
+            url={geoServerUrl}
+            layer={layer}
+            transitionDuration={300}
+          />
         ))}
 
       {/* Renderiza ferramentas de desenho quando habilitado */}

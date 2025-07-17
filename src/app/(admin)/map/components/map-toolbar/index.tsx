@@ -31,6 +31,7 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
     tipoAlerta: '',
   });
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const handleFilterChange = (filterName: string, value: string) => {
     setFilters((prev) => ({
       ...prev,
@@ -40,7 +41,7 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
 
   const handleApplyFilters = () => {
     console.log('Aplicando filtros:', filters);
-    setFiltersOpen(false); // Fecha o accordion após aplicar filtros
+    setFiltersOpen(false);
   };
 
   const renderCheckbox = ({ layer, label }: { layer: string; label: string }) => {
@@ -107,10 +108,10 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
           <div className="p-4 bg-gray-50">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Filtros Ponto IP */}
-              <PointFilters filters={filters} handleFilterChange={handleFilterChange} />
+              <PointFilters />
 
               {/* Filtros Alertas */}
-              <AlertFilters filters={filters} handleFilterChange={handleFilterChange} />
+              <AlertFilters />
             </div>
 
             {/* Botão Filtrar */}
