@@ -91,14 +91,14 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
 
       {/* Botão centralizado para abrir filtros */}
       <div className="flex justify-center bg-white border-b p-0">
-        <Button
-          variant="outlineGreen"
-          size="sm"
-          onClick={() => setFiltersOpen(!filtersOpen)}
-          className="p-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 relative top-[-15px]"
-        >
-          {filtersOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-        </Button>
+        <span className="bg-green-600 relative top-[-15px] rounded p-0 border border-1 border-green-600 shadow-md">
+          <button
+            onClick={() => setFiltersOpen(!filtersOpen)}
+            className={`px-5 py-1 text-white hover:text-white hover:bg-green-700/20 rounded rounded-md text-sm font-medium bg-green-600`}
+          >
+            {filtersOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+          </button>
+        </span>
       </div>
 
       {/* Seção de Filtros - Overlay que se sobrepõe ao mapa */}
