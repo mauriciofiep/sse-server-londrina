@@ -17,6 +17,7 @@ export const useGroupPointsReconciliation = ({
   initialGroupProp,
   setValue,
 }: UseGroupPointsReconciliationProps) => {
+  const LAYER_NAME = 'cml_londrina:vw_group_public_lighting_points';
   const [initialPoints, setInitialPoints] = useState<GroupListPoint[]>([]);
   const [manuallyAddedPoints, setManuallyAddedPoints] = useState<Map<number, GroupListPoint>>(
     new Map(),
@@ -101,51 +102,53 @@ export const useGroupPointsReconciliation = ({
     return [
       {
         key: 'group-points-layer',
-        typeName: 'cml_londrina:vw_group_public_lighting_points',
+        typeName: LAYER_NAME,
         style: 'point_group',
+        name: 'Pontos de Iluminação Pública',
         isClickable: true,
         viewParams,
+        zIndex: 1,
       },
     ];
   }, [initialGroupProp, manuallyAddedPoints, manuallyRemovedPoints, polygonFilterWKT]);
 
   useEffect(() => {
-    const reconcilePoints = async () => {
+    const fetchPolygonPoints = async () => {
+      if (!polygonFilterWKT) {
+        setPointsFromPolygon([]);
+        return;
+      }
+
       try {
         const pointsPolygon = await fetchPointsInPolygon<GroupListPoint>({
           wkt: polygonFilterWKT,
-          layer: layerDefinitions[0].typeName,
+          layer: LAYER_NAME,
         });
         setPointsFromPolygon(pointsPolygon);
-
-        const reconciledMap = new Map<number, GroupListPoint>();
-
-        initialPoints.forEach((p) => reconciledMap.set(p.id, p));
-        pointsPolygon.forEach((p) => reconciledMap.set(p.id, p));
-        manuallyAddedPoints.forEach((p) => reconciledMap.set(p.id, p));
-        manuallyRemovedPoints.forEach((p) => reconciledMap.delete(p.id));
-
-        const finalPointList = Array.from(reconciledMap.values());
-
-        setValue(
-          'public_lighting_points',
-          finalPointList.map((p) => p.id),
-          { shouldValidate: true, shouldDirty: true },
-        );
       } catch (error) {
-        console.error('Erro ao reconciliar pontos:', error);
+        console.error('Erro ao buscar pontos do polígono:', error);
       }
     };
 
-    reconcilePoints();
-  }, [
-    initialPoints,
-    layerDefinitions,
-    manuallyAddedPoints,
-    manuallyRemovedPoints,
-    polygonFilterWKT,
-    setValue,
-  ]);
+    fetchPolygonPoints();
+  }, [polygonFilterWKT]);
+
+  useEffect(() => {
+    const reconciledMap = new Map<number, GroupListPoint>();
+
+    initialPoints.forEach((p) => reconciledMap.set(p.id, p));
+    pointsFromPolygon.forEach((p) => reconciledMap.set(p.id, p));
+    manuallyAddedPoints.forEach((p) => reconciledMap.set(p.id, p));
+    manuallyRemovedPoints.forEach((p) => reconciledMap.delete(p.id));
+
+    const finalPointList = Array.from(reconciledMap.values());
+
+    setValue(
+      'public_lighting_points',
+      finalPointList.map((p) => p.id),
+      { shouldValidate: true, shouldDirty: true },
+    );
+  }, [initialPoints, manuallyAddedPoints, manuallyRemovedPoints, pointsFromPolygon, setValue]);
 
   return {
     selectedPoints,

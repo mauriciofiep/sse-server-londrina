@@ -42,9 +42,10 @@
 import React, { useMemo } from 'react';
 import BaseMap from '../base-map';
 import { config } from '~/configs/config';
-import { ClickHandler, DrawHandler, SmoothWmsLayer } from './components';
+import { ClickHandler, DrawHandler } from './components';
 import { GeoServerMapProps } from '~/interfaces/geoserver-map';
 import 'leaflet-draw/dist/leaflet.draw.css';
+import { SmoothWmsLayer } from './components/smooth-wms-layer';
 
 const GeoServerMap = ({
   center,
@@ -69,10 +70,12 @@ const GeoServerMap = ({
 
   return (
     <BaseMap center={center} zoom={zoom} minHeight={minHeight} {...rest}>
-      {/* Renderiza todas as camadas WMS com transição suave */}
-      {layerDefinitions.map((layer) => (
-        <SmoothWmsLayer key={layer.key} url={geoServerUrl} layer={layer} transitionDuration={300} />
-      ))}
+      {/* Renderiza todas as layers usando SmoothWmsLayer em ordem do zIndex */}
+      {layerDefinitions
+        .sort((a, b) => (a.zIndex || 1) - (b.zIndex || 1))
+        .map((layer) => (
+          <SmoothWmsLayer key={layer.key} url={geoServerUrl} layer={layer} transitionDuration={300} />
+        ))}
 
       {/* Renderiza ferramentas de desenho quando habilitado */}
       {!readOnly && enableDrawing && onPolygonChange && (

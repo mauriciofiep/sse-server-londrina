@@ -34,3 +34,17 @@ export interface GeoServerMapProps extends Omit<MapContainerProps, 'children'> {
   readOnly?: boolean;
   onPolygonChange?: (wkt: string) => void;
 }
+
+export interface GeoServerLayer {
+  key: string;
+  typeName: string;
+  style: string;
+  cqlFilter?: string;
+  viewParams?: Record<string, unknown>;
+  isClickable?: boolean;
+  // Propriedades para LayersControl
+  name: string;
+  checked?: boolean;
+  // Propriedade para controle de ordem das layers
+  zIndex?: number;
+}

@@ -105,6 +105,7 @@ export const SmoothWmsLayer = ({ layer, url, transitionDuration = 400 }: SmoothW
       tileSize: 512,
       detectRetina: true,
       crossOrigin: true,
+      zIndex: layer.zIndex || 1,
     });
 
     /**
@@ -152,6 +153,15 @@ export const SmoothWmsLayer = ({ layer, url, transitionDuration = 400 }: SmoothW
       isUpdatingRef.current = false;
     };
   }, [layer, map, url, transitionDuration]);
+
+  // Cleanup quando o componente for desmontado
+  useEffect(() => {
+    return () => {
+      if (activeLayerRef.current && map.hasLayer(activeLayerRef.current)) {
+        map.removeLayer(activeLayerRef.current);
+      }
+    };
+  }, [map]);
 
   return null;
 };

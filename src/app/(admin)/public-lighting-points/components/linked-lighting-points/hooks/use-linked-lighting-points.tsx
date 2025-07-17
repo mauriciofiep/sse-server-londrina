@@ -171,8 +171,10 @@ export const useLinkedLightingPoints = ({
         key: 'available-ornamental-points-layer',
         typeName: 'cml_londrina:vw_ornamental_linked_public_lighting_points',
         style: 'public_lighting_style',
+        name: 'Pontos de Iluminação Pública',
         isClickable: true,
         viewParams,
+        zIndex: 1,
       },
     ];
   }, [manuallyAddedPoints, polygonFilterWKT]);

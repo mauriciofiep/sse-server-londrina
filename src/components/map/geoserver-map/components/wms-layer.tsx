@@ -1,76 +1,130 @@
 /**
- * WmsLayer - Componente React para renderização eficiente de camadas WMS (Web Map Service)
+ * WmsLayer - Componente WMS padrão para camadas GeoServer com transições suaves
  *
- * Este componente fornece uma interface simplificada para exibir camadas de um servidor GeoServer
- * utilizando a biblioteca react-leaflet. É uma versão mais simples que o SmoothWmsLayer,
- * sem animações de transição, ideal para casos onde a performance é prioritária.
+ * Este componente implementa transições suaves usando WMSTileLayer do react-leaflet,
+ * mantendo compatibilidade total com LayersControl e evitando problemas de renderização.
  *
  * @component
  * @example
- * <MapContainer>
- *   <WmsLayer
- *     layer={geoServerLayer}
- *     url="https://geoserver.example.com"
- *   />
- * </MapContainer>
+ * // Uso simples
+ * <WmsLayer
+ *   layer={geoServerLayer}
+ *   url="https://geoserver.example.com"
+ *   transitionDuration={300}
+ * />
  *
- * @param {Object} props - Propriedades do componente
- * @param {GeoServerLayer} props.layer - Configuração da camada GeoServer
- * @param {string} props.url - URL base do servidor GeoServer
- *
- * @returns {JSX.Element} Componente WMSTileLayer do react-leaflet configurado
+ * // Uso com LayersControl
+ * <LayersControl.Overlay name="Layer Name">
+ *   <LayerGroup>
+ *     <WmsLayer
+ *       layer={geoServerLayer}
+ *       url="https://geoserver.example.com"
+ *       transitionDuration={300}
+ *     />
+ *   </LayerGroup>
+ * </LayersControl.Overlay>
  */
-import React, { useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WMSTileLayer } from 'react-leaflet';
 import { WMSParams } from 'leaflet';
 import { generateViewParamsXML } from '../utils';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
 
-export const WmsLayer = ({ layer, url }: { layer: GeoServerLayer; url: string }) => {
+interface WmsLayerProps {
   /**
-   * Memoriza os parâmetros WMS para evitar recálculos desnecessários
-   * @type {WMSParams & { [key: string]: unknown }}
+   * Configuração da camada GeoServer
    */
-  const wmsParams = useMemo(() => {
-    // Parâmetros base da requisição WMS
-    const params: WMSParams & { [key: string]: unknown } = {
-      layers: layer.typeName,
-      format: 'image/png',
-      transparent: true,
-      version: '1.1.0',
-      styles: layer.style,
-      CQL_FILTER: layer.cqlFilter ?? '',
-      tiled: true,
-    };
+  layer: GeoServerLayer;
 
-    // Adiciona viewParams como XML se especificado
-    if (layer.viewParams) {
-      const viewParamsXml = generateViewParamsXML(layer.viewParams);
-      if (viewParamsXml) {
-        params.viewParamsFormat = 'XML';
-        params.viewParams = viewParamsXml;
+  /**
+   * URL base do servidor GeoServer (sem o caminho /wms)
+   */
+  url: string;
+
+  /**
+   * Duração da animação de transição entre camadas em milissegundos
+   * @default 300
+   */
+  transitionDuration?: number;
+}
+
+export const WmsLayer = ({ layer, url, transitionDuration = 300 }: WmsLayerProps) => {
+  const [layerKey, setLayerKey] = useState(0);
+  const [opacity, setOpacity] = useState(1);
+  const prevLayerRef = useRef<GeoServerLayer | undefined>(undefined);
+  const transitionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Detecta mudanças na layer e aplica transição
+  useEffect(() => {
+    if (JSON.stringify(layer) !== JSON.stringify(prevLayerRef.current)) {
+      prevLayerRef.current = layer;
+
+      // Limpa timeout anterior se existir
+      if (transitionTimeoutRef.current) {
+        clearTimeout(transitionTimeoutRef.current);
       }
-    }
-    return params;
-  }, [layer]); // Recalcula apenas quando a camada muda
 
-  /**
-   * Retorna o componente WMSTileLayer configurado
-   *
-   * Configurações do tile layer:
-   * - tileSize: 512px para melhor performance com tiles grandes
-   * - detectRetina: false para evitar tiles de alta resolução
-   * - noWrap: true para evitar repetição do mapa
-   * - updateWhenIdle: true para atualizar apenas quando a interação terminar
-   */
+      // Inicia transição com fade-out
+      setOpacity(1);
+
+      // Após um delay, força re-render da layer e fade-in
+      transitionTimeoutRef.current = setTimeout(() => {
+        setLayerKey((prev) => prev + 1);
+        setOpacity(1);
+      }, transitionDuration / 4);
+    }
+
+    return () => {
+      if (transitionTimeoutRef.current) {
+        clearTimeout(transitionTimeoutRef.current);
+      }
+    };
+  }, [layer, transitionDuration]);
+
+  // Configura os parâmetros WMS
+  const wmsParams: WMSParams & { [key: string]: unknown } = {
+    layers: layer.typeName,
+    styles: layer.style,
+    format: 'image/png',
+    transparent: true,
+    version: '1.1.0',
+    CQL_FILTER: layer.cqlFilter ?? '',
+    tiled: true,
+  };
+
+  // Adiciona viewParams como XML se existirem
+  if (layer.viewParams) {
+    const viewParamsXml = generateViewParamsXML(layer.viewParams);
+    if (viewParamsXml) {
+      wmsParams.viewParamsFormat = 'XML';
+      wmsParams.viewParams = viewParamsXml;
+    }
+  }
+
   return (
     <WMSTileLayer
+      key={layerKey}
       url={`${url}/wms`}
       params={wmsParams}
       tileSize={512}
       detectRetina={false}
       noWrap={true}
       updateWhenIdle={true}
+      opacity={opacity}
+      eventHandlers={{
+        // Suaviza a transição quando a layer carrega
+        load: () => {
+          // Garantir que a opacidade seja 1 após o carregamento
+          setOpacity(1);
+        },
+        // Aplica transição CSS para suavizar mudanças
+        add: (e) => {
+          const container = e.target.getContainer();
+          if (container) {
+            container.style.transition = `opacity ${transitionDuration}ms ease-in-out`;
+          }
+        },
+      }}
     />
   );
 };
