@@ -64,7 +64,7 @@ const GeoServerMap = ({
    * @type {GeoServerLayer | undefined}
    */
   const clickableLayer = useMemo(
-    () => layerDefinitions.find((layer) => layer.isClickable),
+    () => layerDefinitions.find((layer) => layer.clickable),
     [layerDefinitions],
   );
 
@@ -72,7 +72,7 @@ const GeoServerMap = ({
     <BaseMap center={center} zoom={zoom} minHeight={minHeight} {...rest}>
       {/* Renderiza todas as layers usando SmoothWmsLayer em ordem do zIndex */}
       {layerDefinitions
-        .sort((a, b) => (a.zIndex || 1) - (b.zIndex || 1))
+        .sort((a, b) => (a.order || 1) - (b.order || 1))
         .map((layer) => (
           <SmoothWmsLayer
             key={layer.key}

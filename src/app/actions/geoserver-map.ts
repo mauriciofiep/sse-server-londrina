@@ -18,7 +18,7 @@ const DEFAULT_REQUEST = 'GetFeature';
 export async function fetchPointsInPolygon<
   P = { [key: string]: unknown },
   G extends GeoJSONTypes.Geometry = GeoJSONTypes.Point,
->({ wkt, layer }: { wkt: string; layer: string }): Promise<P[]> {
+>({ wkt, layer }: { wkt: string; layer: string }): Promise<GeoJSONTypes.Feature<G, P>[]> {
   if (!wkt) return [];
 
   const formData = new URLSearchParams({
@@ -43,7 +43,7 @@ export async function fetchPointsInPolygon<
 
     const json: GeoServerResponse<G, P> = await res.json();
 
-    return json.features.map((feature) => feature.properties);
+    return json.features;
   } catch (error) {
     console.error('Erro em fetchPointsInPolygon:', error);
     return [];

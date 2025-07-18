@@ -105,7 +105,7 @@ export const SmoothWmsLayer = ({ layer, url, transitionDuration = 400 }: SmoothW
       tileSize: 512,
       detectRetina: true,
       crossOrigin: true,
-      zIndex: layer.zIndex || 1,
+      zIndex: layer.order || 1,
     });
 
     /**

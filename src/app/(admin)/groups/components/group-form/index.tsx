@@ -7,8 +7,11 @@ import { useForm } from 'react-hook-form';
 import { ROUTES } from '~/configs/routes';
 import { useRouter } from 'next/navigation';
 import { Column } from '~/components/DataTable';
+import { LegendMap } from './components/legend';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { groupFormSchema } from '~/validations/groups';
+import { useGroupPoints } from './hooks/use-group-points';
+import { extractInitialPoints } from './group-form-helpers';
 import { FormActions } from './components/group-form-action';
 import { setFormErrorsFromApi } from '~/misc/set-form-errors';
 import { GroupPointsList } from './components/group-point-list';
@@ -17,9 +20,6 @@ import { useGroupList } from '../../contexts/group-list-context';
 import { useGroupDetail } from '../../contexts/group-detail-context';
 import { FormAndMapContainer } from './components/group-form-container';
 import { Group, GroupFormData, GroupFormMode, GroupListPoint } from '~/interfaces/group';
-import { extractInitialPoints } from './group-form-helpers';
-import { useGroupPointsReconciliation } from './hooks/use-group-points-reconciliation';
-import { LegendMap } from './components/legend';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
   ssr: false,
@@ -61,8 +61,13 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
     },
   });
 
-  const { selectedPoints, handlePointClick, handlePolygonChange, layerDefinitions } =
-    useGroupPointsReconciliation({ initialGroupProp, setValue });
+  const {
+    selectedPoints,
+    handlePointClick,
+    handlePolygonChange,
+    layerDefinitions,
+    loading: hookLoading,
+  } = useGroupPoints({ initialGroupProp, setValue });
 
   const handleValueChange = useCallback(
     (field: keyof GroupFormData, value: unknown) => {
@@ -72,7 +77,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
   );
 
   const handleAction = useCallback(async () => {
-    if (loading) return;
+    if (loading || hookLoading) return;
 
     if (type === GroupFormMode.VIEW) {
       router.push(ROUTES.GROUPS_EDIT(initialGroupProp?.id as number));
@@ -87,6 +92,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
 
     const result = await save(valuesForm);
 
+    console.log('??', result);
     if (!result.success && result.validationErrors) {
       setFormErrorsFromApi(result.validationErrors, setError);
       return;
@@ -97,6 +103,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
   }, [
     clearErrors,
     getValues,
+    hookLoading,
     initialGroupProp?.id,
     loading,
     refreshGroupList,
@@ -106,6 +113,9 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
     trigger,
     type,
   ]);
+
+  const isEditableMap = type === GroupFormMode.EDIT || type === GroupFormMode.CREATE;
+  const isLoading = loading || hookLoading;
 
   const columns: Column<GroupListPoint>[] = [
     {
@@ -140,8 +150,6 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
         initialGroupProp.apply_operation_parameters_for_subgroups ?? false,
     });
   }, [initialGroupProp, reset]);
-
-  const isEditableMap = type === GroupFormMode.EDIT || type === GroupFormMode.CREATE;
 
   return (
     <>
@@ -183,7 +191,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
           cancelHref={ROUTES.GROUPS}
           editHref={ROUTES.GROUPS_EDIT(initialGroupProp?.id as number)}
           onSave={handleAction}
-          isLoading={loading}
+          isLoading={isLoading}
         />
       )}
     </>

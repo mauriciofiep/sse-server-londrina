@@ -97,35 +97,45 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
             onClick={() => setFiltersOpen(!filtersOpen)}
             className={`px-5 py-1 text-white hover:text-white hover:bg-green-700/20 rounded rounded-md text-sm font-medium bg-green-600`}
           >
-            {filtersOpen ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+            <div className="transition-transform duration-200">
+              {filtersOpen ? (
+                <ChevronUp className="h-4 w-4" />
+              ) : (
+                <ChevronDown className="h-4 w-4" />
+              )}
+            </div>
           </button>
         </span>
       </div>
 
       {/* Seção de Filtros - Overlay que se sobrepõe ao mapa */}
-      {filtersOpen && (
-        <div className="absolute top-full left-0 right-0 z-[99999] bg-white border shadow-lg">
-          <div className="p-4 bg-gray-50">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Filtros Ponto IP */}
-              <PointFilters />
+      <div
+        className={`absolute top-full left-0 right-0 z-[99999] bg-white border shadow-lg transition-all duration-300 ease-in-out ${
+          filtersOpen
+            ? 'opacity-100 max-h-[500px] translate-y-0'
+            : 'opacity-0 max-h-0 -translate-y-2 pointer-events-none'
+        }`}
+      >
+        <div className="p-4 bg-gray-50">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Filtros Ponto IP */}
+            <PointFilters />
 
-              {/* Filtros Alertas */}
-              <AlertFilters />
-            </div>
+            {/* Filtros Alertas */}
+            <AlertFilters />
+          </div>
 
-            {/* Botão Filtrar */}
-            <div className="flex justify-center mt-4">
-              <Button
-                onClick={handleApplyFilters}
-                className="bg-green-600 hover:bg-green-700 text-white px-8 py-2"
-              >
-                Filtrar
-              </Button>
-            </div>
+          {/* Botão Filtrar */}
+          <div className="flex justify-center mt-4">
+            <Button
+              onClick={handleApplyFilters}
+              className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 transition-colors duration-200"
+            >
+              Filtrar
+            </Button>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };
