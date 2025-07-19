@@ -32,7 +32,11 @@ export interface Group {
   sub_groups: Group[];
   operating_mode?: OperationMode | number | undefined;
   telemanagement_parameter?: Telemanagement | number | undefined;
-  public_lighting_points: GroupPublicLightingPoint[];
+  public_lighting_points: Array<{
+    id: number;
+    tag: number;
+    group_id: number;
+  }>;
   apply_telemanagement_parameters_for_subgroups?: boolean;
   apply_operation_parameters_for_subgroups?: boolean;
 }

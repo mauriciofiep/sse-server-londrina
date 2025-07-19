@@ -1,27 +1,49 @@
-// src/app/map/page.tsx
 'use client';
+import dynamic from 'next/dynamic';
 import PageLayout from '~/components/layout/PageLayout';
-import MapWrapper from '~/app/(admin)/map/components/map-wrapper';
+// import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/helpers/temporary-mode-point-selector';
 
-import { Button } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
-import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/helpers/temporary-mode-point-selector';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
+import { config } from '~/configs/config';
+import { useMapPoints } from './hooks/use-map-points';
+import MapToolbar from './components/map-toolbar';
+
+const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
+  ssr: false,
+});
 
 export default function Map() {
-  const router = useRouter();
+  // const router = useRouter();
+  const initialCenter = config.geoserver.initialCenter;
 
-  const handleTemporaryModeCreate = () => {
-    TemporaryModePointSelector.set([1, 2, 3, 4, 40]);
-    router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
-  };
+  // const handleTemporaryModeCreate = () => {
+  //   TemporaryModePointSelector.set([1, 2, 3, 4, 40]);
+  //   router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
+  // };
+
+  const { handlePointClick, handlePolygonChange, layerDefinitions, activeLayers, toggleLayer } =
+    useMapPoints();
 
   return (
-    <PageLayout routeKey={ROUTES.MAP} title="Mapa">
-      <MapWrapper />
-      <Button type="button" onClick={handleTemporaryModeCreate}>
+    <PageLayout routeKey={ROUTES.MAP} title="">
+      {/* Controle de layers customizável */}
+      <MapToolbar activeLayers={activeLayers} toggleLayer={toggleLayer} />
+
+      <GeoServerMap
+        center={initialCenter}
+        zoom={13}
+        layerDefinitions={layerDefinitions}
+        enableDrawing={true}
+        readOnly={false}
+        onPointClick={handlePointClick}
+        onPolygonChange={handlePolygonChange}
+        minHeight="calc(100vh - 200px)"
+      />
+
+      {/* <Button type="button" onClick={handleTemporaryModeCreate}>
         Modos de operação temporário
-      </Button>
+      </Button> */}
     </PageLayout>
   );
 }

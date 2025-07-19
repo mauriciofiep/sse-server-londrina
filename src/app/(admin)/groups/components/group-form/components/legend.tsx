@@ -28,7 +28,7 @@ const LegendItem: React.FC<LegendItemProps> = ({ label, fillColor, borderColor, 
 );
 
 export const LegendMap = ({ type }: LegendMapProps) => {
-  if (type !== GroupFormMode.VIEW && type !== GroupFormMode.EDIT) return null;
+  if (type === GroupFormMode.LIST) return null;
   return (
     <small className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2">
       <span className="me-1 font-bold">Legendas:</span>

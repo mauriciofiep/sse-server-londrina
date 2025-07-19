@@ -2,15 +2,6 @@ import * as GeoJSONTypes from 'geojson';
 import { LatLngExpression } from 'leaflet';
 import { MapContainerProps } from 'react-leaflet';
 
-export interface GeoServerLayer {
-  key: string;
-  typeName: string;
-  style: string;
-  cqlFilter?: string;
-  viewParams?: Record<string, unknown>;
-  isClickable?: boolean;
-}
-
 export type GeoServerFeature<
   G extends GeoJSONTypes.Geometry = GeoJSONTypes.Point,
   P = { [key: string]: unknown },
@@ -33,4 +24,15 @@ export interface GeoServerMapProps extends Omit<MapContainerProps, 'children'> {
   enableDrawing?: boolean;
   readOnly?: boolean;
   onPolygonChange?: (wkt: string) => void;
+}
+export interface GeoServerLayer {
+  key: string;
+  typeName: string;
+  style: string;
+  name: string;
+  clickable?: boolean;
+  checked?: boolean;
+  order?: number;
+  viewParams?: Record<string, unknown>;
+  cqlFilter?: string;
 }

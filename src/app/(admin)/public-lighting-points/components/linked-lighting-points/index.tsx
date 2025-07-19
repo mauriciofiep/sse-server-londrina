@@ -7,8 +7,9 @@ import { config } from '~/configs/config';
 import { Column, DataTable } from '~/components/DataTable';
 import { SquareDashedMousePointer, Trash } from 'lucide-react';
 import { LightingPoint } from '~/interfaces/public-lighting-point';
-import { useLinkedLightingPoints } from './hooks/use-linked-lighting-points';
+// import { useLinkedLightingPoints } from './hooks/use-linked-lighting-points';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { useLinkedLightingPoints } from './hooks/use-linked-lighting-points';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
   ssr: false,
