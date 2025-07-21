@@ -4,46 +4,47 @@ import { Button, Checkbox, Label } from '~/components/ui';
 import { Plus, ChevronUp, ChevronDown } from 'lucide-react';
 import { PointFilters } from './components/point-filters';
 import { AlertFilters } from './components/alert-filters';
+import { AnomaliesFilters } from './components/anomalies-filters';
+
+interface LayerDefinition {
+  key: string;
+  name: string;
+  order: number;
+}
 
 interface MapToolbarProps {
   activeLayers: string[];
   toggleLayer: (layerKey: string) => void;
+  allLayers: LayerDefinition[];
 }
 
-const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
+const MapToolbar = ({ activeLayers, toggleLayer, allLayers }: MapToolbarProps) => {
   // Estado para controlar se os filtros estão abertos (accordion)
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Estados para os filtros
   const [filters, setFilters] = useState({
-    // Filtros Ponto IP
-    pontoStatus: 'todos',
-    tipoRegiaoIP: '',
-    modeloLuminaria: '',
-    grupo: '',
-    // Filtros Ocorrências
-    tipoOcorrencia: '',
-    statusOcorrencia: '',
-    subtipoOcorrencia: '',
-    // Filtros Anormalidades
-    tipoAnormalidade: '',
-    // Filtros Alertas
-    tipoAlerta: '',
-  });
+    alert_type: undefined,
+    anomaly_type: undefined,
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleFilterChange = (filterName: string, value: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      [filterName]: value,
-    }));
-  };
+    // Filtros Ocorrências
+    occurrence_type: undefined,
+    occurrence_subtype: undefined,
+    occurrence_status: undefined,
+
+    // Filtros Ponto IP
+    point_type: undefined,
+    point_region: undefined,
+    luminaire_model: undefined,
+    group: undefined,
+  });
 
   const handleApplyFilters = () => {
     console.log('Aplicando filtros:', filters);
     setFiltersOpen(false);
   };
 
+  console.log('o que chega de layer?', activeLayers);
   const renderCheckbox = ({ layer, label }: { layer: string; label: string }) => {
     const isChecked = activeLayers.includes(layer);
 
@@ -71,9 +72,12 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
           {/* Controles de Layer */}
           <div className="flex items-center gap-4">
             <span className="text-sm font-medium">Mostrar:</span>
-            {renderCheckbox({ layer: 'vw_public_lighting_points', label: 'Pontos IP' })}
 
-            {renderCheckbox({ layer: 'vw_alert_points', label: 'Alertas' })}
+            {allLayers
+              .sort((a, b) => a.order - b.order)
+              .map((layer) => (
+                <div key={layer.key}>{renderCheckbox({ layer: layer.key, label: layer.name })}</div>
+              ))}
           </div>
 
           {/* Botão Novo Ponto IP */}
@@ -118,11 +122,10 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
       >
         <div className="p-4 bg-gray-50">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Filtros Ponto IP */}
             <PointFilters />
 
-            {/* Filtros Alertas */}
             <AlertFilters />
+            <AnomaliesFilters filters={filters} setFilters={setFilters} />
           </div>
 
           {/* Botão Filtrar */}

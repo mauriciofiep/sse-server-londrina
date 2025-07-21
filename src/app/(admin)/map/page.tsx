@@ -22,13 +22,19 @@ export default function Map() {
   //   router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
   // };
 
-  const { handlePointClick, handlePolygonChange, layerDefinitions, activeLayers, toggleLayer } =
-    useMapPoints();
+  const {
+    handlePointClick,
+    handlePolygonChange,
+    layerDefinitions,
+    activeLayers,
+    toggleLayer,
+    allLayers,
+  } = useMapPoints();
 
   return (
     <PageLayout routeKey={ROUTES.MAP} title="">
       {/* Controle de layers customizável */}
-      <MapToolbar activeLayers={activeLayers} toggleLayer={toggleLayer} />
+      <MapToolbar activeLayers={activeLayers} toggleLayer={toggleLayer} allLayers={allLayers} />
 
       <GeoServerMap
         center={initialCenter}

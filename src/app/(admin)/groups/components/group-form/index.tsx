@@ -92,7 +92,6 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
 
     const result = await save(valuesForm);
 
-    console.log('??', result);
     if (!result.success && result.validationErrors) {
       setFormErrorsFromApi(result.validationErrors, setError);
       return;
