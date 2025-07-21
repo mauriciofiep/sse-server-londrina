@@ -32,7 +32,6 @@ export const IpPointControlProvider: React.FC<IpPointControlProviderProps> = ({
   point_id,
   children,
 }) => {
-  console.log(point_id);
   const [ornamentalPoints, setOrnamentalPoints] = useState<LightingPoint[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);

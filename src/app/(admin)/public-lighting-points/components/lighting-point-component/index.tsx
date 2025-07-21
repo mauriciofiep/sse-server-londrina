@@ -53,8 +53,6 @@ export default function Components({ isPending, readOnly }: ComponentProps) {
   const luminaires_count =
     components.filter((component) => component.type === 'luminaire').length ?? null;
 
-  console.log(luminaires_count);
-
   const { showError } = useMessageDialog();
   const [viewingLuminaire, setViewingLuminaire] = useState<Luminaire | null>(null);
 

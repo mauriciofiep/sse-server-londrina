@@ -35,11 +35,9 @@ export const saveComponentLightingPoint = async (
   values: ComponentModalFormData,
 ): Promise<DefaultResponse<ComponentModalFormData>> => {
   if (mode === 'update') {
-    console.log('Updating existing lighting point', values);
     return await updateComponentToPoint(point.id, values);
   }
 
-  console.log('Creating new lighting point');
   return await addComponentToPoint(point.id, values);
 };
 
