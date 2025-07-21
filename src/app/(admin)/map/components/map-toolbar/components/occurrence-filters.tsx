@@ -46,6 +46,18 @@ export const OccurrenceFilters = ({ filters, setFilters }: FilterComponentProps)
       />
 
       <SelectFilter
+        label="Subtipo"
+        value={filters?.occurrence_subtype ?? ''}
+        onChange={(val) => {
+          setFilters((prev) => ({ ...prev, occurrence_subtype: val }));
+        }}
+        options={OCCURRENCE_SUBTYPE_OPTIONS}
+        defaultValue="0"
+        placeholder="Selecionar"
+        responsive
+      />
+
+      <SelectFilter
         label="Status da Ocorrência"
         value={filters?.occurrence_status ?? ''}
         onChange={(val) => {
