@@ -120,16 +120,7 @@ export const useGeoServerMap = <T extends { id: number }>({
   );
 
   const layerDefinitions = useMemo(() => {
-    return layers.map((layer) => ({
-      key: layer.key,
-      typeName: layer.typeName,
-      style: layer.style,
-      name: layer.name,
-      clickable: layer.clickable,
-      viewParams: undefined, // Será definido pelos hooks específicos
-      cqlFilter: undefined, // Será definido pelos hooks específicos
-      order: layer.order ?? 1,
-    }));
+    return layers.map((layer) => ({ ...layer, order: layer.order ?? 1 }));
   }, [layers]);
 
   useEffect(() => {

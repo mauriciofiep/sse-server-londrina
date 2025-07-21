@@ -49,7 +49,7 @@ const BaseMap = forwardRef<L.Map, BaseMapProps>(
       <MapContainer
         center={center}
         zoom={zoom}
-        className={`h-full w-full ${className} z-1`}
+        className={`h-full w-full ${className} z-10`}
         style={{ minHeight }}
         ref={handleMapCreated}
         {...restMapOptions}

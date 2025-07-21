@@ -9,9 +9,7 @@ import { config } from '~/configs/config';
 import { useMapPoints } from './hooks/use-map-points';
 import MapToolbar from './components/map-toolbar';
 
-const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
-  ssr: false,
-});
+const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 
 export default function Map() {
   // const router = useRouter();
@@ -29,12 +27,18 @@ export default function Map() {
     activeLayers,
     toggleLayer,
     allLayers,
+    setAppliedFilters,
   } = useMapPoints();
 
   return (
     <PageLayout routeKey={ROUTES.MAP} title="">
       {/* Controle de layers customizável */}
-      <MapToolbar activeLayers={activeLayers} toggleLayer={toggleLayer} allLayers={allLayers} />
+      <MapToolbar
+        activeLayers={activeLayers}
+        toggleLayer={toggleLayer}
+        allLayers={allLayers}
+        submitFilters={setAppliedFilters}
+      />
 
       <GeoServerMap
         center={initialCenter}
