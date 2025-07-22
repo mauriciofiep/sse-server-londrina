@@ -1,0 +1,45 @@
+# Dependências
+node_modules/
+
+# Produção
+/build
+/.next/
+/out/
+/dist/
+
+# Cache e arquivos temporários
+.eslintcache
+.next/
+.parcel-cache/
+.npm
+.cache/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos de configuração
+.env*
+!.env.example
+
+# Arquivos gerados automaticamente
+public/sw.js
+public/workbox-*.js
+coverage/
+storybook-static/
+
+# Lock files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Arquivos específicos do Next.js
+next-env.d.ts
+*.tsbuildinfo
+
+# Arquivos de teste snapshot
+**/__snapshots__/
+
+# Arquivos temporários
+*.tmp
+*.temp

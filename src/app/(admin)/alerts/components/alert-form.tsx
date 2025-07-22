@@ -26,17 +26,8 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
   const [isPending, startTransition] = useTransition();
   const { showError, showSuccess } = useMessageDialog();
   const columns: Column<AlertPublicLightingPoint>[] = [
-    {
-      key: 'tag',
-      header: 'Etiqueta Ponto IP',
-      width: 'w-[140px]',
-      render: (point) => point.tag,
-    },
-    {
-      key: 'address',
-      header: 'Endereço',
-      render: (point) => getPublicLightingPointAddress(point),
-    },
+    { key: 'tag', header: 'Etiqueta Ponto IP', width: 'w-[140px]', render: (point) => point.tag },
+    { key: 'address', header: 'Endereço', render: (point) => getPublicLightingPointAddress(point) },
   ];
 
   const handleUpdateStatus = async (status: number) => {

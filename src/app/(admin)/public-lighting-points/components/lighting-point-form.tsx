@@ -158,7 +158,6 @@ export default function LightingPointForm({
               showError('Erro', [resUnLinked.error || 'Ocorreu um erro desconhecido.']);
               return;
             }
-            console.log('Pontos a serem removidos:', pointsToUnlink);
           }
         }
 
@@ -290,7 +289,6 @@ export default function LightingPointForm({
       const address = await getAddressFromCoordinates(lat, lng);
 
       if (address) {
-        console.log(address);
         handleValueChange('public_place', address.road || '');
         handleValueChange('neighborhood', address.suburb || '');
 

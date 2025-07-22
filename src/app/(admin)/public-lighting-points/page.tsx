@@ -178,8 +178,6 @@ export default function PublicPointPage() {
             defaultLabel: 'Todos',
           }),
         );
-
-        console.log(selectedPoint);
       } catch (error) {
         console.error(error);
         showError('Erro', ['Erro interno ao buscar componentes.']);

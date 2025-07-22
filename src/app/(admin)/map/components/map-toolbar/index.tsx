@@ -4,51 +4,30 @@ import { Button, Checkbox, Label } from '~/components/ui';
 import { Plus, ChevronUp, ChevronDown } from 'lucide-react';
 import { PointFilters } from './components/point-filters';
 import { AlertFilters } from './components/alert-filters';
+import { AnomaliesFilters } from './components/anomalies-filters';
+import { OccurrenceFilters } from './components/occurrence-filters';
+import { MapFiltersProps, MapToolbarProps } from '~/interfaces/map';
+import { isLayerActive, showFilter } from '../../helpers/helpers';
 
-interface MapToolbarProps {
-  activeLayers: string[];
-  toggleLayer: (layerKey: string) => void;
-}
-
-const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
+const MapToolbar = ({ activeLayers, toggleLayer, allLayers, submitFilters }: MapToolbarProps) => {
   // Estado para controlar se os filtros estão abertos (accordion)
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filters, setFilters] = useState<MapFiltersProps>({});
 
-  // Estados para os filtros
-  const [filters, setFilters] = useState({
-    // Filtros Ponto IP
-    pontoStatus: 'todos',
-    tipoRegiaoIP: '',
-    modeloLuminaria: '',
-    grupo: '',
-    // Filtros Ocorrências
-    tipoOcorrencia: '',
-    statusOcorrencia: '',
-    subtipoOcorrencia: '',
-    // Filtros Anormalidades
-    tipoAnormalidade: '',
-    // Filtros Alertas
-    tipoAlerta: '',
-  });
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const handleFilterChange = (filterName: string, value: string) => {
-    setFilters((prev) => ({
-      ...prev,
-      [filterName]: value,
-    }));
+  const handleSubmiteFilters = () => {
+    submitFilters(filters);
+    setFiltersOpen(false);
   };
 
-  const handleApplyFilters = () => {
-    console.log('Aplicando filtros:', filters);
+  const handleClearFilters = () => {
+    submitFilters({});
     setFiltersOpen(false);
   };
 
   const renderCheckbox = ({ layer, label }: { layer: string; label: string }) => {
-    const isChecked = activeLayers.includes(layer);
+    const isChecked = isLayerActive(layer, activeLayers);
 
     const handleToggle = () => {
-      console.log(`Toggling layer: ${layer}, currently: ${isChecked}`);
       toggleLayer(layer);
     };
 
@@ -64,20 +43,27 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
     );
   };
   return (
-    <div className="relative w-full z-[10000]">
+    <div className="relative w-full z-[48]">
       {/* Barra superior verde com controles de layer */}
-      <div className="bg-green-600 text-white px-4 py-3">
-        <div className="flex flex-wrap items-center gap-4">
+      <div className="bg-green-600 text-white px-4 py-5 md:py-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           {/* Controles de Layer */}
-          <div className="flex items-center gap-4">
-            <span className="text-sm font-medium">Mostrar:</span>
-            {renderCheckbox({ layer: 'vw_public_lighting_points', label: 'Pontos IP' })}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4">
+            <span className="text-sm font-medium shrink-0">Mostrar:</span>
 
-            {renderCheckbox({ layer: 'vw_alert_points', label: 'Alertas' })}
+            <div className="flex flex-wrap gap-2 sm:gap-3">
+              {allLayers
+                .sort((a, b) => a.order - b.order)
+                .map((layer) => (
+                  <div key={layer.key}>
+                    {renderCheckbox({ layer: layer.key, label: layer.name })}
+                  </div>
+                ))}
+            </div>
           </div>
 
           {/* Botão Novo Ponto IP */}
-          <div className="ml-auto">
+          <div className="flex justify-center sm:ml-auto sm:justify-end">
             <Button
               variant="outline"
               size="sm"
@@ -96,6 +82,7 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
           <button
             onClick={() => setFiltersOpen(!filtersOpen)}
             className={`px-5 py-1 text-white hover:text-white hover:bg-green-700/20 rounded rounded-md text-sm font-medium bg-green-600`}
+            disabled={activeLayers.length < 1}
           >
             <div className="transition-transform duration-200">
               {filtersOpen ? (
@@ -110,27 +97,39 @@ const MapToolbar = ({ activeLayers, toggleLayer }: MapToolbarProps) => {
 
       {/* Seção de Filtros - Overlay que se sobrepõe ao mapa */}
       <div
-        className={`absolute top-full left-0 right-0 z-[99999] bg-white border shadow-lg transition-all duration-300 ease-in-out ${
+        className={`absolute top-full left-0 right-0 z-[49] bg-white border shadow-lg transition-all duration-300 ease-in-out ${
           filtersOpen
             ? 'opacity-100 max-h-[500px] translate-y-0'
             : 'opacity-0 max-h-0 -translate-y-2 pointer-events-none'
         }`}
       >
         <div className="p-4 bg-gray-50">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Filtros Ponto IP */}
-            <PointFilters />
+          <div className="grid grid-cols-1 gap-4">
+            {/* Renderizar apenas filtros das layers ativas */}
+            {showFilter('point', activeLayers) && (
+              <PointFilters filters={filters} setFilters={setFilters} />
+            )}
 
-            {/* Filtros Alertas */}
-            <AlertFilters />
+            {showFilter('alert', activeLayers) && (
+              <AlertFilters filters={filters} setFilters={setFilters} />
+            )}
+
+            {showFilter('anomaly', activeLayers) && (
+              <AnomaliesFilters filters={filters} setFilters={setFilters} />
+            )}
+
+            {showFilter('occurrence', activeLayers) && (
+              <OccurrenceFilters filters={filters} setFilters={setFilters} />
+            )}
           </div>
 
           {/* Botão Filtrar */}
-          <div className="flex justify-center mt-4">
-            <Button
-              onClick={handleApplyFilters}
-              className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 transition-colors duration-200"
-            >
+          <div className="flex justify-center mt-4 gap-4">
+            <Button variant={'outline'} onClick={handleClearFilters}>
+              Limpar filtros
+            </Button>
+
+            <Button variant={'default'} onClick={handleSubmiteFilters}>
               Filtrar
             </Button>
           </div>
