@@ -1,7 +1,7 @@
 'use client';
 
-import * as React from 'react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui'; // Ajuste o import de acordo com seu setup shadcn
+import * as React from 'react';
 
 /**
  * Definição de um objeto de coluna.
@@ -65,7 +65,7 @@ export function DataTable<T extends { id?: number | string }>(props: DataTablePr
     <div className="relative overflow-x-auto">
       <Table>
         {/* Cabeçalho fixo */}
-        <TableHeader className="sticky top-0 bg-background z-10 text-nowrap">
+        <TableHeader className="sticky top-0 bg-background z-10">
           <TableRow>
             {columns.map((col) => (
               <TableHead

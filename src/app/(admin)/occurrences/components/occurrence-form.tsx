@@ -3,18 +3,18 @@
 import MarkerMap from '~/components/map/marker-map';
 import OccurrenceDetailsCard from './occurrence-details-card';
 
-import { Circle } from 'react-leaflet';
-import { LatLngExpression } from 'leaflet';
-import { MapPoint } from '~/interfaces/map';
 import { Card, Input, Label } from '@/components/ui';
-import { ALERT_ICON_OPTIONS } from '~/configs/map-icons';
-import { SelectFilter } from '~/components/SelectFilter';
+import { LatLngExpression } from 'leaflet';
 import { startTransition, useEffect, useState } from 'react';
-import { buildSelectOptions } from '~/misc/build-select-options';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { getOccurrenceStatusLabel } from '../helpers/select-options';
+import { Circle } from 'react-leaflet';
 import { showOccurrenceHistoryAction } from '~/app/actions/occurrences';
+import { SelectFilter } from '~/components/SelectFilter';
+import { ALERT_ICON_OPTIONS } from '~/configs/map-icons';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { MapPoint } from '~/interfaces/map';
 import { OccurrenceHistoryFilterProps, OccurrenceProps } from '~/interfaces/occurrences';
+import { buildSelectOptions } from '~/misc/build-select-options';
+import { getOccurrenceStatusLabel } from '../helpers/select-options';
 
 const fillBlueOptions = { fillColor: 'red', color: 'red' };
 
@@ -156,7 +156,7 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
                   }));
                 }}
                 options={buildSelectOptions({
-                  items: occurrence?.modulesWithOccurrences,
+                  items: occurrence?.modules_with_occurrences,
                   valueKey: 'id',
                   labelKey: 'mac',
                 })}
@@ -176,7 +176,7 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
                   }));
                 }}
                 options={buildSelectOptions({
-                  items: occurrence?.luminairesWithOccurrences,
+                  items: occurrence?.luminaires_with_occurrences,
                   valueKey: 'id',
                   labelKey: 'model',
                 })}
