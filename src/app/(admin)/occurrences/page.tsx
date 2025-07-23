@@ -1,22 +1,23 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
 import { LinkAction } from '@/components/actions';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { ROUTES } from '~/configs/routes';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Card, Input } from '@/components/ui';
 import { Eye } from 'lucide-react';
-import { DataTable, Column } from '~/components/DataTable';
+import { useEffect, useState, useTransition } from 'react';
+import { listOccurrenceAction } from '~/app/actions/occurrences';
+import { Column, DataTable } from '~/components/DataTable';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { BadgeCase } from '~/components/badge';
 import PageLayout from '~/components/layout/PageLayout';
 import { CardFilters } from '~/components/layout/card-filters';
-import { BadgeCase } from '~/components/badge';
+import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { OccurrenceFiltersProps, OccurrenceProps } from '~/interfaces/occurrences';
-import { listOccurrenceAction } from '~/app/actions/occurrences';
-import { getOccurrenceLabel, SelectStatusOption, SelectTypeOption } from './helpers/select-options';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
+import { apiFormatDate } from '~/misc/api-format-date';
 import { formatMacAddress } from '~/misc/format';
+import { getOccurrenceLabel, SelectStatusOption, SelectTypeOption } from './helpers/select-options';
 
 export default function OccurrencesPage() {
   const { showError } = useMessageDialog();
@@ -55,32 +56,29 @@ export default function OccurrencesPage() {
     {
       key: 'date_time_registration',
       header: 'Data e Hora',
-      width: 'w-[200px]',
-      render: (item) => <div className="text-nowrap">{item.date_time_registration}</div>,
+      render: (item) => apiFormatDate({ date: item.date_time_registration }),
     },
     {
       key: 'id',
       header: 'ID Ocorrência',
-      className: 'text-center w-[120px]',
       render: (item) => <div className="text-center">{item.id}</div>,
     },
     {
       key: 'type',
       header: 'Tipo',
-      className: 'w-[100px]',
-      render: (item) => <div className="text-nowrap">{getOccurrenceLabel(item.type)}</div>,
+      render: (item) => <div className="min-w-[120px]">{getOccurrenceLabel(item.type)}</div>,
     },
     {
       key: 'public_lighting_point',
-      header: 'Etiqueta do ponto IP',
-      className: 'text-center w-[200px]',
+      header: 'Etiqueta ponto IP',
+      className: 'text-center',
       render: (item) => <div className="text-center">{item.public_lighting_point.tag}</div>,
     },
 
     {
       key: 'gateway',
       header: 'Mac do dispositivo',
-      className: 'text-center w-[200px]',
+      className: 'text-center',
       render: (item) => (
         <div className="flex items-center justify-center">
           {item.gateway.mac
@@ -94,10 +92,9 @@ export default function OccurrencesPage() {
     {
       key: 'status',
       header: 'Status',
-      width: 'w-[120px]',
       className: 'text-center',
       render: (item) => (
-        <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center text-nowrap">
           <BadgeCase
             value={item.status}
             cases={{
@@ -113,7 +110,6 @@ export default function OccurrencesPage() {
     {
       key: 'operacoes',
       header: 'Operações',
-      width: 'w-[90px]',
       className: 'text-center',
       render: (item) => (
         <div className="text-center">
