@@ -44,7 +44,11 @@ interface luminairesWithOccurrences {
 export interface OccurrenceProps {
   id: number;
   type: string;
+  type_label: string;
+  sub_type: string;
+  sub_type_label: string;
   status: OccurrenceStatus;
+  status_label: string;
   date_time_registration: string;
   date_time_receipt: string;
   date_time_sending_exati: string;
@@ -55,13 +59,14 @@ export interface OccurrenceProps {
   remote_management_module: RemoteManagementModuleProps;
   gateway: GatewayProps;
   telemetry: TelemetryProps;
-  modulesWithOccurrences: modulesWithOccurrences[];
-  luminairesWithOccurrences: luminairesWithOccurrences[];
+  modules_with_occurrences: modulesWithOccurrences[];
+  luminaires_with_occurrences: luminairesWithOccurrences[];
 }
 
 export interface OccurrenceFiltersProps extends DefaultFiltersProps {
   search?: string;
   type?: string;
+  sub_type?: string;
   status?: string;
   start_date?: string;
   end_date?: string;

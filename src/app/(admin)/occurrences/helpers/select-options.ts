@@ -1,3 +1,4 @@
+import { DefaultSelectOptions } from '~/interfaces/default-select-options';
 import { OccurrenceStatusOption, OccurrenceTypeOption } from '~/interfaces/occurrences';
 
 export const SelectTypeOption: OccurrenceTypeOption[] = [
@@ -10,6 +11,13 @@ export const getOccurrenceLabel = (value: string): string => {
   const option = SelectTypeOption.find((option) => option.value === value);
   return option?.label ?? '-';
 };
+
+export const SelectSubTypeOption: DefaultSelectOptions[] = [
+  { label: 'Ligada', value: 'L' },
+  { label: 'Desligada', value: 'D' },
+  { label: 'Parcialmente ligada', value: 'P' },
+  { label: 'Possível curto', value: 'C' },
+];
 
 export const SelectStatusOption: OccurrenceStatusOption[] = [
   { label: 'Não enviada', value: '0' },
