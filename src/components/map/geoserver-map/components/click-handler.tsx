@@ -24,8 +24,8 @@
  */
 
 import { LatLng } from 'leaflet';
-import { config } from '~/configs/config';
 import { useMapEvents } from 'react-leaflet';
+import { config } from '~/configs/config';
 
 const DEFAULT_OUTPUT_FORMAT = config.geoserver.defaultOutputFormat || 'application/json';
 const DEFAULT_VERSION = config.geoserver.defaultVersion || '1.3.0';
@@ -37,10 +37,14 @@ export const ClickHandler = ({
   onPointClick,
   typeName,
   url,
+  geometryField = 'location',
+  srid = 4326,
 }: {
   onPointClick: (feature: GeoJSON.Feature | null) => void;
   typeName: string;
   url: string;
+  geometryField?: string;
+  srid?: number;
 }) => {
   /**
    * Manipulador de clique no mapa
@@ -57,7 +61,7 @@ export const ClickHandler = ({
       request: DEFAULT_REQUEST,
       typeName: typeName,
       outputFormat: DEFAULT_OUTPUT_FORMAT,
-      cql_filter: `DWITHIN(location, SRID=4326;POINT(${lng} ${lat}), ${CLICK_TOLERANCE_METERS}, meters)`,
+      cql_filter: `DWITHIN(${geometryField}, SRID=${srid};POINT(${lng} ${lat}), ${CLICK_TOLERANCE_METERS}, meters)`,
     });
 
     try {

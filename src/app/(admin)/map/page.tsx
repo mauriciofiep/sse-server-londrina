@@ -6,8 +6,8 @@ import PageLayout from '~/components/layout/PageLayout';
 import { ROUTES } from '~/configs/routes';
 // import { useRouter } from 'next/navigation';
 import { config } from '~/configs/config';
-import { useMapPoints } from './hooks/use-map-points';
 import MapToolbar from './components/map-toolbar';
+import { useMapPoints } from './hooks/use-map-points';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 
