@@ -17,6 +17,7 @@ const DEFAULT_REQUEST = 'GetFeature';
  * @param layer Nome da layer no GeoServer (ex: 'cml_londrina:vw_public_lighting_points')
  * @param geometryField Nome do campo de geometria na layer (default: 'location')
  * @param srid Sistema de coordenadas da layer (default: 4326)
+ * @param cqlFilter Filtros CQL adicionais da layer
  * @returns Uma promessa que resolve para um array de pontos.
  */
 export async function fetchPointsInPolygon<
@@ -27,13 +28,18 @@ export async function fetchPointsInPolygon<
   layer,
   geometryField = 'location',
   srid = 4326,
+  cqlFilter,
 }: {
   wkt: string;
   layer: string;
   geometryField?: string;
   srid?: number;
+  cqlFilter?: string;
 }): Promise<GeoJSONTypes.Feature<G, P>[]> {
   if (!wkt) return [];
+
+  const filters = [`INTERSECTS(${geometryField}, SRID=${srid};${wkt})`, cqlFilter].filter(Boolean);
+  const combinedCQLFilter = filters.join(' AND ');
 
   const formData = new URLSearchParams({
     service: DEFAULT_SERVICE,
@@ -41,7 +47,8 @@ export async function fetchPointsInPolygon<
     request: DEFAULT_REQUEST,
     typeName: layer,
     outputFormat: DEFAULT_OUTPUT_FORMAT,
-    cql_filter: `INTERSECTS(${geometryField}, SRID=${srid};${wkt})`,
+    cql_filter: combinedCQLFilter,
+    // cql_filter: `INTERSECTS(${geometryField}, SRID=${srid};${wkt})`,
   });
 
   try {

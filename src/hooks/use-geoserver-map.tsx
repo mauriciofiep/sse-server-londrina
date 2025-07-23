@@ -146,6 +146,7 @@ export const useGeoServerMap = <T extends { id: number }>({
           layer: clickableLayer.typeName,
           geometryField: clickableLayer.geometryField,
           srid: clickableLayer.srid,
+          cqlFilter: clickableLayer.cqlFilter,
         });
 
         const transformedPoints = rawPoints.map(stableTransformFeature);
