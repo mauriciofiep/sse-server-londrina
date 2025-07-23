@@ -30,9 +30,11 @@ export interface GeoServerLayer {
   typeName: string;
   style: string;
   name: string;
+  order: number;
   clickable?: boolean;
   checked?: boolean;
-  order?: number;
   viewParams?: Record<string, unknown>;
   cqlFilter?: string;
+  geometryField?: string;
+  srid?: number;
 }

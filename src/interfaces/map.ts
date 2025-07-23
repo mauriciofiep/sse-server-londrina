@@ -1,3 +1,5 @@
+import { GeoServerLayer } from './geoserver-map';
+
 export interface MapPoint {
   id: number | string;
   latitude: string;
@@ -34,15 +36,9 @@ export interface MapFiltersProps {
   group?: string;
 }
 
-export interface LayerDefinition {
-  key: string;
-  name: string;
-  order: number;
-}
-
 export interface MapToolbarProps {
   activeLayers: string[];
-  allLayers: LayerDefinition[];
+  allLayers: GeoServerLayer[];
   submitFilters: React.Dispatch<React.SetStateAction<MapFiltersProps>>;
   toggleLayer: (layerKey: string) => void;
 }

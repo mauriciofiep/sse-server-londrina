@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { fetchPointsInPolygon } from '~/app/actions/geoserver-map';
+import { fetchPointsInPolygon } from '~/components/map/geoserver-map/utils/api';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
 
 export interface UseGeoServerMap<T> {
@@ -35,6 +35,7 @@ export const useGeoServerMap = <T extends { id: number }>({
   layers,
   onPointClick,
   onPolygonChange,
+  onSelectionChange,
   transformFeature,
 }: UseGeoServerMap<T>): UseGeoServerMapReturn<T> => {
   const stableTransformFeature = useCallback(
@@ -143,11 +144,16 @@ export const useGeoServerMap = <T extends { id: number }>({
         const rawPoints = await fetchPointsInPolygon({
           wkt: polygonFilterWKT,
           layer: clickableLayer.typeName,
+          geometryField: clickableLayer.geometryField,
+          srid: clickableLayer.srid,
         });
 
         const transformedPoints = rawPoints.map(stableTransformFeature);
 
         setPointsFromPolygon(transformedPoints);
+        if (onSelectionChange) {
+          onSelectionChange(transformedPoints);
+        }
       } catch (err) {
         console.error('Erro ao carregar pontos do polígono:', err);
         setError(err instanceof Error ? err.message : 'Erro ao carregar pontos do polígono.');
@@ -158,7 +164,7 @@ export const useGeoServerMap = <T extends { id: number }>({
     };
 
     loadPolygonPoints();
-  }, [polygonFilterWKT, layers, stableTransformFeature]);
+  }, [polygonFilterWKT, layers, stableTransformFeature, onSelectionChange]);
 
   return {
     // State

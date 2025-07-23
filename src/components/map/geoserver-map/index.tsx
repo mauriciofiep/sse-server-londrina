@@ -39,12 +39,12 @@
  */
 'use client';
 
-import React, { useMemo } from 'react';
-import BaseMap from '../base-map';
-import { config } from '~/configs/config';
-import { ClickHandler, DrawHandler } from './components';
-import { GeoServerMapProps } from '~/interfaces/geoserver-map';
 import 'leaflet-draw/dist/leaflet.draw.css';
+import { useMemo } from 'react';
+import { config } from '~/configs/config';
+import { GeoServerMapProps } from '~/interfaces/geoserver-map';
+import BaseMap from '../base-map';
+import { ClickHandler, DrawHandler } from './components';
 import { SmoothWmsLayer } from './components/smooth-wms-layer';
 
 const GeoServerMap = ({
@@ -93,6 +93,8 @@ const GeoServerMap = ({
           onPointClick={onPointClick}
           url={geoServerUrl}
           typeName={clickableLayer.typeName}
+          geometryField={clickableLayer.geometryField}
+          srid={clickableLayer.srid}
         />
       )}
     </BaseMap>

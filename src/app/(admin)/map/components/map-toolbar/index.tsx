@@ -1,13 +1,13 @@
 'use client';
-import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Button, Checkbox, Label } from '~/components/ui';
-import { Plus, ChevronUp, ChevronDown } from 'lucide-react';
-import { PointFilters } from './components/point-filters';
+import { MapFiltersProps, MapToolbarProps } from '~/interfaces/map';
+import { isLayerActive, showFilter } from '../../helpers/helpers';
 import { AlertFilters } from './components/alert-filters';
 import { AnomaliesFilters } from './components/anomalies-filters';
 import { OccurrenceFilters } from './components/occurrence-filters';
-import { MapFiltersProps, MapToolbarProps } from '~/interfaces/map';
-import { isLayerActive, showFilter } from '../../helpers/helpers';
+import { PointFilters } from './components/point-filters';
 
 const MapToolbar = ({ activeLayers, toggleLayer, allLayers, submitFilters }: MapToolbarProps) => {
   // Estado para controlar se os filtros estão abertos (accordion)
@@ -28,6 +28,7 @@ const MapToolbar = ({ activeLayers, toggleLayer, allLayers, submitFilters }: Map
     const isChecked = isLayerActive(layer, activeLayers);
 
     const handleToggle = () => {
+      console.log('o que chegou?', layer);
       toggleLayer(layer);
     };
 
