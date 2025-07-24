@@ -1,22 +1,21 @@
 'use client';
 
-import MarkerMap from '~/components/map/marker-map';
-
-import { useTransition } from 'react';
-import { ROUTES } from '~/configs/routes';
-import { MapPoint } from '~/interfaces/map';
-import { useRouter } from 'next/navigation';
+import { Button, Card, Input, Label } from '@/components/ui';
 import { TriangleAlert } from 'lucide-react';
-import { LinkButton } from '~/components/actions';
-import { ALERT_ICON_OPTIONS } from '~/configs/map-icons';
-import { Column, DataTable } from '~/components/DataTable';
-import { Card, Label, Input, Button } from '@/components/ui';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition } from 'react';
 import { updateAlertStatusAction } from '~/app/actions/alerts';
-import { getAlertStatusLabel } from '../helpers/select-options';
+import { LinkButton } from '~/components/actions';
+import { Column, DataTable } from '~/components/DataTable';
+import { ROUTES } from '~/configs/routes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { AlertProps, AlertPublicLightingPoint } from '~/interfaces/alerts';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { calculateCenter, MarkerData } from '../../../../misc/map-utils';
+import { getAlertStatusLabel } from '../helpers/select-options';
 
+const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 interface AlertFormProps {
   alert: AlertProps;
 }
@@ -29,6 +28,8 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
     { key: 'tag', header: 'Etiqueta Ponto IP', width: 'w-[140px]', render: (point) => point.tag },
     { key: 'address', header: 'Endereço', render: (point) => getPublicLightingPointAddress(point) },
   ];
+
+  const [cqlFilter, setCqlFilter] = useState<string | undefined>(undefined);
 
   const handleUpdateStatus = async (status: number) => {
     startTransition(async () => {
@@ -49,12 +50,32 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
     });
   };
 
-  const mapPoints: MapPoint[] = (alert?.public_lighting_point ?? []).map((point) => ({
+  const layerDefinitions = [
+    {
+      key: 'vw_alert_points',
+      typeName: 'cml_londrina:vw_alert_points',
+      style: 'alert_points',
+      name: 'Pontos IP',
+      clickable: true,
+      checked: true,
+      order: 1,
+      geometryField: 'geom',
+      srid: 4326,
+      cqlFilter: cqlFilter,
+    },
+  ];
+
+  const mapPoints: MarkerData[] = alert?.public_lighting_point.map((point) => ({
     id: point.id,
-    latitude: point.latitude,
-    longitude: point.longitude,
-    tag: point.tag,
+    position: [parseFloat(point.latitude), parseFloat(point.longitude)],
   }));
+
+  const initialCenter = calculateCenter(mapPoints);
+
+  useEffect(() => {
+    if (!alert?.id) return;
+    setCqlFilter(`id_alert = ${alert.id}`);
+  }, [alert]);
 
   return (
     <Card className="p-4">
@@ -80,7 +101,12 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
           </div>
         </div>
         <div>
-          <MarkerMap points={mapPoints} iconOptions={ALERT_ICON_OPTIONS} minHeight="500px" />
+          <GeoServerMap
+            center={initialCenter}
+            zoom={11}
+            layerDefinitions={layerDefinitions}
+            readOnly
+          />
         </div>
         <div className="grid  sm:grid-cols-3 gap-4">
           <Button type="button" onClick={() => handleUpdateStatus(4)}>
