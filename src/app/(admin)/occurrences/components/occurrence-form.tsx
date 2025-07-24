@@ -1,22 +1,20 @@
 'use client';
 
-import MarkerMap from '~/components/map/marker-map';
-import OccurrenceDetailsCard from './occurrence-details-card';
-
 import { Card, Input, Label } from '@/components/ui';
 import { LatLngExpression } from 'leaflet';
+import dynamic from 'next/dynamic';
 import { startTransition, useEffect, useState } from 'react';
-import { Circle } from 'react-leaflet';
 import { showOccurrenceHistoryAction } from '~/app/actions/occurrences';
 import { SelectFilter } from '~/components/SelectFilter';
-import { ALERT_ICON_OPTIONS } from '~/configs/map-icons';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { MapPoint } from '~/interfaces/map';
 import { OccurrenceHistoryFilterProps, OccurrenceProps } from '~/interfaces/occurrences';
+import { apiFormatDate } from '~/misc/api-format-date';
 import { buildSelectOptions } from '~/misc/build-select-options';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 import { getOccurrenceStatusLabel } from '../helpers/select-options';
+import OccurrenceDetailsCard from './occurrence-details-card';
 
-const fillBlueOptions = { fillColor: 'red', color: 'red' };
+const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 
 export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) {
   const { showError } = useMessageDialog();
@@ -26,9 +24,12 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
     luminaire_model: '',
   });
   const [occurrenceHistory, setOccurrenceHistory] = useState<OccurrenceProps[]>([]);
+  const [cqlFilter, setCqlFilter] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     if (!occurrence?.id) return;
+
+    setCqlFilter(`id_occurrence = ${occurrence.id}`);
 
     startTransition(async () => {
       try {
@@ -47,22 +48,25 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
     });
   }, [showError, filters, occurrence]);
 
-  // Configurações do mapa
   const lightingPoint = occurrence?.public_lighting_point;
-  const mapPoints: MapPoint[] = lightingPoint
-    ? [
-        {
-          id: lightingPoint.id,
-          latitude: lightingPoint.latitude,
-          longitude: lightingPoint.longitude,
-          tag: lightingPoint.tag,
-        },
-      ]
-    : [];
+  const layerDefinitions = [
+    {
+      key: 'vw_public_lighting_points',
+      typeName: 'cml_londrina:vw_occurrence_points',
+      style: 'occurrence_points',
+      name: 'Pontos IP',
+      clickable: true,
+      checked: true,
+      order: 1,
+      geometryField: 'geom',
+      srid: 4326,
+      cqlFilter: cqlFilter,
+    },
+  ];
 
-  const circlePosition: LatLngExpression | undefined = lightingPoint
+  const circlePosition: LatLngExpression = lightingPoint
     ? [parseFloat(lightingPoint.latitude), parseFloat(lightingPoint.longitude)]
-    : undefined;
+    : [-23.3101, -51.1628];
 
   return (
     <Card className="p-4">
@@ -85,22 +89,22 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
         </div>
 
         <div>
-          <MarkerMap
-            points={mapPoints}
-            iconOptions={ALERT_ICON_OPTIONS}
-            minHeight="400px"
-            emptyStateMessage={<p>Localização do ponto não disponível.</p>}
-          >
-            {circlePosition && (
-              <Circle center={circlePosition} pathOptions={fillBlueOptions} radius={20} />
-            )}
-          </MarkerMap>
+          <GeoServerMap
+            center={circlePosition}
+            zoom={16}
+            layerDefinitions={layerDefinitions}
+            readOnly
+          />
         </div>
 
         <div className="grid grid-cols-1 gap-4">
           <div>
             <Label htmlFor="address">Endereço do Ponto IP</Label>
-            <Input id="address" disabled value={occurrence?.public_lighting_point.tag} />
+            <Input
+              id="address"
+              disabled
+              value={getPublicLightingPointAddress(occurrence?.public_lighting_point)}
+            />
           </div>
         </div>
 
@@ -110,13 +114,17 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
             <Input
               id="date_time_registration"
               disabled
-              value={occurrence?.date_time_registration}
+              value={apiFormatDate({ date: occurrence?.date_time_registration })}
             />
           </div>
 
           <div>
             <Label htmlFor="date_time_receipt">Data e hora do recebimento</Label>
-            <Input id="date_time_receipt" disabled value={occurrence?.date_time_receipt} />
+            <Input
+              id="date_time_receipt"
+              disabled
+              value={apiFormatDate({ date: occurrence?.date_time_receipt })}
+            />
           </div>
 
           <div>
@@ -124,7 +132,7 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
             <Input
               id="date_time_sending_exati"
               disabled
-              value={occurrence?.date_time_sending_exati}
+              value={apiFormatDate({ date: occurrence?.date_time_sending_exati })}
             />
           </div>
 
@@ -133,7 +141,7 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
             <Input
               id="date_time_closing"
               disabled
-              value={occurrence?.date_time_closing ?? '----'}
+              value={apiFormatDate({ date: occurrence?.date_time_closing }) ?? '----'}
             />
           </div>
         </div>
