@@ -1,6 +1,6 @@
-import React from 'react';
 import { Card } from '~/components/ui';
 import { OccurrenceProps } from '~/interfaces/occurrences';
+import { apiFormatDate } from '~/misc/api-format-date';
 import { getOccurrenceLabel } from '../helpers/select-options';
 
 interface OccurrenceDetailsCardProps {
@@ -12,7 +12,7 @@ const OccurrenceDetailsCard = ({ occurrence, className }: OccurrenceDetailsCardP
     <Card className={`p-2 rounded-none shadow-none ${className}`}>
       <div className="pb-5 font-bold">
         <div>#{occurrence?.id}</div>
-        <div>{occurrence?.date_time_registration}</div>
+        <div>{apiFormatDate({ date: occurrence?.date_time_registration })}</div>
       </div>
       <p>{getOccurrenceLabel(occurrence?.type)}</p>
       <div className="grid grid-cols-1 gap-1 pt-2">
