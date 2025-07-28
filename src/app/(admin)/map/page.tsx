@@ -5,6 +5,7 @@ import PageLayout from '~/components/layout/PageLayout';
 
 import { ROUTES } from '~/configs/routes';
 // import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { config } from '~/configs/config';
 import MapToolbar from './components/map-toolbar';
 import { useMapPoints } from './hooks/use-map-points';
@@ -14,6 +15,8 @@ const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { s
 export default function Map() {
   // const router = useRouter();
   const initialCenter = config.geoserver.initialCenter;
+
+  const [showTags, setShowTags] = useState<boolean>(false);
 
   // const handleTemporaryModeCreate = () => {
   //   TemporaryModePointSelector.set([1, 2, 3, 4, 40]);
@@ -28,7 +31,7 @@ export default function Map() {
     toggleLayer,
     allLayers,
     setAppliedFilters,
-  } = useMapPoints();
+  } = useMapPoints({ showTags });
 
   return (
     <PageLayout routeKey={ROUTES.MAP} title="">
@@ -38,6 +41,7 @@ export default function Map() {
         toggleLayer={toggleLayer}
         allLayers={allLayers}
         submitFilters={setAppliedFilters}
+        tags={{ showTags, setShowTags }}
       />
 
       <GeoServerMap

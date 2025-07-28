@@ -5,7 +5,7 @@ import { GroupListPoint } from '~/interfaces/group';
 import { MapFiltersProps } from '~/interfaces/map';
 import { buildCQLFilter, getDefaultLayers, transformGeoJSONFeature } from '../helpers/helpers';
 
-export const useMapPoints = () => {
+export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
   // Definição de todas as layers disponíveis
   const allLayers = useMemo(() => getDefaultLayers(), []);
 
@@ -43,17 +43,23 @@ export const useMapPoints = () => {
   const activeLayerDefinitions: GeoServerLayer[] = useMemo(() => {
     return allLayers
       .filter((layer) => activeLayers.includes(layer.key))
-      .map((layer) => ({ ...layer, cqlFilter: buildCQLFilter(layer.key, appliedFilters) }));
-  }, [allLayers, activeLayers, appliedFilters]);
+      .map((layer) => ({
+        ...layer,
+        style: showTags ? `${layer.style}_tags` : layer.style,
+        cqlFilter: buildCQLFilter(layer.key, appliedFilters),
+      }));
+  }, [allLayers, activeLayers, showTags, appliedFilters]);
 
   const transformFeature = useCallback(transformGeoJSONFeature, []);
 
   const customPointClick = useCallback((feature: GeoJSON.Feature) => {
     console.log('Clique ponto', feature);
+    console.log('layers:', activeLayers);
   }, []);
 
   const handleSelectionChange = useCallback((points: GroupListPoint[]) => {
     console.log('Seleção múltipla:', points);
+    console.log('layers:', activeLayers);
   }, []);
 
   const {

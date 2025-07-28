@@ -1,18 +1,37 @@
 'use client';
 import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { showAction as listParameters } from '~/app/actions/parameters';
 import { Button, Checkbox, Label } from '~/components/ui';
 import { MapFiltersProps, MapToolbarProps } from '~/interfaces/map';
+import { PlatformParameters } from '~/interfaces/parameters';
 import { isLayerActive, showFilter } from '../../helpers/helpers';
 import { AlertFilters } from './components/alert-filters';
 import { AnomaliesFilters } from './components/anomalies-filters';
 import { OccurrenceFilters } from './components/occurrence-filters';
 import { PointFilters } from './components/point-filters';
 
-const MapToolbar = ({ activeLayers, toggleLayer, allLayers, submitFilters }: MapToolbarProps) => {
-  // Estado para controlar se os filtros estão abertos (accordion)
+const MapToolbar = ({
+  activeLayers,
+  toggleLayer,
+  allLayers,
+  submitFilters,
+  tags,
+}: MapToolbarProps) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<MapFiltersProps>({});
+  const [parameters, setParameters] = useState<PlatformParameters | null>(null);
+
+  const getParameters = useCallback(async () => {
+    try {
+      const response = await listParameters();
+      if (response.success && response.data) {
+        setParameters(response.data[0]);
+      }
+    } catch (error) {
+      console.error('Erro ao buscar parâmetros:', error);
+    }
+  }, []);
 
   const handleSubmiteFilters = () => {
     submitFilters(filters);
@@ -43,6 +62,11 @@ const MapToolbar = ({ activeLayers, toggleLayer, allLayers, submitFilters }: Map
       </Label>
     );
   };
+
+  useEffect(() => {
+    getParameters();
+  }, [getParameters]);
+
   return (
     <div className="relative w-full z-[48]">
       {/* Barra superior verde com controles de layer */}
@@ -54,12 +78,33 @@ const MapToolbar = ({ activeLayers, toggleLayer, allLayers, submitFilters }: Map
 
             <div className="flex flex-wrap gap-2 sm:gap-3">
               {allLayers
+                .filter((layer) => {
+                  if (layer.key === 'vw_alert_points' && !parameters?.manage_alerts) {
+                    return false;
+                  }
+
+                  if (layer.key === 'vw_anomaly_points' && !parameters?.manage_anomalies) {
+                    return false;
+                  }
+
+                  return true;
+                })
                 .sort((a, b) => a.order - b.order)
                 .map((layer) => (
                   <div key={layer.key}>
                     {renderCheckbox({ layer: layer.key, label: layer.name })}
                   </div>
                 ))}
+              <div key="key-tag">
+                <Label className="flex items-center gap-2">
+                  <Checkbox
+                    checked={tags.showTags}
+                    onCheckedChange={tags.setShowTags}
+                    className="bg-white border-gray-300 hover:bg-gray-50 data-[state=checked]:text-green-600 data-[state=checked]:bg-white data-[state=checked]:border-green-800"
+                  />
+                  <span className="text-sm">Etiqueta</span>
+                </Label>
+              </div>
             </div>
           </div>
 
