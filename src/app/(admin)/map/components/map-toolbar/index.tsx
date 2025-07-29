@@ -5,6 +5,7 @@ import { showAction as listParameters } from '~/app/actions/parameters';
 import { Button, Checkbox, Label } from '~/components/ui';
 import { MapFiltersProps, MapToolbarProps } from '~/interfaces/map';
 import { PlatformParameters } from '~/interfaces/parameters';
+import sessionStorageHelper from '~/misc/session-storage-helper';
 import { isLayerActive, showFilter } from '../../helpers/helpers';
 import { AlertFilters } from './components/alert-filters';
 import { AnomaliesFilters } from './components/anomalies-filters';
@@ -26,6 +27,7 @@ const MapToolbar = ({
     try {
       const response = await listParameters();
       if (response.success && response.data) {
+        sessionStorageHelper.set('parameters-platform', response.data[0]);
         setParameters(response.data[0]);
       }
     } catch (error) {

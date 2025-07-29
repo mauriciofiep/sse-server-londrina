@@ -3,6 +3,9 @@ import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import type { PlatformParameters } from '~/interfaces/parameters';
+import sessionStorageHelper from '~/misc/session-storage-helper';
 
 export const ModalActions = ({
   show,
@@ -14,14 +17,26 @@ export const ModalActions = ({
   setShow: (data: boolean) => void;
 }) => {
   const router = useRouter();
+  const { showError } = useMessageDialog();
+  const parameters = sessionStorageHelper.get('parameters-platform') as PlatformParameters | null;
   const isMultiplePoints = selectedPoints ? selectedPoints?.length > 1 : false;
 
-  // Configuração de modulos de operaç]ão temproaria
   const handleTemporaryModeCreate = () => {
     if (!selectedPoints) return;
 
+    const points = selectedPoints.map((point) => point?.properties?.id);
+    const maxPoints = parameters?.max_selection_points;
+
+    if (maxPoints && points.length > maxPoints) {
+      showError('Muitos pontos selecionados', [
+        `Você selecionou ${points.length} pontos, mas o máximo permitido é ${maxPoints} pontos.`,
+        'Por favor, reduza a seleção e tente novamente.',
+      ]);
+      return;
+    }
+
     TemporaryModePointSelector.clear();
-    TemporaryModePointSelector.set(selectedPoints.map((point) => point?.properties?.id));
+    TemporaryModePointSelector.set(points);
     router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
   };
 
