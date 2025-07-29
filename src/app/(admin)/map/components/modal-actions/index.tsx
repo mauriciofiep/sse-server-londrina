@@ -26,6 +26,9 @@ export const ModalActions = ({
 
   const [showModalPoint, setShowModalPoint] = useState<boolean>(false);
 
+  // Pega id do ponto clicado para recupear os dados para modal de visualização/Edição
+  const selectedPointId = !isMultiplePoints && selectedPoints?.[0]?.properties?.id;
+
   const handleTemporaryModeCreate = () => {
     if (!selectedPoints) return;
 
@@ -74,9 +77,11 @@ export const ModalActions = ({
           </>
         )}
       </div>
-      <PublicLightingPointProvider id={1}>
-        <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
-      </PublicLightingPointProvider>
+      {selectedPointId && (
+        <PublicLightingPointProvider id={selectedPointId}>
+          <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
+        </PublicLightingPointProvider>
+      )}
     </Modal>
   );
 };
