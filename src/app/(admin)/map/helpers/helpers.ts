@@ -13,7 +13,6 @@
  */
 
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
-import { GroupListPoint } from '~/interfaces/group';
 import { MapFiltersProps } from '~/interfaces/map';
 
 /**
@@ -284,6 +283,6 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
  * console.log(point.id, point.name);
  * ```
  */
-export const transformGeoJSONFeature = (feature: GeoJSON.Feature): GroupListPoint => {
-  return { ...feature.properties } as GroupListPoint;
+export const transformGeoJSONFeature = (feature: GeoJSON.Feature): GeoJSON.Feature => {
+  return feature;
 };

@@ -8,6 +8,7 @@ import { ROUTES } from '~/configs/routes';
 import { useState } from 'react';
 import { config } from '~/configs/config';
 import MapToolbar from './components/map-toolbar';
+import { ModalActions } from './components/modal-actions';
 import { useMapPoints } from './hooks/use-map-points';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
@@ -31,6 +32,9 @@ export default function Map() {
     toggleLayer,
     allLayers,
     setAppliedFilters,
+    showModalActions,
+    setShowModalActions,
+    pointsSelection,
   } = useMapPoints({ showTags });
 
   return (
@@ -55,6 +59,11 @@ export default function Map() {
         minHeight="calc(100vh - 200px)"
       />
 
+      <ModalActions
+        show={showModalActions}
+        setShow={setShowModalActions}
+        selectedPoints={pointsSelection}
+      />
       {/* <Button type="button" onClick={handleTemporaryModeCreate}>
         Modos de operação temporário
       </Button> */}

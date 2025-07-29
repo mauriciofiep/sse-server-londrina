@@ -8,7 +8,7 @@ export interface UseGeoServerMap<T> {
   transformFeature?: (feature: GeoJSON.Feature) => T;
   onPointClick?: (feature: GeoJSON.Feature) => void;
   onPolygonChange?: (wkt: string) => void;
-  onSelectionChange?: (points: T[]) => void;
+  onSelectionChange?: (points: GeoJSON.Feature[]) => void;
 }
 
 export interface UseGeoServerMapReturn<T> {
@@ -153,7 +153,8 @@ export const useGeoServerMap = <T extends { id: number }>({
 
         setPointsFromPolygon(transformedPoints);
         if (onSelectionChange) {
-          onSelectionChange(transformedPoints);
+          // onSelectionChange(transformedPoints);
+          onSelectionChange(rawPoints);
         }
       } catch (err) {
         console.error('Erro ao carregar pontos do polígono:', err);

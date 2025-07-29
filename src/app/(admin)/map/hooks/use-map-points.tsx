@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useGeoServerMap } from '~/hooks/use-geoserver-map';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
-import { GroupListPoint } from '~/interfaces/group';
 import { MapFiltersProps } from '~/interfaces/map';
-import { buildCQLFilter, getDefaultLayers, transformGeoJSONFeature } from '../helpers/helpers';
+import { buildCQLFilter, getDefaultLayers } from '../helpers/helpers';
 
+interface MapPoint extends GeoJSON.Feature {
+  id: number;
+  [key: string]: unknown;
+}
 export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
   // Definição de todas as layers disponíveis
   const allLayers = useMemo(() => getDefaultLayers(), []);
@@ -26,6 +29,9 @@ export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
     group: undefined,
     point_communication: undefined,
   });
+
+  const [showModalActions, setShowModalActions] = useState<boolean>(false);
+  const [pointsSelection, setPointsSelection] = useState<MapPoint[] | null>(null);
 
   // Função para alternar uma layer
   const toggleLayer = useCallback((layerKey: string) => {
@@ -50,16 +56,22 @@ export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
       }));
   }, [allLayers, activeLayers, showTags, appliedFilters]);
 
-  const transformFeature = useCallback(transformGeoJSONFeature, []);
+  // const transformFeature = useCallback(transformGeoJSONFeature, []);
 
   const customPointClick = useCallback((feature: GeoJSON.Feature) => {
-    console.log('Clique ponto', feature);
-    console.log('layers:', activeLayers);
+    if (feature) {
+      console.log('Clique ponto', feature);
+      setShowModalActions(true);
+      setPointsSelection([feature] as MapPoint[]);
+    }
   }, []);
 
-  const handleSelectionChange = useCallback((points: GroupListPoint[]) => {
-    console.log('Seleção múltipla:', points);
-    console.log('layers:', activeLayers);
+  const handleSelectionChange = useCallback((points: GeoJSON.Feature[]) => {
+    if (points) {
+      console.log('Seleção múltipla:', points);
+      setShowModalActions(true);
+      setPointsSelection(points as MapPoint[]);
+    }
   }, []);
 
   const {
@@ -75,17 +87,16 @@ export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
     removePoint,
     clearSelection,
     isPointSelected,
-  } = useGeoServerMap<GroupListPoint>({
+  } = useGeoServerMap<MapPoint>({
     layers: activeLayerDefinitions,
-    transformFeature,
     onPointClick: customPointClick,
     onSelectionChange: handleSelectionChange,
   });
 
   const selectedPoints = useMemo(() => {
-    const finalPointsMap = new Map<number, GroupListPoint>();
-    manuallyAddedPoints.forEach((p) => finalPointsMap.set(p.id, p));
-    pointsFromPolygon.forEach((p) => finalPointsMap.set(p.id, p));
+    const finalPointsMap = new Map<number, GeoJSON.Feature>();
+    manuallyAddedPoints.forEach((p) => finalPointsMap.set(p?.properties?.id, p));
+    pointsFromPolygon.forEach((p) => finalPointsMap.set(p?.properties?.id, p));
     return Array.from(finalPointsMap.values());
   }, [manuallyAddedPoints, pointsFromPolygon]);
 
@@ -108,5 +119,10 @@ export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
     polygonFilterWKT,
     manuallyAddedPoints,
     pointsFromPolygon,
+
+    // Modal Actions
+    showModalActions,
+    setShowModalActions,
+    pointsSelection,
   };
 };
