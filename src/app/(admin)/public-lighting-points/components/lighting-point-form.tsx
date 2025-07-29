@@ -1,39 +1,40 @@
 'use client';
 
-import React, { useCallback, useEffect, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import Modal from '~/components/Modal';
-import Components from './lighting-point-component';
-import Localization from './form-fields/localization';
 import Identification from './form-fields/identification';
-import LinkedLightingPoints from './linked-lighting-points';
+import Localization from './form-fields/localization';
 import OccurrenceLimits from './form-fields/ocurrence-limits';
+import Components from './lighting-point-component';
+import LinkedLightingPoints from './linked-lighting-points';
 
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
-import { ROUTES } from '~/configs/routes';
-import { Group } from '~/interfaces/group';
-import { useRouter } from 'next/navigation';
-import { getGroupsAction } from '~/app/actions/group';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { City, State } from '~/interfaces/state-city';
-import { Form, LoadingSpinner } from '~/components/ui';
-import { saveLightingPoint } from '../helpers/helpers';
-import { setFormErrorsFromApi } from '~/misc/set-form-errors';
-import { FormActions } from '~/components/form/FormActions';
-import { listStatesOrCities } from '~/app/actions/states-cities';
-import { buildSelectOptions } from '~/misc/build-select-options';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { DefaultSelectOptions } from '~/interfaces/default-select-options';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 import { getAddressFromCoordinates } from '~/app/actions/geo-localization';
-import { basePointTypeOptions, baseRegionOptions } from '../helpers/select-options';
-import { LightingPoint, LightingPointFormData } from '~/interfaces/public-lighting-point';
-import { PointComponentProvider } from '../contexts/public-lighting-point-component-context';
-import { validateApiResponses } from '~/misc/api-error-handler';
+import { getGroupsAction } from '~/app/actions/group';
 import {
   createLinkedOrnamentalPoints,
   deleteLinkedOrnamentalPoints,
 } from '~/app/actions/public-lighting-points';
+import { listStatesOrCities } from '~/app/actions/states-cities';
+import { FormActions } from '~/components/form/FormActions';
+import { Form, LoadingSpinner } from '~/components/ui';
+import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { DefaultResponse } from '~/interfaces/api';
+import { DefaultSelectOptions } from '~/interfaces/default-select-options';
+import { Group } from '~/interfaces/group';
+import { LightingPoint, LightingPointFormData } from '~/interfaces/public-lighting-point';
+import { City, State } from '~/interfaces/state-city';
+import { validateApiResponses } from '~/misc/api-error-handler';
+import { buildSelectOptions } from '~/misc/build-select-options';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
+import { PointComponentProvider } from '../contexts/public-lighting-point-component-context';
+import { saveLightingPoint } from '../helpers/helpers';
+import { basePointTypeOptions, baseRegionOptions } from '../helpers/select-options';
 
 const MapPositionDirectionPicker = dynamic(
   () => import('./form-components/map-position-direction-picker'),
@@ -48,6 +49,10 @@ interface LightingPointFormProps {
   schema: z.ZodSchema<unknown>;
   readOnly?: boolean;
   isCreateForm?: boolean;
+
+  //Atributos para utilização na modal de visualização/edição do mapa
+  isMapView?: boolean;
+  onSuccess?: (data: LightingPointFormData, response: DefaultResponse<LightingPoint>) => void;
 }
 
 const DEFAULT_LAT = -23.3105;
@@ -63,6 +68,8 @@ export default function LightingPointForm({
   schema,
   readOnly = false,
   isCreateForm = false,
+  isMapView = false,
+  onSuccess,
 }: LightingPointFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -161,6 +168,10 @@ export default function LightingPointForm({
           }
         }
 
+        if (onSuccess) {
+          onSuccess(values, response);
+          return;
+        }
         showSuccess('Sucesso', [response.message || 'Ponto de iluminação salvo com sucesso.']);
 
         const id = response?.data?.id;
@@ -255,7 +266,7 @@ export default function LightingPointForm({
         tag: Number(point.tag) ?? undefined,
         consumer_unit_code: point.consumer_unit_code ?? null,
         point_type: point.point_type ?? '',
-        photo_lighting_point: undefined,
+        photo_lighting_point: null,
         is_risk_area_for_wiring_theft: point.is_risk_area_for_wiring_theft ?? false,
         latitude: point.latitude ?? '',
         longitude: point.longitude ?? '',
@@ -373,14 +384,16 @@ export default function LightingPointForm({
             </PointComponentProvider>
           )}
 
-          <FormActions
-            readOnly={readOnly}
-            isPending={isPending}
-            cancelHref={ROUTES.PUBLIC_LIGHTING_POINTS}
-            backHref={ROUTES.PUBLIC_LIGHTING_POINTS}
-            editHref={ROUTES.PUBLIC_LIGHTING_POINTS_EDIT(point?.id ?? 0)}
-            submitLabel={isCreateForm ? 'Salvar e Continuar' : 'Salvar'}
-          />
+          {!isMapView && (
+            <FormActions
+              readOnly={readOnly}
+              isPending={isPending}
+              cancelHref={ROUTES.PUBLIC_LIGHTING_POINTS}
+              backHref={ROUTES.PUBLIC_LIGHTING_POINTS}
+              editHref={ROUTES.PUBLIC_LIGHTING_POINTS_EDIT(point?.id ?? 0)}
+              submitLabel={isCreateForm ? 'Salvar e Continuar' : 'Salvar'}
+            />
+          )}
         </form>
       </Form>
 

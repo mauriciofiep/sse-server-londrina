@@ -1,11 +1,14 @@
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/helpers/temporary-mode-point-selector';
+import { PublicLightingPointProvider } from '~/app/(admin)/public-lighting-points/contexts/public-lighting-point-context';
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import type { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
+import { ModalPoint } from './components/modal-point';
 
 export const ModalActions = ({
   show,
@@ -20,6 +23,8 @@ export const ModalActions = ({
   const { showError } = useMessageDialog();
   const parameters = sessionStorageHelper.get('parameters-platform') as PlatformParameters | null;
   const isMultiplePoints = selectedPoints ? selectedPoints?.length > 1 : false;
+
+  const [showModalPoint, setShowModalPoint] = useState<boolean>(false);
 
   const handleTemporaryModeCreate = () => {
     if (!selectedPoints) return;
@@ -57,7 +62,7 @@ export const ModalActions = ({
           </>
         ) : (
           <>
-            <Button type="button" variant="default">
+            <Button type="button" variant="default" onClick={() => setShowModalPoint(true)}>
               Ver/Editar Informações do ponto IP
             </Button>
             <Button type="button" variant="default">
@@ -69,6 +74,9 @@ export const ModalActions = ({
           </>
         )}
       </div>
+      <PublicLightingPointProvider id={1}>
+        <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
+      </PublicLightingPointProvider>
     </Modal>
   );
 };
