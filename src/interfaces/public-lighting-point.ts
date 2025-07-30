@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { Group } from './group';
-import { DefaultFiltersProps } from './default-filters-props';
 import { LightingPointFormDataSchema } from '~/validations/public-lighting-point';
+import { DefaultFiltersProps } from './default-filters-props';
+import { Group } from './group';
 import { City, State } from './state-city';
 
 export interface DefaultPublicLightingPoint {
@@ -63,6 +63,7 @@ export interface LightingPoint extends DefaultPublicLightingPoint {
   off_power_max?: number;
   on_power_min?: number;
   on_power_max?: number;
+  cloned?: boolean;
 }
 
 export interface LightingPointFilters extends DefaultFiltersProps {
