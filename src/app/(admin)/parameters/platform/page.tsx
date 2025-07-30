@@ -1,9 +1,9 @@
 // app/(admin)/parameters/platform/page.tsx (ou edit.tsx)
-import { showAction } from '~/app/actions/parameters';
-import { ROUTES } from '~/configs/routes';
 import { EditPlatformParametersForm } from '~/app/(admin)/parameters/components/EditPlatformParametersForm';
-import PageLayout from '~/components/layout/PageLayout';
+import { showAction } from '~/app/actions/parameters';
 import ErrorCard from '~/components/ErrorCard';
+import PageLayout from '~/components/layout/PageLayout';
+import { ROUTES } from '~/configs/routes';
 
 export default async function EditParametersPage() {
   const response = await showAction();

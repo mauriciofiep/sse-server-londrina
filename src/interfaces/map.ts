@@ -41,6 +41,10 @@ export interface MapToolbarProps {
   allLayers: GeoServerLayer[];
   submitFilters: React.Dispatch<React.SetStateAction<MapFiltersProps>>;
   toggleLayer: (layerKey: string) => void;
+  tags: {
+    showTags: boolean;
+    setShowTags: (show: boolean) => void;
+  };
 }
 
 export interface FilterComponentProps<T = MapFiltersProps> {

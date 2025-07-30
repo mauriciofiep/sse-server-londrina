@@ -13,7 +13,6 @@
  */
 
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
-import { GroupListPoint } from '~/interfaces/group';
 import { MapFiltersProps } from '~/interfaces/map';
 
 /**
@@ -241,7 +240,7 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
       style: 'alert_points',
       name: 'Alertas',
       clickable: true,
-      checked: false,
+      checked: true,
       order: 2,
       geometryField: 'geom',
       srid: 4326,
@@ -263,9 +262,9 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
       style: 'anomaly_points',
       name: 'Anormalidades',
       clickable: true,
-      checked: false,
+      checked: true,
       order: 4,
-      geometryField: 'geom',
+      geometryField: 'location',
       srid: 4326,
     },
   ];
@@ -284,6 +283,6 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
  * console.log(point.id, point.name);
  * ```
  */
-export const transformGeoJSONFeature = (feature: GeoJSON.Feature): GroupListPoint => {
-  return { ...feature.properties } as GroupListPoint;
+export const transformGeoJSONFeature = (feature: GeoJSON.Feature): GeoJSON.Feature => {
+  return feature;
 };

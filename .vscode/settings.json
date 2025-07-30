@@ -68,7 +68,7 @@
   },
 
   // TypeScript
-  "typescript.preferences.importModuleSpecifier": "relative",
+  "typescript.preferences.importModuleSpecifier": "shortest",
   "typescript.updateImportsOnFileMove.enabled": "always",
   "typescript.format.enable": false,
 
@@ -79,8 +79,8 @@
   },
 
   // Explorer
-  "explorer.confirmDelete": false,
-  "explorer.confirmDragAndDrop": false,
+  "explorer.confirmDelete": true,
+  "explorer.confirmDragAndDrop": true,
 
   // Workbench
   "workbench.editor.enablePreview": false,

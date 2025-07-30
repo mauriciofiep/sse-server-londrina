@@ -1,0 +1,74 @@
+import { useRouter } from 'next/navigation';
+import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/helpers/temporary-mode-point-selector';
+import Modal from '~/components/Modal';
+import { Button } from '~/components/ui';
+import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import type { PlatformParameters } from '~/interfaces/parameters';
+import sessionStorageHelper from '~/misc/session-storage-helper';
+
+export const ModalActions = ({
+  show,
+  setShow,
+  selectedPoints,
+}: {
+  show: boolean;
+  selectedPoints: GeoJSON.Feature[] | null;
+  setShow: (data: boolean) => void;
+}) => {
+  const router = useRouter();
+  const { showError } = useMessageDialog();
+  const parameters = sessionStorageHelper.get('parameters-platform') as PlatformParameters | null;
+  const isMultiplePoints = selectedPoints ? selectedPoints?.length > 1 : false;
+
+  const handleTemporaryModeCreate = () => {
+    if (!selectedPoints) return;
+
+    const points = selectedPoints.map((point) => point?.properties?.id);
+    const maxPoints = parameters?.max_selection_points;
+
+    if (maxPoints && points.length > maxPoints) {
+      showError('Muitos pontos selecionados', [
+        `Você selecionou ${points.length} pontos, mas o máximo permitido é ${maxPoints} pontos.`,
+        'Por favor, reduza a seleção e tente novamente.',
+      ]);
+      return;
+    }
+
+    TemporaryModePointSelector.clear();
+    TemporaryModePointSelector.set(points);
+    router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
+  };
+
+  return (
+    <Modal open={show} onClose={() => setShow(false)} title={`Operações do ponto`} size="sm">
+      <div className="flex flex-col gap-2">
+        {isMultiplePoints ? (
+          <>
+            <Button type="button" variant="default">
+              Editar componentes
+            </Button>
+            <Button type="button" variant="default">
+              Comandos
+            </Button>
+            <Button type="button" variant="default" onClick={handleTemporaryModeCreate}>
+              Modo de operação temporária
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button type="button" variant="default">
+              Ver/Editar Informações do ponto IP
+            </Button>
+            <Button type="button" variant="default">
+              Comandos
+            </Button>
+            <Button type="button" variant="default">
+              Clonar
+            </Button>
+          </>
+        )}
+      </div>
+    </Modal>
+  );
+};
