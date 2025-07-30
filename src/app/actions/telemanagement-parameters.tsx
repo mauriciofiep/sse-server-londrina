@@ -1,5 +1,6 @@
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
   CreateTelemanagementPayload,
@@ -12,7 +13,7 @@ import api from '~/services/api';
 export async function getTelemanagementsAction(
   params: GetTelemanagementParams = {},
 ): Promise<DefaultResponse<Telemanagement[]>> {
-  const { description = '', status = '', page = 1, per_page = 10 } = params;
+  const { description = '', status = '', page = 1, per_page = config.pagination.perPage } = params;
   const query = new URLSearchParams();
   if (description) query.set('description', description);
   if (status) query.set('status', status);

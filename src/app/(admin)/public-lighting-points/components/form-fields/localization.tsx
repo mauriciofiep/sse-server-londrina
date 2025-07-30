@@ -1,5 +1,4 @@
-import React from 'react';
-
+import { Control } from 'react-hook-form';
 import {
   Button,
   FormControl,
@@ -15,9 +14,9 @@ import {
   SelectValue,
   Textarea,
 } from '~/components/ui';
-import { Control } from 'react-hook-form';
 import { FormLabel } from '~/components/ui/form';
 import { LightingPointFormData } from '~/interfaces/public-lighting-point';
+import { parseOptionalInt } from '~/misc/parsers';
 
 interface SelectOption {
   label: string;
@@ -286,7 +285,7 @@ export default function Localization({
                 <FormLabel>Grupo</FormLabel>
                 <Select
                   onValueChange={(value) => {
-                    field.onChange(value === '' ? undefined : parseInt(value, 10));
+                    field.onChange(parseOptionalInt(value));
                   }}
                   value={field.value?.toString() ?? ''}
                   disabled={readOnly}

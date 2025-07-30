@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isProgrammedMode } from '~/constants/temporary-module';
 
 const positiveInt = z
   .number({
@@ -52,7 +53,8 @@ const OperationModeTemporarySchema = z
   })
   .refine(
     (data) =>
-      data.functioning_mode !== 'P' || (data.dimming_periods && data.dimming_periods.length > 0),
+      !isProgrammedMode(data.functioning_mode) ||
+      (data.dimming_periods && data.dimming_periods.length > 0),
     {
       message:
         'Para o modo de funcionamento Dimerização, ao menos um período de dimerização deve ser informado.',

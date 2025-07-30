@@ -99,6 +99,5 @@ export async function StoreTemporaryAction(
     body: JSON.stringify(payload),
   });
 
-  console.log(result);
   return result;
 }

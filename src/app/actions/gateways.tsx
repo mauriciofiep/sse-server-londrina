@@ -1,5 +1,6 @@
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
   CreateGatewayPayload,
@@ -15,7 +16,7 @@ import api from '~/services/api';
 const BASE_ROUTE = '/gateways';
 
 export async function getGatewaysAction(
-  params: GatewayFiltersProps = { page: 1, per_page: 10 },
+  params: GatewayFiltersProps = { page: 1, per_page: config.pagination.perPage as number },
 ): Promise<DefaultResponse<Gateway[]>> {
   const { mac, ...rest } = params;
 

@@ -2,10 +2,11 @@
 
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
-  GetLuminairesParams,
   CreateLuminairePayload,
+  GetLuminairesParams,
   Luminaire,
   UpdateLuminairePayload,
 } from '~/interfaces/luminaires';
@@ -14,7 +15,7 @@ import api from '~/services/api';
 export async function listAction(
   params: GetLuminairesParams = {},
 ): Promise<DefaultResponse<Luminaire[]>> {
-  const { model = '', status = '', page = 1, per_page = 10 } = params;
+  const { model = '', status = '', page = 1, per_page = config.pagination.perPage } = params;
   const query = new URLSearchParams();
   if (model) query.set('model', model);
   if (status) query.set('status', status);

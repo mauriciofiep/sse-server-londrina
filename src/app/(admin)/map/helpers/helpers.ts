@@ -12,6 +12,7 @@
  *
  */
 
+import { CommunicationType } from '~/constants/map';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
 import { MapFiltersProps } from '~/interfaces/map';
 
@@ -146,11 +147,11 @@ export const buildCQLFilter = (layerKey: string, filters: MapFiltersProps): stri
         conditions.push(`luminaire_model_id = ${filters.luminaire_model}`);
       }
 
-      if (filters.point_communication === 'WITH_RM') {
+      if (filters.point_communication === CommunicationType.WITH_RM) {
         conditions.push(`has_remote_management_module = true`);
-      } else if (filters.point_communication === 'WITHOUT_RM') {
+      } else if (filters.point_communication === CommunicationType.WITHOUT_RM) {
         conditions.push(`has_remote_management_module = false`);
-      } else if (filters.point_communication === 'WITH_GW') {
+      } else if (filters.point_communication === CommunicationType.WITH_GW) {
         conditions.push(`has_gateway = true`);
       }
       break;
@@ -187,27 +188,6 @@ export const buildCQLFilter = (layerKey: string, filters: MapFiltersProps): stri
 
   return conditions.join(' AND ');
 };
-
-/**
- * Interface que define a estrutura de uma layer do mapa
- */
-// export interface MapLayerDefinition {
-//   /** Chave única da layer */
-//   key: string;
-//   /** Nome completo da layer no GeoServer */
-//   typeName: string;
-//   /** Nome do estilo aplicado à layer */
-//   style: string;
-//   /** Nome amigável para exibição */
-//   name: string;
-//   /** Se a layer permite cliques para interação */
-//   clickable: boolean;
-//   /** Se a layer deve estar ativa por padrão */
-//   checked: boolean;
-//   /** Ordem de exibição da layer */
-//   order: number;
-//   order: number;
-// }
 
 /**
  * Retorna a configuração padrão de todas as layers disponíveis no mapa.

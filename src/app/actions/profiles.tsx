@@ -1,18 +1,19 @@
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
-  GetProfilesParams,
   CreateProfilePayload,
-  UpdateProfilePayload,
+  GetProfilesParams,
   Profile,
+  UpdateProfilePayload,
 } from '~/interfaces/profiles';
 import api from '~/services/api';
 
 export async function listAction(
   params: GetProfilesParams = {},
 ): Promise<DefaultResponse<Profile[]>> {
-  const { name = '', status = '', page = 1, per_page = 10 } = params;
+  const { name = '', status = '', page = 1, per_page = config.pagination.perPage } = params;
   const query = new URLSearchParams();
   if (name) query.set('name', name);
   if (status) query.set('status', status);

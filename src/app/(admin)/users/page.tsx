@@ -19,6 +19,7 @@ import { CirclePlus, Eye, Pencil } from 'lucide-react';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
 import { BadgeCase } from '~/components/badge';
+import { convertFilterValue } from '~/misc/parsers';
 
 export default function UsersPage() {
   const [name, setNameEmail] = useState('');
@@ -186,7 +187,7 @@ export default function UsersPage() {
             label="Perfis"
             value={profile_id}
             onChange={(val) => {
-              setProfileId(val === '0' ? '' : val);
+              setProfileId(convertFilterValue(val));
               setPage(1);
             }}
             options={[

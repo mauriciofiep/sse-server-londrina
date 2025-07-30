@@ -1,33 +1,28 @@
-import React from 'react';
 import { SelectFilter } from '~/components/SelectFilter';
+import {
+  OCCURRENCE_STATUS_OPTIONS as OCCURRENCE_STATUS_OPTIONS_BASE,
+  OCCURRENCE_SUBTYPE_OPTIONS as OCCURRENCE_SUBTYPE_OPTIONS_BASE,
+  OCCURRENCE_TYPE_OPTIONS as OCCURRENCE_TYPE_OPTIONS_BASE,
+} from '~/constants/occurrence';
 import { DefaultSelectOptions } from '~/interfaces/default-select-options';
 import { FilterComponentProps } from '~/interfaces/map';
 import { ContainerFilter } from '../../container-filter';
 
 // Tipos de ocorrências disponíveis
 const OCCURRENCE_TYPE_OPTIONS: DefaultSelectOptions[] = [
-  { label: 'Todos', value: '0' },
-  { label: 'Diurno', value: 'D' },
-  { label: 'Noturno', value: 'N' },
-  { label: 'Módulo sem comunicação', value: 'T' },
-  { label: 'Gateway sem comunicação', value: 'G' },
+  { label: 'Todos', value: '-1' },
+  ...OCCURRENCE_TYPE_OPTIONS_BASE,
+];
+
+const OCCURRENCE_SUBTYPE_OPTIONS: DefaultSelectOptions[] = [
+  { label: 'Todos', value: '-1' },
+  ...OCCURRENCE_SUBTYPE_OPTIONS_BASE,
 ];
 
 // Status de ocorrências disponíveis
 const OCCURRENCE_STATUS_OPTIONS: DefaultSelectOptions[] = [
-  { label: 'Todos', value: '0' },
-  { label: 'Não verificado', value: '1' },
-  { label: 'Furto constatado e mitigado', value: '2' },
-  { label: 'Furto constatado e não mitigado', value: '3' },
-  { label: 'Falso positivo', value: '4' },
-];
-
-const OCCURRENCE_SUBTYPE_OPTIONS: DefaultSelectOptions[] = [
-  { label: 'Todos', value: '0' },
-  { label: 'Ligada', value: 'L' },
-  { label: 'Desligada', value: 'D' },
-  { label: 'Parcialmente ligada', value: 'P' },
-  { label: 'Possível curto', value: 'C' },
+  { label: 'Todos', value: '-1' },
+  ...OCCURRENCE_STATUS_OPTIONS_BASE,
 ];
 
 export const OccurrenceFilters = ({ filters, setFilters }: FilterComponentProps) => {
@@ -40,7 +35,7 @@ export const OccurrenceFilters = ({ filters, setFilters }: FilterComponentProps)
           setFilters((prev) => ({ ...prev, occurrence_type: val }));
         }}
         options={OCCURRENCE_TYPE_OPTIONS}
-        defaultValue="0"
+        defaultValue="-1"
         placeholder="Selecionar"
         responsive
       />
@@ -52,7 +47,7 @@ export const OccurrenceFilters = ({ filters, setFilters }: FilterComponentProps)
           setFilters((prev) => ({ ...prev, occurrence_subtype: val }));
         }}
         options={OCCURRENCE_SUBTYPE_OPTIONS}
-        defaultValue="0"
+        defaultValue="-1"
         placeholder="Selecionar"
         responsive
       />
@@ -64,7 +59,7 @@ export const OccurrenceFilters = ({ filters, setFilters }: FilterComponentProps)
           setFilters((prev) => ({ ...prev, occurrence_status: val }));
         }}
         options={OCCURRENCE_STATUS_OPTIONS}
-        defaultValue="0"
+        defaultValue="-1"
         placeholder="Selecionar"
         responsive
       />

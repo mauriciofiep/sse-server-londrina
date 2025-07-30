@@ -6,7 +6,7 @@ const config = {
     currentYear: new Date().getFullYear(),
   },
   pagination: {
-    pearPage: process.env.NEXT_PUBLIC_PER_PAGE || 25,
+    perPage: process.env.NEXT_PUBLIC_PER_PAGE || 25,
   },
   api: {
     url: process.env.NEXT_PUBLIC_API_URL || '',

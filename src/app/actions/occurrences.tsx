@@ -1,5 +1,6 @@
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
   OccurrenceFiltersProps,
@@ -14,7 +15,7 @@ const BASE_URL = '/occurrences';
 export async function listOccurrenceAction(
   params: OccurrenceFiltersProps = {},
 ): Promise<DefaultResponse<OccurrenceProps[]>> {
-  const query = BuildUrlParams({ page: 1, per_page: 10, ...params });
+  const query = BuildUrlParams({ page: 1, per_page: config.pagination.perPage, ...params });
 
   const result = await api<OccurrenceProps[]>(`${BASE_URL}?${query}`, {
     method: 'GET',

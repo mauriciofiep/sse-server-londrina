@@ -1,11 +1,19 @@
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
-import { GetUsersParams, CreateUserPayload, User, UpdateUserPayload } from '~/interfaces/users';
+import { CreateUserPayload, GetUsersParams, UpdateUserPayload, User } from '~/interfaces/users';
 import api from '~/services/api';
 
 export async function listAction(params: GetUsersParams = {}): Promise<DefaultResponse<User[]>> {
-  const { name = '', email = '', status = '', profile_id = 0, page = 1, per_page = 10 } = params;
+  const {
+    name = '',
+    email = '',
+    status = '',
+    profile_id = 0,
+    page = 1,
+    per_page = config.pagination.perPage,
+  } = params;
   const query = new URLSearchParams();
   if (name) query.set('name', name);
   if (email) query.set('email', email);

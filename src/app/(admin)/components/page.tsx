@@ -1,21 +1,22 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
-import { listAction as getComponentsAction, listTypes } from '~/app/actions/components';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { Component, ComponentType } from '~/interfaces/components';
-import { useRouter } from 'next/navigation';
-import { ROUTES } from '~/configs/routes';
-import { DataTable, Column } from '~/components/DataTable';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { LinkAction, LinkButton } from '~/components/actions';
+import { Card, Input } from '@/components/ui';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition } from 'react';
+import { listAction as getComponentsAction, listTypes } from '~/app/actions/components';
+import { LinkAction, LinkButton } from '~/components/actions';
+import { BadgeCase } from '~/components/badge';
+import { Column, DataTable } from '~/components/DataTable';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
-import { BadgeCase } from '~/components/badge';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Component, ComponentType } from '~/interfaces/components';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
+import { convertFilterValue } from '~/misc/parsers';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
@@ -162,7 +163,7 @@ export default function ComponentsPage() {
             label="Tipo do Componente"
             value={component_type_id}
             onChange={(val) => {
-              setComponentTypeId(val === '0' ? '' : val);
+              setComponentTypeId(convertFilterValue(val));
               setPage(1);
             }}
             options={[

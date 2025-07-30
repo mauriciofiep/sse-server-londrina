@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { isCommandPoint } from '~/constants/point';
+import { optionalNumberWithRange, undefinedToNull } from './base/transforms';
 
 // Constantes
 const MAX_FILE_SIZE_MB: number = 5;
@@ -129,26 +131,11 @@ export const LightingPointFormDataSchema = z
       .nullable()
       .optional(),
 
-    off_power_min: z
-      .union([z.number().min(0).max(100), z.null()])
-      .optional()
-      .transform((val) => (val === undefined ? null : val)),
-
-    off_power_max: z
-      .union([z.number().min(0).max(100), z.null()])
-      .optional()
-      .transform((val) => (val === undefined ? null : val)),
-
+    off_power_min: optionalNumberWithRange(0, 100),
+    off_power_max: optionalNumberWithRange(0, 100),
     /** Limites de potência para ponto ligado */
-    on_power_min: z
-      .union([z.number().min(0).max(150), z.null()])
-      .optional()
-      .transform((val) => (val === undefined ? null : val)),
-
-    on_power_max: z
-      .union([z.number().min(0).max(150), z.null()])
-      .optional()
-      .transform((val) => (val === undefined ? null : val)),
+    on_power_min: optionalNumberWithRange(0, 150),
+    on_power_max: optionalNumberWithRange(0, 150),
     cloned: z.boolean().optional().default(false),
   })
   .refine(
@@ -160,7 +147,7 @@ export const LightingPointFormDataSchema = z
     },
   )
   .superRefine((data, ctx) => {
-    if (data.point_type === 'C') {
+    if (isCommandPoint(data.point_type)) {
       const { off_power_min, off_power_max, on_power_min, on_power_max } = data;
 
       const validatePowerRange = (
@@ -231,11 +218,7 @@ const baseComponentSchema = z.object({
 const moduleSchema = baseComponentSchema.extend({
   component_type: z.literal('module'),
   remote_management_module_id: z.number().min(1, 'Selecione um módulo'),
-  luminaire_model_id: z
-    .number()
-    .optional()
-    .nullable()
-    .transform((val) => (val === undefined ? null : val)),
+  luminaire_model_id: undefinedToNull(z.number().optional().nullable()),
   pivot_luminaire_model_id: z.number().optional().nullable(),
 });
 
@@ -255,16 +238,8 @@ const gatewaySchema = baseComponentSchema.extend({
 const luminaireSchema = baseComponentSchema.extend({
   component_type: z.literal('luminaire'),
   luminaire_model_id: z.number({ message: 'Campo obrigatório' }).min(1, 'Selecione um modelo'),
-  direction: z
-    .enum(DIRECTIONS)
-    .nullable()
-    .optional()
-    .transform((val) => (val === undefined ? null : val)),
-  remote_management_module_id: z
-    .number()
-    .nullable()
-    .optional()
-    .transform((val) => (val === undefined ? null : val)),
+  direction: undefinedToNull(z.enum(DIRECTIONS).nullable().optional()),
+  remote_management_module_id: undefinedToNull(z.number().nullable().optional()),
 });
 
 /**

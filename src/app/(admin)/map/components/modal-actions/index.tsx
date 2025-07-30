@@ -5,6 +5,7 @@ import { PublicLightingPointProvider } from '~/app/(admin)/public-lighting-point
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
+import { isCommandPoint } from '~/constants/point';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import type { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
@@ -74,7 +75,7 @@ export const ModalActions = ({
             <Button type="button" variant="default">
               Comandos
             </Button>
-            {selectedPoint?.point_type === 'C' && (
+            {selectedPoint && isCommandPoint(selectedPoint.point_type) && (
               <Button type="button" variant="default" onClick={() => setShowModalClonedPoint(true)}>
                 Clonar
               </Button>

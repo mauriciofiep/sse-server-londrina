@@ -1,5 +1,6 @@
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import { Group, GroupFiltersProps, GroupFormData } from '~/interfaces/group';
 import { BuildUrlParams } from '~/misc/build-url-params';
@@ -8,7 +9,7 @@ import api from '~/services/api';
 const BASE_ROUTE = '/groups';
 
 export async function getGroupsAction(
-  params: GroupFiltersProps = { page: 1, per_page: 100 },
+  params: GroupFiltersProps = { page: 1, per_page: config.pagination.perPage as number },
 ): Promise<DefaultResponse<Group[]>> {
   const query = BuildUrlParams({ ...params });
 

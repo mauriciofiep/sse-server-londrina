@@ -23,6 +23,7 @@ import { listStatesOrCities } from '~/app/actions/states-cities';
 import { FormActions } from '~/components/form/FormActions';
 import { Form, LoadingSpinner } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
+import { isCommandPoint } from '~/constants/point';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { DefaultResponse } from '~/interfaces/api';
 import { DefaultSelectOptions } from '~/interfaces/default-select-options';
@@ -138,7 +139,7 @@ export default function LightingPointForm({
           return;
         }
 
-        if (point && point.point_type === 'C') {
+        if (point && isCommandPoint(point.point_type)) {
           // Persistir os dados dos pontos ornamentais que estão sendo vinculados ao ponto
           const data = selectedOrnamentalPoints
             .filter((point) => point.parent_id === null)
@@ -364,7 +365,7 @@ export default function LightingPointForm({
             setMapModalOpen={setMapModalOpen}
           />
 
-          {pointType === 'C' && (
+          {isCommandPoint(pointType) && (
             <>
               <OccurrenceLimits control={form.control} readOnly={readOnly} />
               <LinkedLightingPoints
