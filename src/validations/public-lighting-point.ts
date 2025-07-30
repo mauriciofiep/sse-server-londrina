@@ -149,6 +149,7 @@ export const LightingPointFormDataSchema = z
       .union([z.number().min(0).max(150), z.null()])
       .optional()
       .transform((val) => (val === undefined ? null : val)),
+    cloned: z.boolean().optional().default(false),
   })
   .refine(
     (data) =>

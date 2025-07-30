@@ -8,6 +8,7 @@ import { ROUTES } from '~/configs/routes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import type { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
+import { ModalClonedPoint } from './components/modal-cloned';
 import { ModalPoint } from './components/modal-point';
 
 export const ModalActions = ({
@@ -25,9 +26,11 @@ export const ModalActions = ({
   const isMultiplePoints = selectedPoints ? selectedPoints?.length > 1 : false;
 
   const [showModalPoint, setShowModalPoint] = useState<boolean>(false);
+  const [showModalClonedPoint, setShowModalClonedPoint] = useState<boolean>(false);
 
   // Pega id do ponto clicado para recupear os dados para modal de visualização/Edição
-  const selectedPointId = !isMultiplePoints && selectedPoints?.[0]?.properties?.id;
+  const selectedPoint = selectedPoints?.[0]?.properties;
+  const selectedPointId = !isMultiplePoints && selectedPoint?.id;
 
   const handleTemporaryModeCreate = () => {
     if (!selectedPoints) return;
@@ -71,15 +74,18 @@ export const ModalActions = ({
             <Button type="button" variant="default">
               Comandos
             </Button>
-            <Button type="button" variant="default">
-              Clonar
-            </Button>
+            {selectedPoint?.point_type === 'C' && (
+              <Button type="button" variant="default" onClick={() => setShowModalClonedPoint(true)}>
+                Clonar
+              </Button>
+            )}
           </>
         )}
       </div>
       {selectedPointId && (
         <PublicLightingPointProvider id={selectedPointId}>
           <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
+          <ModalClonedPoint show={showModalClonedPoint} setShow={setShowModalClonedPoint} />
         </PublicLightingPointProvider>
       )}
     </Modal>
