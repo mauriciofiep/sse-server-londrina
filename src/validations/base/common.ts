@@ -5,7 +5,10 @@ import { Status } from '~/constants/status';
 // Validação de status reutilizável
 export const statusValidation = z
   .number()
-  .refine((val) => val === Status.INACTIVE || val === Status.ACTIVE, 'Status inválido');
+  .refine(
+    (val) => val === Number(Status.INACTIVE) || val === Number(Status.ACTIVE),
+    'Status inválido',
+  );
 
 // Validação de direções
 export const directionValidation = z.enum(DIRECTION_VALUES as [string, ...string[]], {
