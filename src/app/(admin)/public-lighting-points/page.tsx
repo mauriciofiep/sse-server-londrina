@@ -1,32 +1,34 @@
 'use client';
-import React, { useEffect, useMemo, useState, useTransition } from 'react';
 import dynamic from 'next/dynamic';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import Modal from '~/components/Modal';
 import PageLayout from '~/components/layout/PageLayout';
 
-import { ROUTES } from '~/configs/routes';
-import { Group } from '~/interfaces/group';
-import { Card, Input } from '~/components/ui';
-import { TbCloudSearch } from 'react-icons/tb';
-import { BadgeCase } from '~/components/badge';
-import { Luminaire } from '~/interfaces/luminaires';
-import { Pagination } from '~/components/Pagination';
-import { getGroupsAction } from '~/app/actions/group';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Column, DataTable } from '~/components/DataTable';
-import { LinkAction, LinkButton } from '~/components/actions';
-import { CardFilters } from '~/components/layout/card-filters';
-import { buildSelectOptions } from '~/misc/build-select-options';
 import { Eye, FileUp, MapIcon, Pencil, Zap } from 'lucide-react';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
-import { DefaultSelectOptions } from '~/interfaces/default-select-options';
+import { TbCloudSearch } from 'react-icons/tb';
+import { getGroupsAction } from '~/app/actions/group';
 import { listAction as listLuminairesAction } from '~/app/actions/luminaires';
 import { listLightingPointAction } from '~/app/actions/public-lighting-points';
-import { basePointTypeOptions, baseRegionOptions } from './helpers/select-options';
+import { Column, DataTable } from '~/components/DataTable';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { LinkAction, LinkButton } from '~/components/actions';
+import { BadgeCase } from '~/components/badge';
+import { CardFilters } from '~/components/layout/card-filters';
+import { Card, Input } from '~/components/ui';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { POINT_TYPE_BADGE_CASES } from '~/constants/point';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { DefaultSelectOptions } from '~/interfaces/default-select-options';
+import { Group } from '~/interfaces/group';
+import { Luminaire } from '~/interfaces/luminaires';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 import { LightingPoint, LightingPointFilters } from '~/interfaces/public-lighting-point';
-import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 import { validateApiResponses } from '~/misc/api-error-handler';
+import { buildSelectOptions } from '~/misc/build-select-options';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { basePointTypeOptions, baseRegionOptions } from './helpers/select-options';
 
 const MapPositionDirectionPicker = dynamic(
   () => import('./components/form-components/map-position-direction-picker'),
@@ -37,8 +39,11 @@ const MapPositionDirectionPicker = dynamic(
 
 export default function PublicPointPage() {
   const { showError } = useMessageDialog();
+  const perPage: number = config.pagination.perPage as number;
 
-  const [filters, setFilters] = useState<LightingPointFilters>({ per_page: 10 });
+  const [filters, setFilters] = useState<LightingPointFilters>({
+    per_page: perPage,
+  });
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
   const [showMap, setShowMap] = useState<boolean>(false);
@@ -64,12 +69,7 @@ export default function PublicPointPage() {
           return (
             <BadgeCase
               value={item.point_type}
-              cases={{
-                V: { label: 'Viário', variant: 'light' },
-                O: { label: 'Ornamental', variant: 'light' },
-                C: { label: 'Comando', variant: 'light' },
-                G: { label: 'Genérico', variant: 'light' },
-              }}
+              cases={POINT_TYPE_BADGE_CASES}
               defaultCase={{ label: '-', variant: 'light' }}
             />
           );
@@ -329,7 +329,7 @@ export default function PublicPointPage() {
             <Pagination
               meta={meta}
               links={links}
-              perPage={filters.per_page ?? 10}
+              perPage={filters.per_page!}
               onPageChange={(p) =>
                 setFilters((prev) => ({
                   ...prev,

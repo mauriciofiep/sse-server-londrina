@@ -12,7 +12,9 @@ import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
 import { Pagination } from '~/components/Pagination';
 import { SelectFilter } from '~/components/SelectFilter';
+import { config } from '~/configs/config';
 import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { Component, ComponentType } from '~/interfaces/components';
 import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
@@ -24,7 +26,7 @@ export default function ComponentsPage() {
   const [component_type_id, setComponentTypeId] = useState('');
   const { showError } = useMessageDialog();
 
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(config.pagination.perPage as number);
   const [page, setPage] = useState(1);
 
   const [types, setTypes] = useState<ComponentType[]>([]);
@@ -93,15 +95,7 @@ export default function ComponentsPage() {
       key: 'status',
       header: 'Status',
       width: 'w-[120px]',
-      render: (component) => (
-        <BadgeCase
-          value={component.status}
-          cases={{
-            1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'danger' },
-          }}
-        />
-      ),
+      render: (component) => <BadgeCase value={component.status} cases={STATUS_BADGE_CASES} />,
     },
     {
       key: 'operacoes',

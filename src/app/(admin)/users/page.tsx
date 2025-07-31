@@ -2,23 +2,25 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
-import { listAction as getUsersAction } from '~/app/actions/users';
-import { listAction as getProfilesAction } from '~/app/actions/profiles';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { User } from '~/interfaces/users';
-import { Profile } from '~/interfaces/profiles';
-import { ROUTES } from '~/configs/routes';
-import { DataTable, Column } from '~/components/DataTable';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { LinkAction, LinkButton } from '~/components/actions';
+import { Card, Input } from '@/components/ui';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { useEffect, useState, useTransition } from 'react';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
+import { listAction as getUsersAction } from '~/app/actions/users';
+import { LinkAction, LinkButton } from '~/components/actions';
+import { BadgeCase } from '~/components/badge';
+import { Column, DataTable } from '~/components/DataTable';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
-import { BadgeCase } from '~/components/badge';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
+import { Profile } from '~/interfaces/profiles';
+import { User } from '~/interfaces/users';
 import { convertFilterValue } from '~/misc/parsers';
 
 export default function UsersPage() {
@@ -39,7 +41,10 @@ export default function UsersPage() {
 
   useEffect(() => {
     async function loadProfiles() {
-      const response = await getProfilesAction({ per_page: 100, page: 1 });
+      const response = await getProfilesAction({
+        per_page: config.pagination.perPage as number,
+        page: 1,
+      });
       if (response.success && response.data) {
         setProfiles(response.data);
       } else {
@@ -102,13 +107,7 @@ export default function UsersPage() {
       className: 'text-center',
       render: (user) => (
         <div className="flex items-center justify-center">
-          <BadgeCase
-            value={user.status}
-            cases={{
-              1: { label: 'Ativo', variant: 'primary' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-          />
+          <BadgeCase value={user.status} cases={STATUS_BADGE_CASES} />
         </div>
       ),
     },

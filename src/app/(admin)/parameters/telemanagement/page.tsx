@@ -2,20 +2,22 @@
 
 import PageLayout from '~/components/layout/PageLayout';
 
-import { useEffect, useState, useTransition } from 'react';
 import { Card, Input } from '@/components/ui';
-import { Pagination } from '~/components/Pagination';
-import { ROUTES } from '~/configs/routes';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
-import { DataTable, Column } from '~/components/DataTable';
-import { LinkAction, LinkButton } from '~/components/actions';
-import { CardFilters } from '~/components/layout/card-filters';
-import { Telemanagement } from '~/interfaces/telemanagement-params';
-import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
-import { SelectFilter } from '~/components/SelectFilter';
+import { useEffect, useState, useTransition } from 'react';
 import { getTelemanagementsAction } from '~/app/actions/telemanagement-parameters';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Column, DataTable } from '~/components/DataTable';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { LinkAction, LinkButton } from '~/components/actions';
 import { BadgeCase } from '~/components/badge';
+import { CardFilters } from '~/components/layout/card-filters';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
+import { Telemanagement } from '~/interfaces/telemanagement-params';
 
 interface FiltersProps {
   status: string;
@@ -31,7 +33,7 @@ export default function TelemanagementPage() {
     description: '',
     status: '',
     page: 1,
-    per_page: 10,
+    per_page: config.pagination.perPage as number,
   });
 
   const [isPending, startTransition] = useTransition();
@@ -72,13 +74,7 @@ export default function TelemanagementPage() {
       className: 'text-center',
       render: (telemanagement) => (
         <div className="flex items-center justify-center">
-          <BadgeCase
-            value={telemanagement.status as number}
-            cases={{
-              1: { label: 'Ativo', variant: 'primary' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-          />
+          <BadgeCase value={telemanagement.status as number} cases={STATUS_BADGE_CASES} />
         </div>
       ),
     },

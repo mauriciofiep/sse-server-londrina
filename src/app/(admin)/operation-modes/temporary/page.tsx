@@ -1,35 +1,38 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card, Checkbox } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
 import { ActionButton, LinkAction } from '@/components/actions';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { ROUTES } from '~/configs/routes';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Card, Checkbox, Input } from '@/components/ui';
+import { Label } from '@radix-ui/react-dropdown-menu';
+import { format } from 'date-fns';
 import { Eye, Pencil } from 'lucide-react';
-import { DataTable, Column } from '~/components/DataTable';
+import { useEffect, useState, useTransition } from 'react';
+import { FaRegTrashCan } from 'react-icons/fa6';
+import {
+  DeleteTemporaryAction,
+  listTemporaryAction,
+} from '~/app/actions/operation-modes-temporary';
+import { Column, DataTable } from '~/components/DataTable';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { BadgeCase } from '~/components/badge';
 import PageLayout from '~/components/layout/PageLayout';
 import { CardFilters } from '~/components/layout/card-filters';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import {
   OperationModeOption,
   OperationModeTemporary,
   TemporaryFiltersProps,
 } from '~/interfaces/operation-mode-temporary';
-import { Label } from '@radix-ui/react-dropdown-menu';
-import {
-  DeleteTemporaryAction,
-  listTemporaryAction,
-} from '~/app/actions/operation-modes-temporary';
-import { format } from 'date-fns';
-import { FaRegTrashCan } from 'react-icons/fa6';
-import { BadgeCase } from '~/components/badge';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 
 export default function ModulesPage() {
   const { showError, showSuccess, showConfirmation } = useMessageDialog();
 
-  const [filters, setFilters] = useState<TemporaryFiltersProps>({});
+  const [filters, setFilters] = useState<TemporaryFiltersProps>({
+    per_page: config.pagination.perPage as number,
+  });
 
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
@@ -311,7 +314,7 @@ export default function ModulesPage() {
             <Pagination
               meta={meta}
               links={links}
-              perPage={filters.per_page ?? 10}
+              perPage={filters.per_page!}
               onPageChange={(p) =>
                 setFilters((prev) => ({
                   ...prev,

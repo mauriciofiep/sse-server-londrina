@@ -39,7 +39,7 @@ export enum OccurrenceType {
 export const OCCURRENCE_TYPE_LABELS = {
   [OccurrenceType.DAYTIME]: 'Diurno',
   [OccurrenceType.NIGHTTIME]: 'Noturno',
-  [OccurrenceType.TELEMANAGEMENT_MODULE_NO_COMM]: 'Módulo de telegestão sem comunicação',
+  [OccurrenceType.TELEMANAGEMENT_MODULE_NO_COMM]: 'Módulo sem comunicação',
   [OccurrenceType.GATEWAY_NO_COMM]: 'Gateway sem comunicação',
 } as const;
 
@@ -210,3 +210,38 @@ export const OCCURRENCE_STATUS_OPTIONS = [
     value: OccurrenceStatus.CANCELED,
   },
 ];
+
+/**
+ * Configuração de badges para o componente BadgeCase
+ * Define labels e variantes visuais para cada tipo de ocorrencia
+ *
+ * @constant
+ *
+ * @example
+ * ```typescript
+ * <BadgeCase
+ *   value={item.status}
+ *   cases={OCCURRENCE_STATUS_BADGE_CASES}
+ *   nowrap
+ * />
+ * ```
+ */
+
+export const OCCURRENCE_STATUS_BADGE_CASES = {
+  [OccurrenceStatus.NOT_SENT]: {
+    label: OCCURRENCE_STATUS_LABELS[OccurrenceStatus.NOT_SENT],
+    variant: 'warning',
+  },
+  [OccurrenceStatus.OPEN]: {
+    label: OCCURRENCE_STATUS_LABELS[OccurrenceStatus.OPEN],
+    variant: 'primary',
+  },
+  [OccurrenceStatus.CLOSED]: {
+    label: OCCURRENCE_STATUS_LABELS[OccurrenceStatus.CLOSED],
+    variant: 'danger',
+  },
+  [OccurrenceStatus.CANCELED]: {
+    label: OCCURRENCE_STATUS_LABELS[OccurrenceStatus.CANCELED],
+    variant: 'secondary',
+  },
+} as const;

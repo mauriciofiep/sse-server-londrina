@@ -2,27 +2,29 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
-import { LinkButton, LinkAction } from '@/components/actions';
-import { listAction as getOperationModesAction } from '~/app/actions/operation-modes-standard';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { OperationMode } from '~/interfaces/operation-modes';
-import { ROUTES } from '~/configs/routes';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { LinkAction, LinkButton } from '@/components/actions';
+import { Card, Input } from '@/components/ui';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
-import { DataTable, Column } from '~/components/DataTable';
+import { useEffect, useState, useTransition } from 'react';
+import { listAction as getOperationModesAction } from '~/app/actions/operation-modes-standard';
+import { Column, DataTable } from '~/components/DataTable';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { BadgeCase } from '~/components/badge';
 import PageLayout from '~/components/layout/PageLayout';
 import { CardFilters } from '~/components/layout/card-filters';
-import { BadgeCase } from '~/components/badge';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { OperationMode } from '~/interfaces/operation-modes';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 
 export default function OperationModesPage() {
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState('');
   const { showError } = useMessageDialog();
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(config.pagination.perPage as number);
   const [page, setPage] = useState(1);
 
   const [operation_modes_standard, setOperationModes] = useState<OperationMode[]>([]);
@@ -72,13 +74,7 @@ export default function OperationModesPage() {
       className: 'text-center',
       render: (operation_mode_standard) => (
         <div className="flex items-center justify-center">
-          <BadgeCase
-            value={operation_mode_standard.status}
-            cases={{
-              1: { label: 'Ativo', variant: 'primary' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-          />
+          <BadgeCase value={operation_mode_standard.status} cases={STATUS_BADGE_CASES} />
         </div>
       ),
     },

@@ -2,24 +2,27 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card, Button } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
-import { LinkButton, LinkAction } from '@/components/actions';
-import { listAction as getModulesAction } from '~/app/actions/modules';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { Module } from '~/interfaces/modules';
-import { ROUTES } from '~/configs/routes';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { LinkAction, LinkButton } from '@/components/actions';
+import { Button, Card, Input } from '@/components/ui';
 import { CirclePlus, DownloadCloudIcon, Eye, Pencil } from 'lucide-react';
+import { useEffect, useState, useTransition } from 'react';
+import { listAction as getModulesAction } from '~/app/actions/modules';
 import { Authorize } from '~/components/Authorize';
-import { DataTable, Column } from '~/components/DataTable';
-import { cleanMacAddress, formatMacAddress } from '~/misc/format';
+import { BadgeCase } from '~/components/badge';
+import { Column, DataTable } from '~/components/DataTable';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
-import { BadgeCase } from '~/components/badge';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Module } from '~/interfaces/modules';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 import { downloadFile } from '~/misc/download-file';
+import { cleanMacAddress, formatMacAddress } from '~/misc/format';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 
 export default function ModulesPage() {
   const [mac, setMac] = useState('');
@@ -28,7 +31,7 @@ export default function ModulesPage() {
   const [linked, setLinked] = useState('');
   const [status, setStatus] = useState('');
   const { showError } = useMessageDialog();
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(config.pagination.perPage as number);
   const [page, setPage] = useState(1);
 
   const [modules, setModules] = useState<Module[]>([]);
@@ -84,12 +87,9 @@ export default function ModulesPage() {
       render: (module) => {
         const lastPublicLightingPoint = module.public_lighting_points.at(-1);
         if (lastPublicLightingPoint && lastPublicLightingPoint.pivot.status === 1) {
-          const publicPlace = lastPublicLightingPoint.public_place ?? '';
-          const number = lastPublicLightingPoint.number ?? '';
-          const neighborhood = lastPublicLightingPoint.neighborhood ?? '';
-          return `${publicPlace} - ${number} - ${neighborhood}`;
+          return getPublicLightingPointAddress(lastPublicLightingPoint);
         }
-        return '';
+        return '--';
       },
     },
     {
@@ -116,13 +116,7 @@ export default function ModulesPage() {
       className: 'text-center',
       render: (module) => (
         <div className="flex items-center justify-center">
-          <BadgeCase
-            value={module.status}
-            cases={{
-              1: { label: 'Ativo', variant: 'primary' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-          />
+          <BadgeCase value={module.status} cases={STATUS_BADGE_CASES} />
         </div>
       ),
     },

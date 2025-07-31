@@ -2,25 +2,27 @@
 
 import PageLayout from '~/components/layout/PageLayout';
 
-import { useEffect, useState, useTransition } from 'react';
 import { Button, Card, Input } from '@/components/ui';
-import { Pagination } from '~/components/Pagination';
-import { ROUTES } from '~/configs/routes';
 import { CirclePlus, DownloadCloudIcon, Eye, Pencil } from 'lucide-react';
-import { DataTable, Column } from '~/components/DataTable';
+import { useEffect, useState, useTransition } from 'react';
+import { Column, DataTable } from '~/components/DataTable';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
 import { LinkAction, LinkButton } from '~/components/actions';
 import { CardFilters } from '~/components/layout/card-filters';
+import { ROUTES } from '~/configs/routes';
 import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
-import { SelectFilter } from '~/components/SelectFilter';
 
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { Gateway, GatewayFiltersProps } from '~/interfaces/gateways';
 import { getGatewaysAction } from '~/app/actions/gateways';
 import { Authorize } from '~/components/Authorize';
 import { BadgeCase } from '~/components/badge';
-import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { config } from '~/configs/config';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Gateway, GatewayFiltersProps } from '~/interfaces/gateways';
 import { downloadFile } from '~/misc/download-file';
 import { formatMacAddress } from '~/misc/format';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 
 export default function GatewayPage() {
   const [gateways, setGateways] = useState<Gateway[]>([]);
@@ -32,7 +34,7 @@ export default function GatewayPage() {
     status: '',
     linked: '',
     page: 1,
-    per_page: 10,
+    per_page: config.pagination.perPage as number,
   });
 
   const [isPending, startTransition] = useTransition();
@@ -88,14 +90,7 @@ export default function GatewayPage() {
       className: 'text-center',
       render: (item) => (
         <div className="flex items-center justify-center">
-          <BadgeCase
-            value={item.status}
-            cases={{
-              1: { label: 'Ativo', variant: 'success' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-            rounded="md"
-          />
+          <BadgeCase value={item.status} cases={STATUS_BADGE_CASES} rounded="md" />
         </div>
       ),
     },

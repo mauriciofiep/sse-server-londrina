@@ -1,22 +1,23 @@
 'use client';
-import React, { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import PageLayout from '~/components/layout/PageLayout';
 
+import { deletePendingParameters, listPendingParameters } from '~/app/actions/pending-parameters';
+import { BadgeCase } from '~/components/badge';
+import { Column, DataTable } from '~/components/DataTable';
+import { CardFilters } from '~/components/layout/card-filters';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { Button, Card, Checkbox, Input, Label } from '~/components/ui';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 import {
   PendingParametersFiltersProps,
   PendingParametersProps,
 } from '~/interfaces/pending-parameters';
-import { ROUTES } from '~/configs/routes';
-import { BadgeCase } from '~/components/badge';
-import { Pagination } from '~/components/Pagination';
-import { Column, DataTable } from '~/components/DataTable';
-import { CardFilters } from '~/components/layout/card-filters';
 import { originOptions, statusOptions } from './helpers';
-import { SelectFilter } from '~/components/SelectFilter';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { Button, Card, Checkbox, Input, Label } from '~/components/ui';
-import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
-import { deletePendingParameters, listPendingParameters } from '~/app/actions/pending-parameters';
 
 export default function ParameterPendingsPage() {
   const [parameters, setParameters] = useState<PendingParametersProps[]>([]);
@@ -30,7 +31,7 @@ export default function ParameterPendingsPage() {
     end_date: '',
     module: '',
     page: 1,
-    per_page: 20,
+    per_page: config.pagination.perPage as number,
   });
 
   const isSelectionEmpty = selected.length === 0;

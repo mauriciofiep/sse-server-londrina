@@ -18,7 +18,7 @@
  */
 export enum PointType {
   /** Ponto viário - para iluminação de ruas e avenidas */
-  VIARIO = 'V',
+  ROAD = 'V',
 
   /** Ponto ornamental - para iluminação decorativa */
   ORNAMENTAL = 'O',
@@ -37,7 +37,7 @@ export enum PointType {
  * @constant
  */
 export const POINT_TYPE_LABELS = {
-  [PointType.VIARIO]: 'Viário',
+  [PointType.ROAD]: 'Viário',
   [PointType.ORNAMENTAL]: 'Ornamental',
   [PointType.COMMAND]: 'Comando',
   [PointType.GENERIC]: 'Genérico',
@@ -78,7 +78,7 @@ export const isOrnamentalPoint = (pointType: string): boolean => pointType === P
  * @param {string} pointType - Tipo do ponto a ser verificado
  * @returns {boolean} True se for um ponto viário
  */
-export const isViarioPoint = (pointType: string): boolean => pointType === PointType.VIARIO;
+export const isRoadPoint = (pointType: string): boolean => pointType === PointType.ROAD;
 
 /**
  * Verifica se um ponto é do tipo genérico
@@ -94,12 +94,45 @@ export const isGenericPoint = (pointType: string): boolean => pointType === Poin
  * @constant
  */
 export const POINT_TYPE_OPTIONS = [
-  { label: POINT_TYPE_LABELS[PointType.VIARIO], value: PointType.VIARIO },
+  { label: POINT_TYPE_LABELS[PointType.ROAD], value: PointType.ROAD },
   { label: POINT_TYPE_LABELS[PointType.ORNAMENTAL], value: PointType.ORNAMENTAL },
   { label: POINT_TYPE_LABELS[PointType.COMMAND], value: PointType.COMMAND },
   { label: POINT_TYPE_LABELS[PointType.GENERIC], value: PointType.GENERIC },
 ];
 
+/**
+ * Configuração de badges para o componente BadgeCase
+ * Define labels e variantes visuais
+ *
+ * @constant
+ *
+ * @example
+ * ```typescript
+ * <BadgeCase
+ *   value={item.status}
+ *   cases={ALERT_BADGE_CASES}
+ *   nowrap
+ * />
+ * ```
+ */
+export const POINT_TYPE_BADGE_CASES = {
+  [PointType.ROAD]: {
+    label: POINT_TYPE_LABELS[PointType.ROAD],
+    variant: 'light',
+  },
+  [PointType.ORNAMENTAL]: {
+    label: POINT_TYPE_LABELS[PointType.ORNAMENTAL],
+    variant: 'light',
+  },
+  [PointType.COMMAND]: {
+    label: POINT_TYPE_LABELS[PointType.COMMAND],
+    variant: 'light',
+  },
+  [PointType.GENERIC]: {
+    label: POINT_TYPE_LABELS[PointType.GENERIC],
+    variant: 'light',
+  },
+} as const;
 // ===============================================
 // DIRECTIONS
 // ===============================================
