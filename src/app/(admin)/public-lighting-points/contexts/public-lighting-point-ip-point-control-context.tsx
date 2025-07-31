@@ -2,13 +2,14 @@
 
 import React, {
   createContext,
-  useContext,
   ReactNode,
-  useState,
   useCallback,
+  useContext,
   useEffect,
+  useState,
 } from 'react';
 import { listLightingPointAction } from '~/app/actions/public-lighting-points';
+import { PointType } from '~/constants/point';
 
 import { LightingPoint } from '~/interfaces/public-lighting-point';
 
@@ -40,7 +41,10 @@ export const IpPointControlProvider: React.FC<IpPointControlProviderProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const response = await listLightingPointAction({ point_type: 'O', per_page: 1000 });
+      const response = await listLightingPointAction({
+        point_type: PointType.ORNAMENTAL,
+        per_page: 1000,
+      });
 
       if (!response.success) {
         throw new Error(response.error || 'Erro desconhecido');

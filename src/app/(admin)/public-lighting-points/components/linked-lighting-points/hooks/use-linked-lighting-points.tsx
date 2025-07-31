@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { LightingPoint } from '~/interfaces/public-lighting-point';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { listLinkedOrnamentalPoints } from '~/app/actions/public-lighting-points';
 import { useGeoServerMap } from '~/hooks/use-geoserver-map';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
+import { LightingPoint } from '~/interfaces/public-lighting-point';
 
 interface UseLinkedLightingPointsProps {
   point_id: number | undefined;
@@ -34,6 +34,8 @@ export const useLinkedLightingPoints = ({
         name: 'Pontos de Iluminação Pública',
         clickable: true,
         order: 1,
+        geometryField: 'location',
+        srid: 4326,
       },
     ],
     [],

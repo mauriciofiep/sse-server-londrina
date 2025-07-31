@@ -3,7 +3,7 @@
 import api from '~/services/api';
 
 import { ApiOptions, DefaultResponse } from '~/interfaces/api';
-import { BuildUrlParams } from '~/misc/build-url-params';
+import { Luminaire } from '~/interfaces/luminaires';
 import {
   ComponentModalFormData,
   ComponentModalRemoveFormData,
@@ -13,7 +13,7 @@ import {
   LightingPointFilters,
   ResponseShowBindToComponent,
 } from '~/interfaces/public-lighting-point';
-import { Luminaire } from '~/interfaces/luminaires';
+import { BuildUrlParams } from '~/misc/build-url-params';
 
 const BASE_URL = '/public-lighting-points';
 
@@ -171,7 +171,6 @@ export async function showComponentsPoint({
   }
 
   const result = await api<ResponseShowBindToComponent | Luminaire>(url, options);
-  console.log('o que chega?', result);
 
   return result;
 }

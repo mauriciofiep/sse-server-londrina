@@ -1,6 +1,18 @@
 'use client';
 
-import React, { useEffect, useState, useTransition } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { format, parseISO } from 'date-fns';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition } from 'react';
+import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
+import { z } from 'zod';
+import {
+  StoreTemporaryAction,
+  updateTemporaryAction,
+} from '~/app/actions/operation-modes-temporary';
+import { Column, DataTable } from '~/components/DataTable';
+import { FormActions } from '~/components/form/FormActions';
 import {
   Button,
   Form,
@@ -25,34 +37,23 @@ import {
   TableHeader,
   TableRow,
 } from '~/components/ui';
-import { Column, DataTable } from '~/components/DataTable';
-import { LuminariesTable } from './LuminariesTable';
-import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { z } from 'zod';
-import { useRouter } from 'next/navigation';
+import { ROUTES } from '~/configs/routes';
+import { isProgrammedMode } from '~/constants/temporary-module';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { zodResolver } from '@hookform/resolvers/zod';
 import {
   OperationModeTemporary,
   OperationModeTemporaryForm,
   TemporaryPublicLightingPoint,
   UpdateModeTemporaryPayload,
 } from '~/interfaces/operation-mode-temporary';
-import { format, parseISO } from 'date-fns';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
 import { DimmingPeriodRow } from '../../standard/components/DimmingPeriodRow';
-import { FormActions } from '~/components/form/FormActions';
-import { ROUTES } from '~/configs/routes';
-import dynamic from 'next/dynamic';
 import {
   getAllSingleModuleIds,
   getSelectedModuleIdsFromMultipleModules,
 } from '../helpers/remote-management-selection-helpers';
-import {
-  StoreTemporaryAction,
-  updateTemporaryAction,
-} from '~/app/actions/operation-modes-temporary';
-import { setFormErrorsFromApi } from '~/misc/set-form-errors';
 import TemporaryModePointSelector from '../helpers/temporary-mode-point-selector';
+import { LuminariesTable } from './LuminariesTable';
 const TemporaryMap = dynamic(() => import('./TemporaryMap'), { ssr: false });
 
 interface TemporaryFormProps {
@@ -444,7 +445,7 @@ export default function TemporaryModuleForm({
                 </Table>
               </div>
 
-              {functioningMode === 'P' && (
+              {isProgrammedMode(functioningMode) && (
                 <div className="col-span-12">
                   <div>
                     <div className="flex flex-col">

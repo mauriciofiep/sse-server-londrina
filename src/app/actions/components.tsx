@@ -1,19 +1,26 @@
 'use server';
 
+import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
-  GetComponentsParams,
-  CreateComponentPayload,
-  UpdateComponentPayload,
-  ComponentType,
   Component,
+  ComponentType,
+  CreateComponentPayload,
+  GetComponentsParams,
+  UpdateComponentPayload,
 } from '~/interfaces/components';
 import api from '~/services/api';
 
 export async function listAction(
   params: GetComponentsParams = {},
 ): Promise<DefaultResponse<Component[]>> {
-  const { name = '', status = '', component_type_id = 0, page = 1, per_page = 10 } = params;
+  const {
+    name = '',
+    status = '',
+    component_type_id = 0,
+    page = 1,
+    per_page = config.pagination.perPage,
+  } = params;
   const query = new URLSearchParams();
   if (name) query.set('name', name);
   if (status) query.set('status', status);

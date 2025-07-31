@@ -1,5 +1,5 @@
-import React from 'react';
 import { SelectFilter } from '~/components/SelectFilter';
+import { ANOMALY_TYPE_OPTIONS as ANOMALY_TYPE_OPTIONS_BASE } from '~/constants/anomaly';
 import { DefaultSelectOptions } from '~/interfaces/default-select-options';
 import { FilterComponentProps } from '~/interfaces/map';
 import { ContainerFilter } from '../../container-filter';
@@ -7,8 +7,7 @@ import { ContainerFilter } from '../../container-filter';
 // Tipos de anomalias disponíveis
 const ANOMALY_TYPE_OPTIONS: DefaultSelectOptions[] = [
   { label: 'Todos as', value: '0' },
-  { label: 'Falta de energia elétrica', value: '1' },
-  { label: 'Fenômeno natural', value: '2' },
+  ...ANOMALY_TYPE_OPTIONS_BASE,
 ];
 
 export const AnomaliesFilters = ({ filters, setFilters }: FilterComponentProps) => {

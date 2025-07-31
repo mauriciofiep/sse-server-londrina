@@ -79,7 +79,7 @@ export interface OccurrenceHistoryFilterProps {
 
 export interface OccurrenceTypeOption {
   label: string;
-  value: 'L' | 'D' | 'T' | 'G';
+  value: 'N' | 'D' | 'T' | 'G';
 }
 
 export interface OccurrenceStatusOption {

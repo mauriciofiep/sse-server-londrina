@@ -1,17 +1,18 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import PageLayout from '~/components/layout/PageLayout';
 
-import { ROUTES } from '~/configs/routes';
 import { useRouter } from 'next/navigation';
+import { ROUTES } from '~/configs/routes';
 import { GroupFormMode } from '~/interfaces/group';
-import { useGroupDetail } from '../contexts/group-detail-context';
+import { parseRouteId } from '~/misc/parsers';
 import { GroupPageComponent } from '../components/group-page-component';
+import { useGroupDetail } from '../contexts/group-detail-context';
 
 const GroupViewPage = ({ params }: { params: { id: string } }) => {
   const idParam = params.id;
-  const group_id = parseInt(idParam, 10);
+  const group_id = parseRouteId(idParam);
   const router = useRouter();
 
   const { group, fetchGroup, setMode } = useGroupDetail();

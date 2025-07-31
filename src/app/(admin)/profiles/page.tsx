@@ -2,26 +2,28 @@
 
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
-import { LinkButton, LinkAction } from '@/components/actions';
-import { listAction as getProfilesAction } from '~/app/actions/profiles';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { Profile } from '~/interfaces/profiles';
-import { ROUTES } from '~/configs/routes';
-import { DataTable, Column } from '~/components/DataTable';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { LinkAction, LinkButton } from '@/components/actions';
+import { Card, Input } from '@/components/ui';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { useEffect, useState, useTransition } from 'react';
+import { listAction as getProfilesAction } from '~/app/actions/profiles';
+import { BadgeCase } from '~/components/badge';
+import { Column, DataTable } from '~/components/DataTable';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
-import { BadgeCase } from '~/components/badge';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
+import { Profile } from '~/interfaces/profiles';
 
 export default function ProfilesPage() {
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(config.pagination.perPage);
   const [page, setPage] = useState(1);
   const { showError } = useMessageDialog();
 
@@ -72,13 +74,7 @@ export default function ProfilesPage() {
       className: 'text-center',
       render: (profile) => (
         <div className="flex items-center justify-center">
-          <BadgeCase
-            value={profile.status}
-            cases={{
-              1: { label: 'Ativo', variant: 'primary' },
-              0: { label: 'Inativo', variant: 'danger' },
-            }}
-          />
+          <BadgeCase value={profile.status} cases={STATUS_BADGE_CASES} />
         </div>
       ),
     },

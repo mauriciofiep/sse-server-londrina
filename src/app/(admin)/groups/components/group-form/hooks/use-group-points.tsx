@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { GroupListPoint, Group, GroupFormData } from '~/interfaces/group';
-import { extractInitialPoints } from '../group-form-helpers';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useGeoServerMap } from '~/hooks/use-geoserver-map';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
+import { Group, GroupFormData, GroupListPoint } from '~/interfaces/group';
+import { extractInitialPoints } from '../group-form-helpers';
 
 interface UseGroupPointsSimpleProps {
   initialGroupProp?: Group;
@@ -28,6 +28,8 @@ export const useGroupPoints = ({ initialGroupProp, setValue }: UseGroupPointsSim
         name: 'Pontos de Iluminação Pública',
         clickable: true,
         order: 1,
+        geometryField: 'location',
+        srid: 4326,
       },
     ],
     [],

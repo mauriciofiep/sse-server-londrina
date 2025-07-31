@@ -4,8 +4,8 @@ import { cookies } from 'next/headers';
 import { config } from '~/configs/config';
 import { DefaultResponse } from '~/interfaces/api';
 import {
-  GetModulesParams,
   CreateModulePayload,
+  GetModulesParams,
   Module,
   UpdateModulePayload,
 } from '~/interfaces/modules';
@@ -21,7 +21,7 @@ export async function listAction(
     linked = '',
     status = '',
     page = 1,
-    per_page = 10,
+    per_page = config.pagination.perPage,
   } = params;
   const query = new URLSearchParams();
   if (mac) query.set('mac', mac);

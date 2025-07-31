@@ -2,27 +2,29 @@
 
 'use client';
 
-import { useEffect, useMemo, useState, useTransition } from 'react';
-import { Input, Card } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
 import { LinkAction, LinkButton } from '@/components/actions';
-import { listAction as getLuminairesAction } from '~/app/actions/luminaires';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { Luminaire } from '~/interfaces/luminaires';
-import { ROUTES } from '~/configs/routes';
-import { DataTable, Column } from '~/components/DataTable';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Card, Input } from '@/components/ui';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
+import { listAction as getLuminairesAction } from '~/app/actions/luminaires';
+import { BadgeCase } from '~/components/badge';
+import { Column, DataTable } from '~/components/DataTable';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
-import { BadgeCase } from '~/components/badge';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Luminaire } from '~/interfaces/luminaires';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 
 export default function LuminairesPage() {
   const [model, setModel] = useState('');
   const [status, setStatus] = useState('');
   const { showError } = useMessageDialog();
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(config.pagination.perPage);
   const [page, setPage] = useState(1);
 
   const [luminaires, setLuminaires] = useState<Luminaire[]>([]);
@@ -96,13 +98,7 @@ export default function LuminairesPage() {
         className: 'text-center',
         render: (luminaire) => (
           <div className="flex items-center justify-center">
-            <BadgeCase
-              value={luminaire.status}
-              cases={{
-                1: { label: 'Ativo', variant: 'primary' },
-                0: { label: 'Inativo', variant: 'danger' },
-              }}
-            />
+            <BadgeCase value={luminaire.status} cases={STATUS_BADGE_CASES} />
           </div>
         ),
       },

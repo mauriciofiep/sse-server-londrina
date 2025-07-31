@@ -2,21 +2,23 @@
 
 import PageLayout from '~/components/layout/PageLayout';
 
-import { useEffect, useState, useTransition } from 'react';
 import { Card, Input } from '@/components/ui';
-import { Pagination } from '~/components/Pagination';
-import { ROUTES } from '~/configs/routes';
 import { Eye } from 'lucide-react';
-import { DataTable, Column } from '~/components/DataTable';
+import { useEffect, useState, useTransition } from 'react';
+import { Column, DataTable } from '~/components/DataTable';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
 import { LinkAction } from '~/components/actions';
 import { CardFilters } from '~/components/layout/card-filters';
+import { ROUTES } from '~/configs/routes';
 import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
-import { SelectFilter } from '~/components/SelectFilter';
 
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { AlertProps, AlertFiltersProps } from '~/interfaces/alerts';
 import { getAlertsAction } from '~/app/actions/alerts';
 import { BadgeCase } from '~/components/badge';
+import { config } from '~/configs/config';
+import { ALERT_BADGE_CASES } from '~/constants/alert';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { AlertFiltersProps, AlertProps } from '~/interfaces/alerts';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 import { SelectAlertStatusOption } from './helpers/select-options';
 
@@ -30,7 +32,7 @@ export default function AlertPage() {
     start_date: '',
     end_date: '',
     page: 1,
-    per_page: 10,
+    per_page: config.pagination.perPage as number,
   });
 
   const [isPending, startTransition] = useTransition();
@@ -87,16 +89,7 @@ export default function AlertPage() {
       className: 'text-center',
       render: (item) => (
         <div className="flex items-center justify-center">
-          <BadgeCase
-            value={item.status}
-            cases={{
-              1: { label: 'Não verificado', variant: 'secondary' },
-              2: { label: 'Furto constatado e mitigado', variant: 'primary' },
-              3: { label: 'Furto constatado e não mitigado', variant: 'danger' },
-              4: { label: 'Falso positivo', variant: 'warning' },
-            }}
-            nowrap
-          />
+          <BadgeCase value={item.status} cases={ALERT_BADGE_CASES} nowrap />
         </div>
       ),
     },

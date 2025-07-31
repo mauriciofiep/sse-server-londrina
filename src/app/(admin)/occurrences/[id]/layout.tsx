@@ -1,12 +1,13 @@
 'use client';
 
-import React, { ReactNode } from 'react';
 import { useParams } from 'next/navigation';
+import { ReactNode } from 'react';
+import { parseRouteId } from '~/misc/parsers';
 import { OccurrencePageProvider } from '../contexts/OccurrencePageContext';
 
 export default function OccurrenceLayout({ children }: { children: ReactNode }) {
   const params = useParams() as { id?: string };
-  const occurrence_id = params.id ? parseInt(params.id, 10) : 0;
+  const occurrence_id = params.id ? parseRouteId(params.id) : 0;
 
   if (!occurrence_id) {
     return <>{children}</>;

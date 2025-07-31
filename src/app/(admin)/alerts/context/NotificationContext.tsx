@@ -2,13 +2,14 @@
 
 import React, {
   createContext,
-  useContext,
-  useState,
-  useEffect,
   ReactNode,
   useCallback,
+  useContext,
+  useEffect,
+  useState,
 } from 'react';
 import { getAlertsAction } from '~/app/actions/alerts';
+import { Status } from '~/constants/status';
 import { AlertProps } from '~/interfaces/alerts';
 
 interface NotificationContextType {
@@ -33,7 +34,7 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     setLoading(true);
     setError(null);
     try {
-      const result = await getAlertsAction({ status: '1', per_page: 5 });
+      const result = await getAlertsAction({ status: Status.ACTIVE, per_page: 5 });
       setNotifications(result?.data ?? []);
     } catch (err: unknown) {
       if (err instanceof Error) {

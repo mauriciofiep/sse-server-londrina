@@ -9,7 +9,9 @@ import { Column, DataTable } from '~/components/DataTable';
 import { Pagination } from '~/components/Pagination';
 import { BadgeCase } from '~/components/badge';
 import PageLayout from '~/components/layout/PageLayout';
+import { config } from '~/configs/config';
 import { ROUTES } from '~/configs/routes';
+import { OCCURRENCE_STATUS_BADGE_CASES } from '~/constants/occurrence';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { OccurrenceFiltersProps, OccurrenceProps } from '~/interfaces/occurrences';
 import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
@@ -20,7 +22,9 @@ import { OccurrenceListFilters } from './components/occurrence-filters';
 export default function OccurrencesPage() {
   const { showError } = useMessageDialog();
 
-  const [filters, setFilters] = useState<OccurrenceFiltersProps>({});
+  const [filters, setFilters] = useState<OccurrenceFiltersProps>({
+    per_page: config.pagination.perPage,
+  });
 
   const [meta, setMeta] = useState<PaginationMeta | null>(null);
   const [links, setLinks] = useState<PaginationLinks | null>(null);
@@ -96,15 +100,7 @@ export default function OccurrencesPage() {
       className: 'text-center',
       render: (item) => (
         <div className="flex items-center justify-center text-nowrap">
-          <BadgeCase
-            value={item.status}
-            cases={{
-              0: { label: 'Não enviada', variant: 'warning' },
-              1: { label: 'Aberta', variant: 'primary' },
-              2: { label: 'Fechada', variant: 'danger' },
-              3: { label: 'Cancelada', variant: 'secondary' },
-            }}
-          />
+          <BadgeCase value={item.status} cases={OCCURRENCE_STATUS_BADGE_CASES} />
         </div>
       ),
     },
@@ -141,7 +137,7 @@ export default function OccurrencesPage() {
             <Pagination
               meta={meta}
               links={links}
-              perPage={filters.per_page ?? 10}
+              perPage={filters.per_page!}
               onPageChange={(p) =>
                 setFilters((prev) => ({
                   ...prev,

@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import Modal from '~/components/Modal';
 import {
@@ -18,6 +18,7 @@ import {
 } from '~/components/ui';
 import { FormLabel } from '~/components/ui/form';
 import { LightingPointFormData } from '~/interfaces/public-lighting-point';
+import { parseOptionalInt } from '~/misc/parsers';
 
 interface IdentificationProps {
   control: Control<LightingPointFormData>;
@@ -86,7 +87,7 @@ export default function Identification({
                       disabled={readOnly}
                       onChange={(e) => {
                         const value = e.target.value;
-                        onChange(value === '' ? undefined : parseInt(value, 10));
+                        onChange(parseOptionalInt(value));
                       }}
                       value={value === undefined || value === null ? '' : String(value)}
                       {...restField}
@@ -111,7 +112,7 @@ export default function Identification({
                       disabled={readOnly}
                       onChange={(e) => {
                         const value = e.target.value;
-                        onChange(value === '' ? undefined : parseInt(value, 10));
+                        onChange(parseOptionalInt(value));
                       }}
                       value={value === undefined || value === null ? '' : String(value)}
                       {...restField}

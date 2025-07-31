@@ -1,21 +1,24 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { Input, Card } from '@/components/ui';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Pagination } from '~/components/Pagination';
-import { listAction as getComponentsAction, listTypes } from '~/app/actions/components';
-import { PaginationMeta, PaginationLinks } from '~/interfaces/pagination';
-import { Component, ComponentType } from '~/interfaces/components';
-import { useRouter } from 'next/navigation';
-import { ROUTES } from '~/configs/routes';
-import { DataTable, Column } from '~/components/DataTable';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { LinkAction, LinkButton } from '~/components/actions';
+import { Card, Input } from '@/components/ui';
 import { CirclePlus, Eye, Pencil } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition } from 'react';
+import { listAction as getComponentsAction, listTypes } from '~/app/actions/components';
+import { LinkAction, LinkButton } from '~/components/actions';
+import { BadgeCase } from '~/components/badge';
+import { Column, DataTable } from '~/components/DataTable';
 import { CardFilters } from '~/components/layout/card-filters';
 import PageLayout from '~/components/layout/PageLayout';
-import { BadgeCase } from '~/components/badge';
+import { Pagination } from '~/components/Pagination';
+import { SelectFilter } from '~/components/SelectFilter';
+import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { STATUS_BADGE_CASES } from '~/constants/status';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Component, ComponentType } from '~/interfaces/components';
+import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
+import { convertFilterValue } from '~/misc/parsers';
 
 export default function ComponentsPage() {
   const [name, setName] = useState('');
@@ -23,7 +26,7 @@ export default function ComponentsPage() {
   const [component_type_id, setComponentTypeId] = useState('');
   const { showError } = useMessageDialog();
 
-  const [perPage, setPerPage] = useState(10);
+  const [perPage, setPerPage] = useState(config.pagination.perPage);
   const [page, setPage] = useState(1);
 
   const [types, setTypes] = useState<ComponentType[]>([]);
@@ -92,15 +95,7 @@ export default function ComponentsPage() {
       key: 'status',
       header: 'Status',
       width: 'w-[120px]',
-      render: (component) => (
-        <BadgeCase
-          value={component.status}
-          cases={{
-            1: { label: 'Ativo', variant: 'primary' },
-            0: { label: 'Inativo', variant: 'danger' },
-          }}
-        />
-      ),
+      render: (component) => <BadgeCase value={component.status} cases={STATUS_BADGE_CASES} />,
     },
     {
       key: 'operacoes',
@@ -162,7 +157,7 @@ export default function ComponentsPage() {
             label="Tipo do Componente"
             value={component_type_id}
             onChange={(val) => {
-              setComponentTypeId(val === '0' ? '' : val);
+              setComponentTypeId(convertFilterValue(val));
               setPage(1);
             }}
             options={[

@@ -3,11 +3,11 @@
 import api from '~/services/api';
 
 import { config } from '~/configs/config';
+import { DefaultResponse } from '~/interfaces/api';
 import {
   PendingParametersFiltersProps,
   PendingParametersProps,
 } from '~/interfaces/pending-parameters';
-import { DefaultResponse } from '~/interfaces/api';
 import { BuildUrlParams } from '~/misc/build-url-params';
 
 const BASE_ROUTE = '/parameter-pendings';
@@ -15,7 +15,7 @@ const BASE_ROUTE = '/parameter-pendings';
 export async function listPendingParameters(
   params: PendingParametersFiltersProps = {
     page: 1,
-    per_page: config.pagination.pearPage as number,
+    per_page: config.pagination.perPage as number,
   },
 ): Promise<DefaultResponse<PendingParametersProps[]>> {
   const query = BuildUrlParams({ ...params });
