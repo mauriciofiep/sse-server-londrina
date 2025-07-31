@@ -31,7 +31,7 @@ export default function ParameterPendingsPage() {
     end_date: '',
     module: '',
     page: 1,
-    per_page: config.pagination.perPage as number,
+    per_page: config.pagination.perPage,
   });
 
   const isSelectionEmpty = selected.length === 0;

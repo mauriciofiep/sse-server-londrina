@@ -26,7 +26,7 @@ export default function ComponentsPage() {
   const [component_type_id, setComponentTypeId] = useState('');
   const { showError } = useMessageDialog();
 
-  const [perPage, setPerPage] = useState(config.pagination.perPage as number);
+  const [perPage, setPerPage] = useState(config.pagination.perPage);
   const [page, setPage] = useState(1);
 
   const [types, setTypes] = useState<ComponentType[]>([]);

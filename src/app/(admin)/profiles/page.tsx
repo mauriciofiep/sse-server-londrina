@@ -23,7 +23,7 @@ import { Profile } from '~/interfaces/profiles';
 export default function ProfilesPage() {
   const [name, setName] = useState('');
   const [status, setStatus] = useState('');
-  const [perPage, setPerPage] = useState<number>(config.pagination.perPage as number);
+  const [perPage, setPerPage] = useState(config.pagination.perPage);
   const [page, setPage] = useState(1);
   const { showError } = useMessageDialog();
 

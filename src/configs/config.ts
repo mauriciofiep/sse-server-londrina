@@ -6,7 +6,10 @@ const config = {
     currentYear: new Date().getFullYear(),
   },
   pagination: {
-    perPage: process.env.NEXT_PUBLIC_PER_PAGE || 25,
+    perPage: Number(process.env.NEXT_PUBLIC_PER_PAGE) || 25,
+    perPageOptions: process.env.NEXT_PUBLIC_PER_PAGE_OPTIONS
+      ? JSON.parse(process.env.NEXT_PUBLIC_PER_PAGE_OPTIONS)
+      : ([1, 5, 10, 25, 50] as number[]),
   },
   api: {
     url: process.env.NEXT_PUBLIC_API_URL || '',

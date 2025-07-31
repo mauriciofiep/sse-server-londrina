@@ -23,7 +23,7 @@ export default function OccurrencesPage() {
   const { showError } = useMessageDialog();
 
   const [filters, setFilters] = useState<OccurrenceFiltersProps>({
-    per_page: config.pagination.perPage as number,
+    per_page: config.pagination.perPage,
   });
 
   const [meta, setMeta] = useState<PaginationMeta | null>(null);

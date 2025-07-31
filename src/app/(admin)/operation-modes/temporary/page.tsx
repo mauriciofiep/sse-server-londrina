@@ -31,7 +31,7 @@ export default function ModulesPage() {
   const { showError, showSuccess, showConfirmation } = useMessageDialog();
 
   const [filters, setFilters] = useState<TemporaryFiltersProps>({
-    per_page: config.pagination.perPage as number,
+    per_page: config.pagination.perPage,
   });
 
   const [meta, setMeta] = useState<PaginationMeta | null>(null);

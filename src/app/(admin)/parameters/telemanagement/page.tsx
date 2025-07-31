@@ -33,7 +33,7 @@ export default function TelemanagementPage() {
     description: '',
     status: '',
     page: 1,
-    per_page: config.pagination.perPage as number,
+    per_page: config.pagination.perPage,
   });
 
   const [isPending, startTransition] = useTransition();

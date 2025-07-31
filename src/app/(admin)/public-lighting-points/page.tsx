@@ -39,7 +39,7 @@ const MapPositionDirectionPicker = dynamic(
 
 export default function PublicPointPage() {
   const { showError } = useMessageDialog();
-  const perPage: number = config.pagination.perPage as number;
+  const perPage = config.pagination.perPage;
 
   const [filters, setFilters] = useState<LightingPointFilters>({
     per_page: perPage,

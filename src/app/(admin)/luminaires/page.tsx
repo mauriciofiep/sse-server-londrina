@@ -24,7 +24,7 @@ export default function LuminairesPage() {
   const [model, setModel] = useState('');
   const [status, setStatus] = useState('');
   const { showError } = useMessageDialog();
-  const [perPage, setPerPage] = useState(config.pagination.perPage as number);
+  const [perPage, setPerPage] = useState(config.pagination.perPage);
   const [page, setPage] = useState(1);
 
   const [luminaires, setLuminaires] = useState<Luminaire[]>([]);

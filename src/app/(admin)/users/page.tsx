@@ -42,7 +42,7 @@ export default function UsersPage() {
   useEffect(() => {
     async function loadProfiles() {
       const response = await getProfilesAction({
-        per_page: config.pagination.perPage as number,
+        per_page: config.pagination.perPage,
         page: 1,
       });
       if (response.success && response.data) {

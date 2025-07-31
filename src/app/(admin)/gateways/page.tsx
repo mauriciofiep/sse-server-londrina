@@ -34,7 +34,7 @@ export default function GatewayPage() {
     status: '',
     linked: '',
     page: 1,
-    per_page: config.pagination.perPage as number,
+    per_page: config.pagination.perPage,
   });
 
   const [isPending, startTransition] = useTransition();

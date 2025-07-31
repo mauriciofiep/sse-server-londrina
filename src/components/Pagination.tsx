@@ -1,16 +1,16 @@
 // src/components/Pagination.tsx
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { PaginationProps } from '~/interfaces/pagination';
 import {
   Button,
   Select,
-  SelectTrigger,
-  SelectValue,
   SelectContent,
   SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui';
+import { useEffect, useMemo, useState } from 'react';
+import { PaginationProps } from '~/interfaces/pagination';
 
 import {
   MdOutlineKeyboardArrowLeft,
@@ -18,6 +18,7 @@ import {
   MdOutlineKeyboardDoubleArrowLeft,
   MdOutlineKeyboardDoubleArrowRight,
 } from 'react-icons/md';
+import { config } from '~/configs/config';
 
 function generatePageOptions(
   currentPage: number,
@@ -84,11 +85,11 @@ export function Pagination({ meta, perPage, onPageChange, onPerPageChange }: Pag
             <SelectValue placeholder={perPage.toString()} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="1">1</SelectItem>
-            <SelectItem value="5">5</SelectItem>
-            <SelectItem value="10">10</SelectItem>
-            <SelectItem value="20">20</SelectItem>
-            <SelectItem value="50">50</SelectItem>
+            {config.pagination.perPageOptions.map((value: number) => (
+              <SelectItem key={value} value={value.toString()}>
+                {value}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
