@@ -3,13 +3,14 @@
 
 import {
   Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
-  SelectContent,
-  SelectItem,
-  SelectGroup,
-  SelectLabel,
 } from '@/components/ui';
+import { STATUS_TYPE_OPTIONS } from '~/constants/status';
 
 interface StatusSelectProps {
   value: string; // '' para todos, '1' ativo, '0' inativo
@@ -27,11 +28,7 @@ export function SelectFilter({
   onChange,
   id = 'statusSelect',
   label = 'Status',
-  options = [
-    { value: '2', label: 'Todos' },
-    { value: '1', label: 'Ativo' },
-    { value: '0', label: 'Inativo' },
-  ],
+  options = [{ value: '2', label: 'Todos' }, ...STATUS_TYPE_OPTIONS],
   defaultValue = '2',
   placeholder = 'Status',
   responsive = false,

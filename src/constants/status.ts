@@ -31,6 +31,11 @@ export const STATUS_TYPE_LABELS = {
   [Status.INACTIVE]: 'Inativo',
 } as const;
 
+export const STATUS_TYPE_OPTIONS = [
+  { label: STATUS_TYPE_LABELS[Status.ACTIVE], value: Status.ACTIVE },
+  { label: STATUS_TYPE_LABELS[Status.INACTIVE], value: Status.INACTIVE },
+];
+
 /**
  * Configuração de badges para o componente BadgeCase
  * Define labels e variantes visuais para cada tipo de status
