@@ -69,3 +69,12 @@ export const COMMUNICATION_TYPE_OPTIONS = [
     value: CommunicationType.WITH_GW,
   },
 ];
+
+// Feature Types
+
+export enum FeatureType {
+  LIGHTING_POINT = 'vw_public_lighting_points',
+  ALERT = 'vw_alert_points',
+  OCCURRENCE = 'vw_occurrence_points',
+  ANOMALY = 'vw_anomaly_points',
+}

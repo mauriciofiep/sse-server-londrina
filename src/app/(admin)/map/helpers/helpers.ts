@@ -266,3 +266,10 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
 export const transformGeoJSONFeature = (feature: GeoJSON.Feature): GeoJSON.Feature => {
   return feature;
 };
+
+export const detectFeatureType = (featureId: string): string => {
+  if (!featureId || typeof featureId !== 'string') return '';
+
+  const [layerName] = featureId.split('.fid--');
+  return layerName;
+};
