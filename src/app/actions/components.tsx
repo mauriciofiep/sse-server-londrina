@@ -92,3 +92,51 @@ export async function showAction(id: number): Promise<DefaultResponse<Component>
 
   return result;
 }
+
+export async function listComponentsByType(
+  type_id: ComponentType['id'],
+): Promise<DefaultResponse<Component[]>> {
+  const result = await api<Component[]>(`/components/component-types/${type_id}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
+
+  return result;
+}
+
+// TODO: Replace with real API endpoint when available
+export async function getBulkPointsComponents(
+  pointIds: number[],
+): Promise<DefaultResponse<ComponentType[]>> {
+  console.log('Fetching components for points:', pointIds);
+
+  // Simulate API call - remove when real endpoint is available
+  const mockResponse: DefaultResponse<ComponentType[]> = {
+    success: true,
+    statusCode: 200,
+    data: [
+      { id: 1, name: 'Poste', status: 1 },
+      { id: 2, name: 'Lâmpada', status: 1 },
+      { id: 3, name: 'Braço', status: 1 },
+      { id: 4, name: 'Reator', status: 1 },
+      { id: 5, name: 'Luminária', status: 1 },
+    ],
+    message: 'Componentes carregados com sucesso',
+  };
+
+  // Simulate network delay
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+
+  return mockResponse;
+
+  // Real implementation when endpoint is ready:
+  // const result = await api<ComponentType[]>(`/public-lighting-points/bulk-components?point_ids=${point_ids.join(',')}`, {
+  //   method: 'GET',
+  //   headers: {
+  //     Accept: 'application/json',
+  //   },
+  // });
+  // return result;
+}

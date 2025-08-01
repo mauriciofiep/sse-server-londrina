@@ -10,6 +10,7 @@ import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import type { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
 import { ModalClonedPoint } from './components/modal-cloned';
+import { ModalEditComponent } from './components/modal-edit-component';
 import { ModalPoint } from './components/modal-point';
 
 export const ModalActions = ({
@@ -28,11 +29,13 @@ export const ModalActions = ({
 
   const [showModalPoint, setShowModalPoint] = useState<boolean>(false);
   const [showModalClonedPoint, setShowModalClonedPoint] = useState<boolean>(false);
+  const [showModalEditComponent, setShowModalEditComponent] = useState<boolean>(false);
 
   // Pega id do ponto clicado para recupear os dados para modal de visualização/Edição
   const selectedPoint = selectedPoints?.[0]?.properties;
   const selectedPointId = !isMultiplePoints && selectedPoint?.id;
 
+  // Ação para multiplos pontos
   const handleTemporaryModeCreate = () => {
     if (!selectedPoints) return;
 
@@ -52,12 +55,17 @@ export const ModalActions = ({
     router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
   };
 
+  // Açoes para multiplos pontos
+  const handlEditComponent = () => {
+    setShowModalEditComponent(true);
+  };
+
   return (
     <Modal open={show} onClose={() => setShow(false)} title={`Operações do ponto`} size="sm">
       <div className="flex flex-col gap-2">
         {isMultiplePoints ? (
           <>
-            <Button type="button" variant="default">
+            <Button type="button" variant="default" onClick={handlEditComponent}>
               Editar componentes
             </Button>
             <Button type="button" variant="default">
@@ -88,6 +96,16 @@ export const ModalActions = ({
           <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
           <ModalClonedPoint show={showModalClonedPoint} setShow={setShowModalClonedPoint} />
         </PublicLightingPointProvider>
+      )}
+      {isMultiplePoints && selectedPoints?.length && (
+        <ModalEditComponent
+          show={showModalEditComponent}
+          setShow={setShowModalEditComponent}
+          points={selectedPoints.map((point) => ({
+            id: point?.properties?.id,
+            tag: point?.properties?.tag,
+          }))}
+        />
       )}
     </Modal>
   );
