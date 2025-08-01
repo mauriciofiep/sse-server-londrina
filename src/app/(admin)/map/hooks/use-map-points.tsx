@@ -60,7 +60,6 @@ export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
 
   const customPointClick = useCallback((feature: GeoJSON.Feature) => {
     if (feature) {
-      console.log('Clique ponto', feature);
       setShowModalActions(true);
       setPointsSelection([feature] as MapPoint[]);
     }
@@ -68,7 +67,6 @@ export const useMapPoints = ({ showTags = false }: { showTags: boolean }) => {
 
   const handleSelectionChange = useCallback((points: GeoJSON.Feature[]) => {
     if (points) {
-      console.log('Seleção múltipla:', points);
       setShowModalActions(true);
       setPointsSelection(points as MapPoint[]);
     }

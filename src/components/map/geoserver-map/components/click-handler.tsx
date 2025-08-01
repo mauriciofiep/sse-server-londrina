@@ -52,9 +52,13 @@
  */
 
 import { LatLng } from 'leaflet';
+import { useRouter } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
 import { useMapEvents } from 'react-leaflet';
+import { SelectPointCoordinates } from '~/app/(admin)/public-lighting-points/helpers/point-coordinates-storage';
 import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { MapMode, useMapCreation } from '~/contexts/map-creation-context';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
 
@@ -71,7 +75,9 @@ interface ClickHandlerProps {
 }
 
 export const ClickHandler = ({ onPointClick, url, layerDefinitions }: ClickHandlerProps) => {
-  const { showError } = useMessageDialog();
+  const { mode, cancelPointCreation } = useMapCreation();
+  const router = useRouter();
+  const { showError, showSuccess } = useMessageDialog();
 
   const clickableLayers = useMemo(
     () =>
@@ -90,6 +96,34 @@ export const ClickHandler = ({ onPointClick, url, layerDefinitions }: ClickHandl
   const handleMapClick = useCallback(
     async (latlng: LatLng) => {
       const { lat, lng } = latlng;
+
+      // 🎯 NOVO: Verificar se está em modo de criação
+      if (mode === MapMode.CREATING_POINT) {
+        try {
+          // Armazenar coordenadas no localStorage
+          SelectPointCoordinates.set(lat, lng);
+
+          // Feedback para o usuário
+          showSuccess('Localização Definida', [
+            `Coordenadas: ${lat.toFixed(6)}, ${lng.toFixed(6)}`,
+            'Redirecionando para formulário de criação...',
+          ]);
+
+          // Cancelar modo de criação
+          cancelPointCreation();
+
+          // Redirecionar para página de criação após pequeno delay
+          setTimeout(() => {
+            router.push(ROUTES.PUBLIC_LIGHTING_POINTS_NEW);
+          }, 1500);
+
+          return; // Sair sem executar busca de features
+        } catch (error) {
+          console.error('Erro ao armazenar coordenadas:', error);
+          cancelPointCreation();
+          return;
+        }
+      }
 
       // Buscar sequencialmente até encontrar dados
       for (const layer of clickableLayers) {
@@ -132,7 +166,7 @@ export const ClickHandler = ({ onPointClick, url, layerDefinitions }: ClickHandl
       }
       onPointClick(null);
     },
-    [clickableLayers, onPointClick, showError, url],
+    [clickableLayers, onPointClick, showError, url, mode, cancelPointCreation, router, showSuccess],
   );
 
   useMapEvents({
