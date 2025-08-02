@@ -2,6 +2,7 @@
 
 import { Card, Input, Label } from '@/components/ui';
 import { LatLngExpression } from 'leaflet';
+import { Info } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { startTransition, useEffect, useState } from 'react';
 import { showOccurrenceHistoryAction } from '~/app/actions/occurrences';
@@ -16,7 +17,17 @@ import OccurrenceDetailsCard from './occurrence-details-card';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 
-export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) {
+export function OccurrenceForm({
+  occurrence,
+  isMapView = false,
+  onClick,
+}: {
+  occurrence: OccurrenceProps;
+
+  // Funcionalidades para o mapa
+  isMapView?: boolean;
+  onClick?: () => void;
+}) {
   const { showError } = useMessageDialog();
 
   const [filters, setFilters] = useState<OccurrenceHistoryFilterProps>({
@@ -79,7 +90,17 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
 
           <div>
             <Label htmlFor="tag">Etiqueta Ponto IP</Label>
-            <Input id="tag" disabled value={occurrence?.public_lighting_point.tag ?? ''} />
+            <div className="flex justify-center items-center gap-2">
+              <Input id="tag" disabled value={occurrence?.public_lighting_point.tag ?? ''} />
+              {isMapView && (
+                <span title="Informações do ponto">
+                  <Info
+                    onClick={onClick}
+                    className="cursor-pointer text-gray-400 hover:text-gray-600"
+                  />
+                </span>
+              )}
+            </div>
           </div>
 
           <div>
@@ -88,14 +109,16 @@ export function OccurrenceForm({ occurrence }: { occurrence: OccurrenceProps }) 
           </div>
         </div>
 
-        <div>
-          <GeoServerMap
-            center={circlePosition}
-            zoom={16}
-            layerDefinitions={layerDefinitions}
-            readOnly
-          />
-        </div>
+        {!isMapView && (
+          <div>
+            <GeoServerMap
+              center={circlePosition}
+              zoom={16}
+              layerDefinitions={layerDefinitions}
+              readOnly
+            />
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-4">
           <div>
