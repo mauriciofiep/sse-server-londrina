@@ -39,7 +39,6 @@ export const ModalPoint = ({
     response: DefaultResponse<LightingPoint>,
   ) => {
     if (!response.success) {
-      console.warn('Falha na resposta da API:', response);
       showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
       return;
     }

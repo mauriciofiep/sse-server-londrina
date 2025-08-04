@@ -18,9 +18,10 @@ import { getAlertStatusLabel } from '../helpers/select-options';
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 interface AlertFormProps {
   alert: AlertProps;
+  isMapView?: boolean;
 }
 
-export const AlertForm = ({ alert }: AlertFormProps) => {
+export const AlertForm = ({ alert, isMapView = false }: AlertFormProps) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const { showError, showSuccess } = useMessageDialog();
@@ -100,27 +101,32 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
             <Input id="status" disabled value={getAlertStatusLabel(alert?.status)} />
           </div>
         </div>
-        <div>
-          <GeoServerMap
-            center={initialCenter}
-            zoom={11}
-            layerDefinitions={layerDefinitions}
-            readOnly
-          />
-        </div>
-        <div className="grid  sm:grid-cols-3 gap-4">
-          <Button type="button" onClick={() => handleUpdateStatus(4)}>
-            Marcar como falso positivo
-          </Button>
+        {!isMapView && (
+          <>
+            <div>
+              <GeoServerMap
+                center={initialCenter}
+                zoom={11}
+                layerDefinitions={layerDefinitions}
+                readOnly
+              />
+            </div>
+            <div className="grid  sm:grid-cols-3 gap-4">
+              <Button type="button" onClick={() => handleUpdateStatus(4)}>
+                Marcar como falso positivo
+              </Button>
 
-          <Button type="button" onClick={() => handleUpdateStatus(3)}>
-            <TriangleAlert /> Marcar como furto não mitigado
-          </Button>
+              <Button type="button" onClick={() => handleUpdateStatus(3)}>
+                <TriangleAlert /> Marcar como furto não mitigado
+              </Button>
 
-          <Button type="button" onClick={() => handleUpdateStatus(2)}>
-            Marcar como furto mitigado
-          </Button>
-        </div>
+              <Button type="button" onClick={() => handleUpdateStatus(2)}>
+                Marcar como furto mitigado
+              </Button>
+            </div>
+          </>
+        )}
+
         <div className="font-bold text-base border-t pt-2">Pontos IP</div>
         <div className="flex-1 overflow-auto">
           <DataTable<AlertPublicLightingPoint>
@@ -131,14 +137,16 @@ export const AlertForm = ({ alert }: AlertFormProps) => {
           />
         </div>
       </div>
-      <div className="flex justify-end space-x-4 mt-4">
-        <LinkButton
-          label="Voltar"
-          className="bg-green-600 text-white"
-          variant="outline"
-          href={ROUTES.ALERTS}
-        />
-      </div>
+      {!isMapView && (
+        <div className="flex justify-end space-x-4 mt-4">
+          <LinkButton
+            label="Voltar"
+            className="bg-green-600 text-white"
+            variant="outline"
+            href={ROUTES.ALERTS}
+          />
+        </div>
+      )}
     </Card>
   );
 };

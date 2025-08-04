@@ -5,12 +5,16 @@ import { PublicLightingPointProvider } from '~/app/(admin)/public-lighting-point
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
+import { FeatureType } from '~/constants/map';
 import { isCommandPoint } from '~/constants/point';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import type { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
+import { detectFeatureType } from '../../helpers/helpers';
+import { ModalAlert } from './components/modal-alert';
 import { ModalClonedPoint } from './components/modal-cloned';
 import { ModalEditComponent } from './components/modal-edit-component';
+import { ModalOccurrence } from './components/modal-occurrence';
 import { ModalPoint } from './components/modal-point';
 
 export const ModalActions = ({
@@ -30,10 +34,14 @@ export const ModalActions = ({
   const [showModalPoint, setShowModalPoint] = useState<boolean>(false);
   const [showModalClonedPoint, setShowModalClonedPoint] = useState<boolean>(false);
   const [showModalEditComponent, setShowModalEditComponent] = useState<boolean>(false);
+  const [showModalAlert, setShowModalAlert] = useState<boolean>(false);
+  const [showModalOccurrence, setShowModalOccurrence] = useState<boolean>(false);
 
-  // Pega id do ponto clicado para recupear os dados para modal de visualização/Edição
   const selectedPoint = selectedPoints?.[0]?.properties;
-  const selectedPointId = !isMultiplePoints && selectedPoint?.id;
+  const selectedLayerId = detectFeatureType(selectedPoints?.[0]?.id as string);
+  const selectedPointId = (!isMultiplePoints && selectedPoint?.id) ?? undefined;
+  const selectedOccurrenceId = selectedPoint?.id_occurrence ?? undefined;
+  const selectedAlertId = selectedPoint?.id_alert ?? undefined;
 
   // Ação para multiplos pontos
   const handleTemporaryModeCreate = () => {
@@ -60,6 +68,20 @@ export const ModalActions = ({
     setShowModalEditComponent(true);
   };
 
+  const handleShowModal = () => {
+    switch (selectedLayerId) {
+      case FeatureType.ALERT:
+        setShowModalAlert(true);
+        break;
+      case FeatureType.OCCURRENCE:
+        setShowModalOccurrence(true);
+        break;
+      default:
+        setShowModalPoint(true);
+        break;
+    }
+  };
+
   return (
     <Modal open={show} onClose={() => setShow(false)} title={`Operações do ponto`} size="sm">
       <div className="flex flex-col gap-2">
@@ -77,7 +99,7 @@ export const ModalActions = ({
           </>
         ) : (
           <>
-            <Button type="button" variant="default" onClick={() => setShowModalPoint(true)}>
+            <Button type="button" variant="default" onClick={handleShowModal}>
               Ver/Editar Informações do ponto IP
             </Button>
             <Button type="button" variant="default">
@@ -93,6 +115,23 @@ export const ModalActions = ({
       </div>
       {selectedPointId && (
         <PublicLightingPointProvider id={selectedPointId}>
+          {selectedAlertId && (
+            <ModalAlert
+              show={showModalAlert}
+              setShow={setShowModalAlert}
+              alert_id={selectedAlertId}
+            />
+          )}
+          {selectedOccurrenceId && (
+            <ModalOccurrence
+              occurrence_id={selectedOccurrenceId}
+              show={showModalOccurrence}
+              setShow={setShowModalOccurrence}
+              point={{
+                setShow: setShowModalPoint,
+              }}
+            />
+          )}
           <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
           <ModalClonedPoint show={showModalClonedPoint} setShow={setShowModalClonedPoint} />
         </PublicLightingPointProvider>
