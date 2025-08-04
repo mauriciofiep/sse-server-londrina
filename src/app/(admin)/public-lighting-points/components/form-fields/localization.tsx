@@ -203,7 +203,7 @@ export default function Localization({
               <FormItem>
                 <FormLabel>Estado</FormLabel>
                 <Select
-                  onValueChange={field.onChange}
+                  onValueChange={(value) => field.onChange(Number(value))}
                   value={field.value?.toString() ?? ''}
                   disabled={readOnly}
                 >
