@@ -5,8 +5,9 @@ import PageLayout from '~/components/layout/PageLayout';
 
 import { ROUTES } from '~/configs/routes';
 // import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { config } from '~/configs/config';
+import { MapCreationProvider } from '~/contexts/map-creation-context';
 import MapToolbar from './components/map-toolbar';
 import { ModalActions } from './components/modal-actions';
 import { useMapPoints } from './hooks/use-map-points';
@@ -14,15 +15,11 @@ import { useMapPoints } from './hooks/use-map-points';
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 
 export default function Map() {
-  // const router = useRouter();
   const initialCenter = config.geoserver.initialCenter;
+  const cursorStyle = 'cursor-copy';
 
   const [showTags, setShowTags] = useState<boolean>(false);
-
-  // const handleTemporaryModeCreate = () => {
-  //   TemporaryModePointSelector.set([1, 2, 3, 4, 40]);
-  //   router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
-  // };
+  const [newPoint, setNewPoint] = useState<boolean>(false);
 
   const {
     handlePointClick,
@@ -37,36 +34,49 @@ export default function Map() {
     pointsSelection,
   } = useMapPoints({ showTags });
 
+  useEffect(() => {
+    const element = document.getElementById('geo-server-map');
+    if (element) {
+      if (newPoint) {
+        element.classList.add(cursorStyle);
+      } else {
+        element.classList.remove(cursorStyle);
+      }
+    }
+  }, [newPoint]);
+
   return (
-    <PageLayout routeKey={ROUTES.MAP} title="">
-      {/* Controle de layers customizável */}
-      <MapToolbar
-        activeLayers={activeLayers}
-        toggleLayer={toggleLayer}
-        allLayers={allLayers}
-        submitFilters={setAppliedFilters}
-        tags={{ showTags, setShowTags }}
-      />
+    <MapCreationProvider>
+      <PageLayout routeKey={ROUTES.MAP} title="">
+        {/* Controle de layers customizável */}
+        <MapToolbar
+          activeLayers={activeLayers}
+          toggleLayer={toggleLayer}
+          allLayers={allLayers}
+          submitFilters={setAppliedFilters}
+          tags={{ showTags, setShowTags }}
+          setNewPoint={setNewPoint}
+        />
 
-      <GeoServerMap
-        center={initialCenter}
-        zoom={13}
-        layerDefinitions={layerDefinitions}
-        enableDrawing={true}
-        readOnly={false}
-        onPointClick={handlePointClick}
-        onPolygonChange={handlePolygonChange}
-        minHeight="calc(100vh - 200px)"
-      />
+        <GeoServerMap
+          id="geo-server-map"
+          center={initialCenter}
+          zoom={13}
+          layerDefinitions={layerDefinitions}
+          enableDrawing={true}
+          readOnly={false}
+          onPointClick={handlePointClick}
+          onPolygonChange={handlePolygonChange}
+          minHeight="calc(100vh - 200px)"
+          className={newPoint ? 'cursor-progress' : ''}
+        />
 
-      <ModalActions
-        show={showModalActions}
-        setShow={setShowModalActions}
-        selectedPoints={pointsSelection}
-      />
-      {/* <Button type="button" onClick={handleTemporaryModeCreate}>
-        Modos de operação temporário
-      </Button> */}
-    </PageLayout>
+        <ModalActions
+          show={showModalActions}
+          setShow={setShowModalActions}
+          selectedPoints={pointsSelection}
+        />
+      </PageLayout>
+    </MapCreationProvider>
   );
 }

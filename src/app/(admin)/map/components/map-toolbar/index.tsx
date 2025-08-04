@@ -1,8 +1,9 @@
 'use client';
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { ChevronDown, ChevronUp, Plus, PointerOff } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { showAction as listParameters } from '~/app/actions/parameters';
 import { Button, Checkbox, Label } from '~/components/ui';
+import { useMapCreation } from '~/contexts/map-creation-context';
 import { MapFiltersProps, MapToolbarProps } from '~/interfaces/map';
 import { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
@@ -18,7 +19,10 @@ const MapToolbar = ({
   allLayers,
   submitFilters,
   tags,
+  setNewPoint,
 }: MapToolbarProps) => {
+  const { activatePointCreation, cancelPointCreation, isCreatingPoint } = useMapCreation();
+
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<MapFiltersProps>({});
   const [parameters, setParameters] = useState<PlatformParameters | null>(null);
@@ -49,7 +53,6 @@ const MapToolbar = ({
     const isChecked = isLayerActive(layer, activeLayers);
 
     const handleToggle = () => {
-      console.log('o que chegou?', layer);
       toggleLayer(layer);
     };
 
@@ -63,6 +66,18 @@ const MapToolbar = ({
         <span className="text-sm">{label}</span>
       </Label>
     );
+  };
+
+  // Criação de ponto
+  const handleNewPointClick = () => {
+    // Ativar modo de criação no mapa
+    activatePointCreation();
+    setNewPoint(true);
+  };
+
+  const handleCancelCreation = () => {
+    cancelPointCreation();
+    setNewPoint(false);
   };
 
   useEffect(() => {
@@ -111,15 +126,28 @@ const MapToolbar = ({
           </div>
 
           {/* Botão Novo Ponto IP */}
-          <div className="flex justify-center sm:ml-auto sm:justify-end">
+          <div className="flex justify-center sm:ml-auto sm:justify-end gap-3">
             <Button
               variant="outline"
               size="sm"
               className="bg-white text-green-600 hover:bg-green-50 border-white"
+              onClick={handleNewPointClick}
+              disabled={isCreatingPoint}
             >
-              <Plus className="h-4 w-4 mr-2" />
-              Novo Ponto IP
+              <Plus className="h-4 w-4 mr-1" />
+              {isCreatingPoint ? 'Criando Ponto...' : 'Novo Ponto IP'}
             </Button>
+            {isCreatingPoint && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCancelCreation}
+                className="bg-white text-green-600 hover:bg-green-50 border-white"
+              >
+                <PointerOff className="h-4 w-4 mr-1" />
+                Cancelar
+              </Button>
+            )}
           </div>
         </div>
       </div>

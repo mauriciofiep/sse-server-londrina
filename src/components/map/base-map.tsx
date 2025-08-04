@@ -3,13 +3,14 @@
 import React, { forwardRef } from 'react';
 
 import L, { LatLngExpression } from 'leaflet';
-import { MapContainer, TileLayer, MapContainerProps } from 'react-leaflet';
-import { translateDrawPtBr, applyMapTranslation } from './translate/pt-br';
+import { MapContainer, MapContainerProps, TileLayer } from 'react-leaflet';
+import { applyMapTranslation, translateDrawPtBr } from './translate/pt-br';
 
 interface BaseMapProps extends Omit<MapContainerProps, 'children' | 'center' | 'zoom'> {
   center: LatLngExpression;
   zoom: number;
   minHeight?: string;
+  cursor?: string;
   className?: string;
   tileLayerUrl?: string;
   tileLayerAttribution?: string;
@@ -49,9 +50,9 @@ const BaseMap = forwardRef<L.Map, BaseMapProps>(
       <MapContainer
         center={center}
         zoom={zoom}
-        className={`h-full w-full ${className} z-10`}
-        style={{ minHeight }}
+        className={`h-full w-full z-10 ${className}`}
         ref={handleMapCreated}
+        style={{ minHeight, ...restMapOptions.style }}
         {...restMapOptions}
       >
         <TileLayer attribution={tileLayerAttribution} url={tileLayerUrl} />

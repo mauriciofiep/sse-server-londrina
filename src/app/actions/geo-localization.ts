@@ -18,9 +18,8 @@ export async function getAddressFromCoordinates(
   lng: number,
 ): Promise<ReverseGeocodeAddress | null> {
   try {
-    const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
-    );
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`;
+    const response = await fetch(url);
     if (!response.ok) {
       console.error('Erro na resposta da API Nominatim');
       return null;

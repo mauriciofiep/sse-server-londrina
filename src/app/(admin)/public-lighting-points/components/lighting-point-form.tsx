@@ -35,6 +35,7 @@ import { buildSelectOptions } from '~/misc/build-select-options';
 import { setFormErrorsFromApi } from '~/misc/set-form-errors';
 import { PointComponentProvider } from '../contexts/public-lighting-point-component-context';
 import { saveLightingPoint } from '../helpers/helpers';
+import { SelectPointCoordinates } from '../helpers/point-coordinates-storage';
 import { basePointTypeOptions, baseRegionOptions } from '../helpers/select-options';
 
 const MapPositionDirectionPicker = dynamic(
@@ -292,36 +293,39 @@ export default function LightingPointForm({
     }
   }, [point, form, states, fetchCities]);
 
-  const handleLocationUpdate = (lat: number, lng: number) => {
-    handleValueChange('latitude', lat.toFixed(6));
-    handleValueChange('longitude', lng.toFixed(6));
+  const handleLocationUpdate = useCallback(
+    (lat: number, lng: number) => {
+      handleValueChange('latitude', lat.toFixed(6));
+      handleValueChange('longitude', lng.toFixed(6));
 
-    // Inicia a transição para buscar o endereço sem bloquear a UI
-    startTransition(async () => {
-      const address = await getAddressFromCoordinates(lat, lng);
+      // Inicia a transição para buscar o endereço sem bloquear a UI
+      startTransition(async () => {
+        const address = await getAddressFromCoordinates(lat, lng);
 
-      if (address) {
-        handleValueChange('public_place', address.road || '');
-        handleValueChange('neighborhood', address.suburb || '');
+        if (address) {
+          handleValueChange('public_place', address.road || '');
+          handleValueChange('neighborhood', address.suburb || '');
 
-        const cleanedPostcode = address.postcode ? address.postcode.replace(/\D/g, '') : '';
-        handleValueChange('postal_code', cleanedPostcode ? Number(cleanedPostcode) : undefined);
+          const cleanedPostcode = address.postcode ? address.postcode.replace(/\D/g, '') : '';
+          handleValueChange('postal_code', cleanedPostcode ? Number(cleanedPostcode) : undefined);
 
-        const foundState = states.find((s) => s.label === address.state);
-        if (foundState && foundState.value !== '0') {
-          const state_id = Number(foundState.value);
-          handleValueChange('state_id', state_id);
+          const foundState = states.find((s) => s.label === address.state);
+          if (foundState && foundState.value !== '0') {
+            const state_id = Number(foundState.value);
+            handleValueChange('state_id', state_id);
 
-          const foundCity = cities.find((c) => c.label === address.city);
-          if (foundCity) {
-            handleValueChange('city_id', Number(foundCity.value));
+            const foundCity = cities.find((c) => c.label === address.city);
+            if (foundCity) {
+              handleValueChange('city_id', Number(foundCity.value));
+            }
+          } else {
+            handleValueChange('state_id', undefined);
           }
-        } else {
-          handleValueChange('state_id', undefined);
         }
-      }
-    });
-  };
+      });
+    },
+    [cities, handleValueChange, states],
+  );
 
   const watchedStateId = form.watch('state_id');
   const pointType = form.watch('point_type');
@@ -340,6 +344,15 @@ export default function LightingPointForm({
       }
     }
   }, [cities, point, handleValueChange]);
+
+  useEffect(() => {
+    if (isCreateForm) {
+      const coordinates = SelectPointCoordinates.get();
+      if (coordinates) {
+        handleLocationUpdate(coordinates.latitude, coordinates.longitude);
+      }
+    }
+  }, [isCreateForm, handleLocationUpdate]);
 
   return (
     <>
