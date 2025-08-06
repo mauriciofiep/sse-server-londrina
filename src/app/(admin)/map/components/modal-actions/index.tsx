@@ -13,6 +13,7 @@ import sessionStorageHelper from '~/misc/session-storage-helper';
 import { detectFeatureType } from '../../helpers/helpers';
 import { ModalAlert } from './components/modal-alert';
 import { ModalClonedPoint } from './components/modal-cloned';
+import { ModalCommand } from './components/modal-command';
 import { ModalOccurrence } from './components/modal-occurrence';
 import { ModalPoint } from './components/modal-point';
 
@@ -34,6 +35,7 @@ export const ModalActions = ({
   const [showModalClonedPoint, setShowModalClonedPoint] = useState<boolean>(false);
   const [showModalAlert, setShowModalAlert] = useState<boolean>(false);
   const [showModalOccurrence, setShowModalOccurrence] = useState<boolean>(false);
+  const [showModalCommand, setShowModalCommand] = useState<boolean>(false);
 
   const selectedPoint = selectedPoints?.[0]?.properties;
   const selectedLayerId = detectFeatureType(selectedPoints?.[0]?.id as string);
@@ -82,7 +84,7 @@ export const ModalActions = ({
             <Button type="button" variant="default">
               Editar componentes
             </Button>
-            <Button type="button" variant="default">
+            <Button type="button" variant="default" onClick={() => setShowModalCommand(true)}>
               Comandos
             </Button>
             <Button type="button" variant="default" onClick={handleTemporaryModeCreate}>
@@ -94,7 +96,7 @@ export const ModalActions = ({
             <Button type="button" variant="default" onClick={handleShowModal}>
               Ver/Editar Informações do ponto IP
             </Button>
-            <Button type="button" variant="default">
+            <Button type="button" variant="default" onClick={() => setShowModalCommand(true)}>
               Comandos
             </Button>
             {selectedPoint && isCommandPoint(selectedPoint.point_type) && (
@@ -105,6 +107,12 @@ export const ModalActions = ({
           </>
         )}
       </div>
+      <ModalCommand
+        show={showModalCommand}
+        setShow={setShowModalCommand}
+        pointIds={(selectedPoints || []).map((point) => point?.properties?.id)}
+      />
+
       {selectedPointId && (
         <PublicLightingPointProvider id={selectedPointId}>
           {selectedAlertId && (

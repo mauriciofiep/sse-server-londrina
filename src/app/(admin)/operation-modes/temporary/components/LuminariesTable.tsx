@@ -1,6 +1,5 @@
 'use client';
 
-import React, { useMemo } from 'react';
 import {
   Button,
   Checkbox,
@@ -11,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui';
+import React, { useMemo } from 'react';
 import { TemporaryPublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 
 interface DataTableProps<T> {
@@ -20,6 +20,7 @@ interface DataTableProps<T> {
   noDataMessage?: string;
   maxHeight?: string;
   readOnly?: boolean;
+  showTitle?: boolean;
   selectedModules: Set<string | number>;
   onSelectionChange: (newSelectionArray: Array<string | number>) => void;
 }
@@ -31,6 +32,7 @@ export function LuminariesTable<T extends TemporaryPublicLightingPoint>({
   noDataMessage = 'Nenhum registro encontrado.',
   readOnly = false,
   selectedModules,
+  showTitle = true,
   onSelectionChange,
 }: DataTableProps<T>) {
   // Memoize derived data to avoid recalculating on every render
@@ -39,7 +41,9 @@ export function LuminariesTable<T extends TemporaryPublicLightingPoint>({
     const maxMods = Math.max(...data.map((item) => item.remote_management_modules?.length ?? 0), 0);
     const allIds = data.flatMap(
       (item) =>
-        item.remote_management_modules?.map((module) => module.remote_management_module_id) || [],
+        item.remote_management_modules?.map(
+          (module) => module.remote_management_modules_public_lighting_point_id,
+        ) || [],
     );
     return { ipDescriptions: descriptions, maxModules: maxMods, allModuleIds: allIds };
   }, [data]);
@@ -91,7 +95,10 @@ export function LuminariesTable<T extends TemporaryPublicLightingPoint>({
       </div>
 
       <div className="col-span-12 md:col-span-10">
-        <div className="font-bold text-gray-500">Pontos IP com múltiplos módulos</div>
+        {showTitle && (
+          <div className="font-bold text-gray-500">Pontos IP com múltiplos módulos</div>
+        )}
+
         <div className="overflow-x-auto">
           <div className="relative">
             <Table>
