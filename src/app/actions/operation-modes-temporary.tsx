@@ -89,7 +89,6 @@ export async function showTemporaryPublicLightingPointsAction(
 export async function StoreTemporaryAction(
   payload: UpdateModeTemporaryPayload,
 ): Promise<DefaultResponse<OperationModeTemporary>> {
-  console.log('Storing temporary action with payload:', payload);
   const result = await api<OperationModeTemporary>(`${BASE_URL}/store`, {
     method: 'POST',
     headers: {

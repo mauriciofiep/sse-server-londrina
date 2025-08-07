@@ -58,6 +58,7 @@
 
 import 'leaflet-draw/dist/leaflet.draw.css';
 import { config } from '~/configs/config';
+import { useMapCreation } from '~/contexts/map-creation-context';
 import { GeoServerMapProps } from '~/interfaces/geoserver-map';
 import BaseMap from '../base-map';
 import { ClickHandler, DrawHandler } from './components';
@@ -75,6 +76,8 @@ const GeoServerMap = ({
   onPolygonChange,
   ...rest
 }: GeoServerMapProps) => {
+  const { isCreatingPoint } = useMapCreation();
+
   return (
     <BaseMap center={center} zoom={zoom} minHeight={minHeight} {...rest}>
       {/* Renderiza todas as layers usando SmoothWmsLayer em ordem do zIndex */}
@@ -90,14 +93,14 @@ const GeoServerMap = ({
         ))}
 
       {/* Renderiza ferramentas de desenho quando habilitado */}
-      {!readOnly && enableDrawing && onPolygonChange && (
+      {!readOnly && enableDrawing && onPolygonChange && !isCreatingPoint && (
         <DrawHandler onPolygonChange={onPolygonChange} />
       )}
 
       {/* Configura o handler de cliques quando há camada clicável */}
-      {!readOnly && onPointClick && layerDefinitions.some((layer) => layer.clickable) && (
+      {!readOnly && (onPointClick || isCreatingPoint) && (
         <ClickHandler
-          onPointClick={onPointClick}
+          onPointClick={onPointClick || (() => {})}
           url={geoServerUrl}
           layerDefinitions={layerDefinitions}
         />

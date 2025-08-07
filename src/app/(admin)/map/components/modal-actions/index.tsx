@@ -14,6 +14,7 @@ import { detectFeatureType } from '../../helpers/helpers';
 import { ModalAlert } from './components/modal-alert';
 import { ModalClonedPoint } from './components/modal-cloned';
 import { ModalCommand } from './components/modal-command';
+import { ModalEditComponent } from './components/modal-edit-component';
 import { ModalOccurrence } from './components/modal-occurrence';
 import { ModalPoint } from './components/modal-point';
 
@@ -33,6 +34,7 @@ export const ModalActions = ({
 
   const [showModalPoint, setShowModalPoint] = useState<boolean>(false);
   const [showModalClonedPoint, setShowModalClonedPoint] = useState<boolean>(false);
+  const [showModalEditComponent, setShowModalEditComponent] = useState<boolean>(false);
   const [showModalAlert, setShowModalAlert] = useState<boolean>(false);
   const [showModalOccurrence, setShowModalOccurrence] = useState<boolean>(false);
   const [showModalCommand, setShowModalCommand] = useState<boolean>(false);
@@ -43,6 +45,7 @@ export const ModalActions = ({
   const selectedOccurrenceId = selectedPoint?.id_occurrence ?? undefined;
   const selectedAlertId = selectedPoint?.id_alert ?? undefined;
 
+  // Ação para multiplos pontos
   const handleTemporaryModeCreate = () => {
     if (!selectedPoints) return;
 
@@ -60,6 +63,11 @@ export const ModalActions = ({
     TemporaryModePointSelector.clear();
     TemporaryModePointSelector.set(points);
     router.push(ROUTES.OPERATION_MODES_TEMPORARY_NEW);
+  };
+
+  // Açoes para multiplos pontos
+  const handlEditComponent = () => {
+    setShowModalEditComponent(true);
   };
 
   const handleShowModal = () => {
@@ -81,7 +89,7 @@ export const ModalActions = ({
       <div className="flex flex-col gap-2">
         {isMultiplePoints ? (
           <>
-            <Button type="button" variant="default">
+            <Button type="button" variant="default" onClick={handlEditComponent}>
               Editar componentes
             </Button>
             <Button type="button" variant="default" onClick={() => setShowModalCommand(true)}>
@@ -135,6 +143,16 @@ export const ModalActions = ({
           <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
           <ModalClonedPoint show={showModalClonedPoint} setShow={setShowModalClonedPoint} />
         </PublicLightingPointProvider>
+      )}
+      {isMultiplePoints && selectedPoints?.length && (
+        <ModalEditComponent
+          show={showModalEditComponent}
+          setShow={setShowModalEditComponent}
+          points={selectedPoints.map((point) => ({
+            id: point?.properties?.id,
+            tag: point?.properties?.tag,
+          }))}
+        />
       )}
     </Modal>
   );
