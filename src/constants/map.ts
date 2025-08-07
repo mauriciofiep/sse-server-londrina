@@ -2,6 +2,7 @@
 // COMMUNICATION TYPES
 // ===============================================
 
+const WORKSPACE = 'cml_londrina';
 /**
  * Enumeração dos tipos de comunicação para pontos de iluminação pública
  * Define os diferentes modos de conectividade e controle remoto disponíveis
@@ -86,9 +87,9 @@ function isFeatureType(value: FeatureType): value is FeatureType {
 export const getLayerTypeName = (layer: FeatureType): string => {
   if (!isFeatureType(layer)) {
     throw new Error(
-      `Invalid layer type: ${layer}. Must be one of: ${Object.values(FeatureType).join(', ')}`,
+      `Layer inválida: ${layer}. Deve ser uma das: ${Object.values(FeatureType).join(', ')}`,
     );
   }
 
-  return `cml_londrina:${layer}`;
+  return `${WORKSPACE}:${layer}`;
 };

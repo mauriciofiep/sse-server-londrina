@@ -90,10 +90,6 @@ export const useComponentTypes = () => {
     setComponentTypes([]);
   }, []);
 
-  const setExistingComponentTypes = useCallback((types: UnifiedComponentType[]) => {
-    setComponentTypes(types);
-  }, []);
-
   return {
     componentTypes,
     availableTypes,
@@ -103,6 +99,6 @@ export const useComponentTypes = () => {
     removeComponentType,
     updateComponentSelection,
     resetComponentTypes,
-    setExistingComponentTypes,
+    setExistingComponentTypes: setComponentTypes,
   };
 };

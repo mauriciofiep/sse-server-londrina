@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { Dispatch, SetStateAction, useCallback, useState } from 'react';
 import { getBulkPointsComponents, listComponentsByType } from '~/app/actions/components';
 import { ModalPoint } from '..';
 import { UnifiedComponentType } from './use-component-types';
@@ -8,7 +8,10 @@ export const useExistingComponents = () => {
   const [error, setError] = useState<string | null>(null);
 
   const loadExistingComponents = useCallback(
-    async (points: ModalPoint[], setComponentTypes: (types: UnifiedComponentType[]) => void) => {
+    async (
+      points: ModalPoint[],
+      setComponentTypes: Dispatch<SetStateAction<UnifiedComponentType[]>>,
+    ) => {
       if (!points.length) return;
 
       setIsLoading(true);

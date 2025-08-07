@@ -12,7 +12,7 @@
  *
  */
 
-import { CommunicationType, FeatureType } from '~/constants/map';
+import { CommunicationType, FeatureType, getLayerTypeName } from '~/constants/map';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
 import { MapFiltersProps } from '~/interfaces/map';
 
@@ -205,7 +205,7 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
   return [
     {
       key: FeatureType.LIGHTING_POINT,
-      typeName: `cml_londrina:${FeatureType.LIGHTING_POINT}`,
+      typeName: getLayerTypeName(FeatureType.LIGHTING_POINT),
       style: 'public_lighting_style',
       name: 'Pontos IP',
       clickable: true,
@@ -216,7 +216,7 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
     },
     {
       key: FeatureType.ALERT,
-      typeName: 'cml_londrina:vw_alert_points',
+      typeName: getLayerTypeName(FeatureType.ALERT),
       style: 'alert_points',
       name: 'Alertas',
       clickable: true,
@@ -227,7 +227,7 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
     },
     {
       key: FeatureType.OCCURRENCE,
-      typeName: 'cml_londrina:vw_occurrence_points',
+      typeName: getLayerTypeName(FeatureType.OCCURRENCE),
       style: 'occurrence_points',
       name: 'Ocorrências',
       clickable: true,
@@ -238,7 +238,7 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
     },
     {
       key: FeatureType.ANOMALY,
-      typeName: 'cml_londrina:vw_anomaly_points',
+      typeName: getLayerTypeName(FeatureType.ANOMALY),
       style: 'anomaly_points',
       name: 'Anormalidades',
       clickable: true,
