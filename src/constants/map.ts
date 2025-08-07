@@ -78,3 +78,17 @@ export enum FeatureType {
   OCCURRENCE = 'vw_occurrence_points',
   ANOMALY = 'vw_anomaly_points',
 }
+
+function isFeatureType(value: FeatureType): value is FeatureType {
+  return Object.values(FeatureType).includes(value);
+}
+
+export const getLayerTypeName = (layer: FeatureType): string => {
+  if (!isFeatureType(layer)) {
+    throw new Error(
+      `Invalid layer type: ${layer}. Must be one of: ${Object.values(FeatureType).join(', ')}`,
+    );
+  }
+
+  return `cml_londrina:${layer}`;
+};
