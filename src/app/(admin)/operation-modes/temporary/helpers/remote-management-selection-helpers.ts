@@ -19,7 +19,7 @@ export const getSelectedModuleIdsFromMultipleModules = (
               module.operating_modes_remote_management_modules_public_lighting_points,
             ) && module.operating_modes_remote_management_modules_public_lighting_points.length > 0,
         )
-        .map((module) => module.remote_management_module_id),
+        .map((module) => module.remote_management_modules_public_lighting_point_id),
     );
 };
 
@@ -33,6 +33,8 @@ export const getAllSingleModuleIds = (lightingPoints: TemporaryPublicLightingPoi
   return lightingPoints
     .filter((point) => point.remote_management_modules.length === 1)
     .flatMap((point) =>
-      point.remote_management_modules.map((module) => module.remote_management_module_id),
+      point.remote_management_modules.map(
+        (module) => module.remote_management_modules_public_lighting_point_id,
+      ),
     );
 };

@@ -12,7 +12,7 @@
  *
  */
 
-import { CommunicationType } from '~/constants/map';
+import { CommunicationType, FeatureType, getLayerTypeName } from '~/constants/map';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
 import { MapFiltersProps } from '~/interfaces/map';
 
@@ -33,10 +33,10 @@ export interface LayerFilterMapping {
  * Usado para determinar quais filtros devem ser exibidos baseado nas layers ativas.
  */
 export const LAYER_FILTER_MAPPINGS: LayerFilterMapping[] = [
-  { layerKey: 'vw_public_lighting_points', filterComponent: 'point', displayName: 'Pontos IP' },
-  { layerKey: 'vw_alert_points', filterComponent: 'alert', displayName: 'Alertas' },
-  { layerKey: 'vw_anomaly_points', filterComponent: 'anomaly', displayName: 'Anormalidades' },
-  { layerKey: 'vw_occurrence_points', filterComponent: 'occurrence', displayName: 'Ocorrências' },
+  { layerKey: FeatureType.LIGHTING_POINT, filterComponent: 'point', displayName: 'Pontos IP' },
+  { layerKey: FeatureType.ALERT, filterComponent: 'alert', displayName: 'Alertas' },
+  { layerKey: FeatureType.ANOMALY, filterComponent: 'anomaly', displayName: 'Anormalidades' },
+  { layerKey: FeatureType.OCCURRENCE, filterComponent: 'occurrence', displayName: 'Ocorrências' },
 ];
 
 /**
@@ -129,7 +129,7 @@ export const buildCQLFilter = (layerKey: string, filters: MapFiltersProps): stri
   const conditions: string[] = [];
 
   switch (layerKey) {
-    case 'vw_public_lighting_points':
+    case FeatureType.LIGHTING_POINT:
       // Pontos de Iluminação
       if (filters.point_type && filters.point_type !== '0') {
         conditions.push(`point_type = '${filters.point_type}'`);
@@ -156,21 +156,21 @@ export const buildCQLFilter = (layerKey: string, filters: MapFiltersProps): stri
       }
       break;
 
-    case 'vw_anomaly_points':
+    case FeatureType.ANOMALY:
       // Anomalias
       if (filters.anomaly_type && filters.anomaly_type !== '0') {
         conditions.push(`abnormality = ${filters.anomaly_type}`);
       }
       break;
 
-    case 'vw_alert_points':
+    case FeatureType.ALERT:
       // Alertas
       if (filters.alert_type && filters.alert_type !== '0') {
         conditions.push(`status = ${filters.alert_type}`);
       }
       break;
 
-    case 'vw_occurrence_points':
+    case FeatureType.OCCURRENCE:
       // Ocorrências
       if (filters.occurrence_status && filters.occurrence_status !== '0') {
         conditions.push(`status = ${filters.occurrence_status}`);
@@ -204,8 +204,8 @@ export const buildCQLFilter = (layerKey: string, filters: MapFiltersProps): stri
 export const getDefaultLayers = (): GeoServerLayer[] => {
   return [
     {
-      key: 'vw_public_lighting_points',
-      typeName: 'cml_londrina:vw_public_lighting_points',
+      key: FeatureType.LIGHTING_POINT,
+      typeName: getLayerTypeName(FeatureType.LIGHTING_POINT),
       style: 'public_lighting_style',
       name: 'Pontos IP',
       clickable: true,
@@ -215,8 +215,8 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
       srid: 4326,
     },
     {
-      key: 'vw_alert_points',
-      typeName: 'cml_londrina:vw_alert_points',
+      key: FeatureType.ALERT,
+      typeName: getLayerTypeName(FeatureType.ALERT),
       style: 'alert_points',
       name: 'Alertas',
       clickable: true,
@@ -226,8 +226,8 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
       srid: 4326,
     },
     {
-      key: 'vw_occurrence_points',
-      typeName: 'cml_londrina:vw_occurrence_points',
+      key: FeatureType.OCCURRENCE,
+      typeName: getLayerTypeName(FeatureType.OCCURRENCE),
       style: 'occurrence_points',
       name: 'Ocorrências',
       clickable: true,
@@ -237,8 +237,8 @@ export const getDefaultLayers = (): GeoServerLayer[] => {
       srid: 4326,
     },
     {
-      key: 'vw_anomaly_points',
-      typeName: 'cml_londrina:vw_anomaly_points',
+      key: FeatureType.ANOMALY,
+      typeName: getLayerTypeName(FeatureType.ANOMALY),
       style: 'anomaly_points',
       name: 'Anormalidades',
       clickable: true,

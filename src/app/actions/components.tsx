@@ -117,11 +117,11 @@ export async function getBulkPointsComponents(
     success: true,
     statusCode: 200,
     data: [
-      { id: 1, name: 'Poste', status: 1 },
-      { id: 2, name: 'Lâmpada', status: 1 },
-      { id: 3, name: 'Braço', status: 1 },
-      { id: 4, name: 'Reator', status: 1 },
-      { id: 5, name: 'Luminária', status: 1 },
+      { id: 1, name: 'Arruela', status: 1 },
+      { id: 2, name: 'Braço', status: 1 },
+      { id: 3, name: 'Cabeçote', status: 1 },
+      { id: 4, name: 'Contator', status: 1 },
+      { id: 5, name: 'Dispositivo de proteção', status: 1 },
     ],
     message: 'Componentes carregados com sucesso',
   };

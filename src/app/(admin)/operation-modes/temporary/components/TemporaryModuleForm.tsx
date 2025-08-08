@@ -53,7 +53,7 @@ import {
   getSelectedModuleIdsFromMultipleModules,
 } from '../helpers/remote-management-selection-helpers';
 import TemporaryModePointSelector from '../helpers/temporary-mode-point-selector';
-import { LuminariesTable } from './LuminariesTable';
+import { LuminairesTable } from './luminaires-table';
 const TemporaryMap = dynamic(() => import('./TemporaryMap'), { ssr: false });
 
 interface TemporaryFormProps {
@@ -251,7 +251,7 @@ export default function TemporaryModuleForm({
                 control={form.control}
                 name="selected_module_ids"
                 render={({ field }) => (
-                  <LuminariesTable<TemporaryPublicLightingPoint>
+                  <LuminairesTable<TemporaryPublicLightingPoint>
                     data={multipleModules}
                     noDataMessage="Nenhum ponto selecionado"
                     readOnly={readOnly}
