@@ -48,7 +48,14 @@ export const MapCreationProvider = ({ children }: { children: ReactNode }) => {
 export const useMapCreation = () => {
   const context = useContext(MapCreationContext);
   if (!context) {
-    throw new Error('useMapCreation must be used within MapCreationProvider');
+    // throw new Error('useMapCreation must be used within MapCreationProvider');
+    return {
+      mode: MapMode.NORMAL,
+      setMode: () => {},
+      isCreatingPoint: false,
+      activatePointCreation: () => {},
+      cancelPointCreation: () => {},
+    };
   }
   return context;
 };
