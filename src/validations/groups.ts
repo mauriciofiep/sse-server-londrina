@@ -7,7 +7,7 @@ export const groupFormSchema = z.object({
   operating_mode: z.number({
     required_error: 'Modo de operação é obrigatório',
   }),
-  telemanagement_parameter: z.number({
+  telemanagement_parameter_id: z.number({
     required_error: 'Parâmetro de telegestão é obrigatório',
   }),
   public_lighting_points: z.array(z.number()).default([]),
