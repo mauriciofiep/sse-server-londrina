@@ -10,12 +10,12 @@ import {
   SelectValue,
 } from '~/components/ui';
 
+import { Control, Controller, FieldErrors, UseFormRegister } from 'react-hook-form';
 import type { z } from 'zod';
 import { GroupFormMode } from '~/interfaces/group';
-import { groupFormSchema } from '~/validations/groups';
 import { OperationMode } from '~/interfaces/operation-modes';
 import { Telemanagement } from '~/interfaces/telemanagement-params';
-import { UseFormRegister, FieldErrors, Control, Controller } from 'react-hook-form';
+import { groupFormSchema } from '~/validations/groups';
 
 type GroupFormData = z.infer<typeof groupFormSchema>;
 
@@ -134,7 +134,7 @@ export function GroupFormFields({
             Config. de Parâmetros*
           </Label>
           <Controller
-            name="telemanagement_parameter"
+            name="telemanagement_parameter_id"
             control={control}
             render={({ field }) => (
               <Select
@@ -147,7 +147,7 @@ export function GroupFormFields({
                 <SelectTrigger
                   id="telemanagement_parameter"
                   className="mt-2 w-full"
-                  aria-invalid={errors.telemanagement_parameter ? 'true' : 'false'}
+                  aria-invalid={errors.telemanagement_parameter_id ? 'true' : 'false'}
                 >
                   <SelectValue placeholder="Selecionar configuração" />
                 </SelectTrigger>
@@ -163,8 +163,8 @@ export function GroupFormFields({
               </Select>
             )}
           />
-          {errors.telemanagement_parameter && (
-            <small className="text-danger">{errors.telemanagement_parameter.message}</small>
+          {errors.telemanagement_parameter_id && (
+            <small className="text-danger">{errors.telemanagement_parameter_id.message}</small>
           )}
         </div>
         <div className="mt-1 flex items-center gap-2">

@@ -1,9 +1,9 @@
 import { z } from 'zod';
+import { groupFormSchema } from '~/validations/groups';
 import { DefaultFiltersProps } from './default-filters-props';
 import { OperationMode } from './operation-modes';
 import { DefaultPublicLightingPoint } from './public-lighting-point';
 import { Telemanagement } from './telemanagement-params';
-import { groupFormSchema } from '~/validations/groups';
 
 export enum GroupFormMode {
   LIST = 'list',

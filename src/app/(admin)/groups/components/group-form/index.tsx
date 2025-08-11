@@ -1,25 +1,25 @@
 'use client';
 
-import React, { useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { useCallback, useEffect } from 'react';
 
-import { useForm } from 'react-hook-form';
-import { ROUTES } from '~/configs/routes';
-import { useRouter } from 'next/navigation';
-import { Column } from '~/components/DataTable';
-import { LegendMap } from './components/legend';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { groupFormSchema } from '~/validations/groups';
-import { useGroupPoints } from './hooks/use-group-points';
-import { extractInitialPoints } from './group-form-helpers';
-import { FormActions } from './components/group-form-action';
-import { setFormErrorsFromApi } from '~/misc/set-form-errors';
-import { GroupPointsList } from './components/group-point-list';
-import { GroupFormFields } from './components/group-form-fields';
-import { useGroupList } from '../../contexts/group-list-context';
-import { useGroupDetail } from '../../contexts/group-detail-context';
-import { FormAndMapContainer } from './components/group-form-container';
+import { useRouter } from 'next/navigation';
+import { useForm } from 'react-hook-form';
+import { Column } from '~/components/DataTable';
+import { ROUTES } from '~/configs/routes';
 import { Group, GroupFormData, GroupFormMode, GroupListPoint } from '~/interfaces/group';
+import { setFormErrorsFromApi } from '~/misc/set-form-errors';
+import { groupFormSchema } from '~/validations/groups';
+import { useGroupDetail } from '../../contexts/group-detail-context';
+import { useGroupList } from '../../contexts/group-list-context';
+import { FormActions } from './components/group-form-action';
+import { FormAndMapContainer } from './components/group-form-container';
+import { GroupFormFields } from './components/group-form-fields';
+import { GroupPointsList } from './components/group-point-list';
+import { LegendMap } from './components/legend';
+import { extractInitialPoints } from './group-form-helpers';
+import { useGroupPoints } from './hooks/use-group-points';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
   ssr: false,
@@ -54,7 +54,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
       name: '',
       group_id: undefined,
       operating_mode: undefined,
-      telemanagement_parameter: undefined,
+      telemanagement_parameter_id: undefined,
       public_lighting_points: [],
       apply_telemanagement_parameters_for_subgroups: false,
       apply_operation_parameters_for_subgroups: false,
@@ -137,7 +137,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
           ? initialGroupProp.operating_mode.id
           : Number(initialGroupProp.operating_mode)
         : undefined,
-      telemanagement_parameter: initialGroupProp.telemanagement_parameter
+      telemanagement_parameter_id: initialGroupProp.telemanagement_parameter
         ? typeof initialGroupProp.telemanagement_parameter === 'object'
           ? initialGroupProp.telemanagement_parameter.id
           : Number(initialGroupProp.telemanagement_parameter)
