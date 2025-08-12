@@ -6,7 +6,7 @@ import { ContainerFilter } from '../../container-filter';
 
 export const AlertFilters = ({ filters, setFilters }: FilterComponentProps) => {
   const ALERT_STATUS_OPTIONS: DefaultSelectOptions[] = [
-    { label: 'Todos', value: '0' },
+    { label: 'Todos os alertas', value: '0' },
     ...ALERT_TYPE_OPTIONS,
   ];
 

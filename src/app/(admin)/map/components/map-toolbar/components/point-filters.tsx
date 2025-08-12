@@ -1,14 +1,28 @@
-import React from 'react';
+import { startTransition, useEffect, useState } from 'react';
 import {
   basePointTypeOptions,
   baseRegionOptions,
 } from '~/app/(admin)/public-lighting-points/helpers/select-options';
+import { getGroupsAction } from '~/app/actions/group';
+import { listAction as listLuminairesAction } from '~/app/actions/luminaires';
 import { SelectFilter } from '~/components/SelectFilter';
+import { COMMUNICATION_TYPE_BASE_OPTIONS } from '~/constants/map';
 import { DefaultSelectOptions } from '~/interfaces/default-select-options';
+import { Group } from '~/interfaces/group';
+import { Luminaire } from '~/interfaces/luminaires';
 import { FilterComponentProps } from '~/interfaces/map';
+import { buildSelectOptions } from '~/misc/build-select-options';
+import { fetchAllPaginated } from '~/misc/fetch-all-paginated';
 import { ContainerFilter } from '../../container-filter';
 
 export const PointFilters = ({ filters, setFilters }: FilterComponentProps) => {
+  const [luminaireModels, setLuminaireModels] = useState<DefaultSelectOptions[]>([
+    { label: 'Todos os modelos', value: '0' },
+  ]);
+  const [groups, setGroups] = useState<DefaultSelectOptions[]>([
+    { label: 'Todos os grupos', value: '0' },
+  ]);
+
   const POINT_TYPE_OPTIONS: DefaultSelectOptions[] = [
     { label: 'Todos os tipos', value: '0' },
     ...basePointTypeOptions,
@@ -20,27 +34,47 @@ export const PointFilters = ({ filters, setFilters }: FilterComponentProps) => {
   ];
 
   const POINT_COMMUNICATION_OPTIONS: DefaultSelectOptions[] = [
-    { label: 'Todos', value: '0' },
-    { label: 'Com Telegestão', value: 'WITH_RM' },
-    { label: 'Sem Telegestão', value: 'WITHOUT_RM' },
-    { label: 'Com Gateway', value: 'WITH_GW' },
+    { label: 'Todos os tipos', value: '0' },
+    ...COMMUNICATION_TYPE_BASE_OPTIONS,
   ];
 
-  // Recuperar do banco
-  const LUMINAIRE_MODEL_OPTIONS: DefaultSelectOptions[] = [
-    { label: 'Todos os modelos', value: '0' },
-    { label: 'Modelo 1', value: '1' },
-    { label: 'Modelo 2', value: '2' },
-    { label: 'Modelo 3', value: '3' },
-  ];
+  useEffect(() => {
+    startTransition(async () => {
+      try {
+        const [groupRes, luminaires] = await Promise.all([
+          fetchAllPaginated(getGroupsAction),
+          fetchAllPaginated(listLuminairesAction, {
+            initialParams: { status: 1 },
+          }),
+        ]);
 
-  // recuperar do banco
-  const GROUP_OPTIONS: DefaultSelectOptions[] = [
-    { label: 'Todos os grupos', value: '0' },
-    { label: 'Grupo 1', value: '1' },
-    { label: 'Grupo 2', value: '2' },
-    { label: 'Grupo 3', value: '3' },
-  ];
+        setGroups(
+          buildSelectOptions<Group>({
+            items: groupRes ?? [],
+            valueKey: 'id',
+            labelKey: 'name',
+            defaultValue: '0',
+            defaultLabel: 'Todos os grupos',
+            childrenKey: 'sub_groups',
+            showHierarchy: true,
+          }),
+        );
+        setLuminaireModels(
+          buildSelectOptions<Luminaire>({
+            items: luminaires ?? [],
+            valueKey: 'id',
+            labelKey: 'model',
+            defaultValue: '0',
+            defaultLabel: 'Todos os modelos',
+          }),
+        );
+      } catch (error) {
+        console.error(error);
+        return;
+      }
+    });
+  }, []);
+
   return (
     <ContainerFilter title="Filtros Ponto IP">
       <SelectFilter
@@ -85,7 +119,7 @@ export const PointFilters = ({ filters, setFilters }: FilterComponentProps) => {
         onChange={(val) => {
           setFilters((prev) => ({ ...prev, luminaire_model: val }));
         }}
-        options={LUMINAIRE_MODEL_OPTIONS}
+        options={luminaireModels}
         defaultValue="0"
         placeholder="Selecionar"
         responsive
@@ -97,7 +131,7 @@ export const PointFilters = ({ filters, setFilters }: FilterComponentProps) => {
         onChange={(val) => {
           setFilters((prev) => ({ ...prev, group: val }));
         }}
-        options={GROUP_OPTIONS}
+        options={groups}
         defaultValue="0"
         placeholder="Selecionar"
         responsive

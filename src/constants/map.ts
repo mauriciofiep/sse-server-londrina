@@ -56,7 +56,7 @@ export const COMMUNICATION_TYPE_LABELS = {
  * <Select options={COMMUNICATION_TYPE_OPTIONS} />
  * ```
  */
-export const COMMUNICATION_TYPE_OPTIONS = [
+export const COMMUNICATION_TYPE_BASE_OPTIONS = [
   {
     label: COMMUNICATION_TYPE_LABELS[CommunicationType.WITH_RM],
     value: CommunicationType.WITH_RM,
