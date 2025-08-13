@@ -1,9 +1,9 @@
 'use client';
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
-import L, { LatLngExpression } from 'leaflet';
+import { LatLngExpression } from 'leaflet';
+import GeoServerMap from '~/components/map/geoserver-map';
+import { FeatureType, getLayerTypeName } from '~/constants/map';
 import { calculateCenter } from '~/misc/map-utils';
-import FitBounds from '~/components/map/fit-bounds';
 
 type LightingPoint = {
   id: number;
@@ -11,19 +11,6 @@ type LightingPoint = {
   longitude: string;
   tag: number | string;
 };
-
-// Configuração do ícone
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: '/leaflet/images/street-lamp/street-lamp-2x.png',
-  iconUrl: '/leaflet/images/street-lamp/street-lamp.png',
-  shadowUrl: '/leaflet/images/street-lamp/street-lamp-shadow.png',
-
-  iconSize: [32, 32], // size of the icon
-  shadowSize: [32, 32], // size of the shadow
-  iconAnchor: [16, 32], // point of the icon which will correspond to marker's location
-  shadowAnchor: [5, 32], // the same for the shadow
-  popupAnchor: [-3, -76], // point from which the popup should open relative to the iconAnchor
-});
 
 const TemporaryMap = ({ lightingPoints }: { lightingPoints: LightingPoint[] }) => {
   if (!lightingPoints || lightingPoints.length === 0) {
@@ -43,29 +30,27 @@ const TemporaryMap = ({ lightingPoints }: { lightingPoints: LightingPoint[] }) =
     id: point.id,
   }));
 
+  const cqlFilter = lightingPoints.map((point) => `id=${point.id}`).join(' OR ');
+
+  const layerDefinitions = [
+    {
+      key: FeatureType.LIGHTING_POINT,
+      typeName: getLayerTypeName(FeatureType.LIGHTING_POINT),
+      style: 'public_lighting_style_tags',
+      name: 'Pontos IP Temporários',
+      clickable: false,
+      checked: true,
+      order: 1,
+      geometryField: 'geom',
+      srid: 4326,
+      cqlFilter,
+    },
+  ];
+
   // Posição inicial (será sobrescrita pelo fitBounds)
   const defaultPosition: LatLngExpression = calculateCenter(markers);
 
-  return (
-    <MapContainer
-      center={defaultPosition}
-      className="h-full w-full relative z-10"
-      style={{ minHeight: '400px' }}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-
-      <FitBounds markers={markers} />
-
-      {markers.map((marker) => (
-        <Marker key={marker.id || marker.popup} position={marker.position}>
-          <Popup>{marker.popup}</Popup>
-        </Marker>
-      ))}
-    </MapContainer>
-  );
+  return <GeoServerMap center={defaultPosition} zoom={18} layerDefinitions={layerDefinitions} />;
 };
 
 export default TemporaryMap;
