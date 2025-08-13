@@ -1,27 +1,30 @@
 // configs/menu-items.ts
 
 import {
+  Clock,
+  ClockAlert,
+  FileChartPie,
+  Group,
   Home,
+  Lightbulb,
+  LightbulbIcon,
+  Lock,
+  LucideAudioWaveform,
+  LucideProps,
+  LucideSignal,
   Map,
+  Network,
+  Server,
+  ServerCog,
+  Settings,
+  TriangleAlert,
+  Tv,
   UserPen,
   Users,
-  ServerCog,
-  Lightbulb,
-  LucideProps,
-  Settings,
-  Tv,
-  Lock,
-  Clock,
-  Server,
-  TriangleAlert,
-  Network,
   Zap,
-  LightbulbIcon,
-  Group,
-  ClockAlert,
 } from 'lucide-react';
-import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
+import { ROUTES } from './routes';
 
 export interface MenuItem {
   title: string;
@@ -147,5 +150,25 @@ export const items: MenuItem[] = [
     url: ROUTES.PENDING_PARAMETERS,
     icon: ClockAlert,
     permission: 'list_report_pending_update_modules',
+  },
+  {
+    title: 'Relatórios',
+    url: 'reports',
+    icon: FileChartPie,
+    permission: '',
+    subItems: [
+      {
+        title: 'Medições',
+        url: ROUTES.REPORTS_MEASUREMENTS,
+        icon: LucideAudioWaveform,
+        permission: 'list_measurements',
+      },
+      {
+        title: 'Quantitativo',
+        url: ROUTES.REPORTS_QUANTITATIVE,
+        icon: LucideSignal,
+        permission: 'list_temporary_operating_modes',
+      },
+    ],
   },
 ];
