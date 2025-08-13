@@ -6,7 +6,7 @@ import { ContainerFilter } from '../../container-filter';
 
 // Tipos de anomalias disponíveis
 const ANOMALY_TYPE_OPTIONS: DefaultSelectOptions[] = [
-  { label: 'Todos as', value: '0' },
+  { label: 'Todas as anormalidades', value: '0' },
   ...ANOMALY_TYPE_OPTIONS_BASE,
 ];
 

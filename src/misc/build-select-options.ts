@@ -62,6 +62,10 @@ interface BuildSelectOptionsParams<T> {
   childrenKey?: keyof T;
   includeDefaultOption?: boolean;
   _isRecursiveCall?: boolean;
+  showHierarchy?: boolean;
+  hierarchyPrefix?: string;
+  hierarchyChar?: string;
+  _currentDepth?: number;
 }
 export const buildSelectOptions = <T>({
   items = [],
@@ -72,6 +76,10 @@ export const buildSelectOptions = <T>({
   childrenKey,
   includeDefaultOption = true,
   _isRecursiveCall = false,
+  showHierarchy = false,
+  hierarchyPrefix = '\u00A0\u00A0\u00A0',
+  hierarchyChar = '└─ ',
+  _currentDepth = 0,
 }: BuildSelectOptionsParams<T>): { value: string; label: string }[] => {
   const options: { value: string; label: string }[] = [];
 
@@ -80,9 +88,16 @@ export const buildSelectOptions = <T>({
   }
 
   items.map((item) => {
+    let label = String(item[labelKey]);
+
+    if (showHierarchy && _currentDepth > 0) {
+      const indent = hierarchyPrefix.repeat(_currentDepth);
+      label = `${indent}${hierarchyChar}${label}`;
+    }
+
     options.push({
       value: String(item[valueKey]),
-      label: String(item[labelKey]),
+      label: label,
     });
 
     if (childrenKey && item[childrenKey] && Array.isArray(item[childrenKey])) {
@@ -98,6 +113,10 @@ export const buildSelectOptions = <T>({
           defaultLabel,
           includeDefaultOption: false,
           _isRecursiveCall: true,
+          showHierarchy,
+          hierarchyPrefix,
+          hierarchyChar,
+          _currentDepth: _currentDepth + 1,
         });
         options.push(...subOptions);
       }
