@@ -192,25 +192,23 @@ export default function GatewayPage() {
           </div>
 
           {/* Filtro Endereço */}
-          <div className="flex-1">
-            <SelectFilter
-              label="Vinculado a Ponto IP"
-              value={String(filters?.linked ?? '')}
-              onChange={(val) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  linked: val,
-                  page: 1,
-                }));
-              }}
-              options={[
-                { value: '99', label: 'Todos' },
-                { value: '1', label: 'Sim' },
-                { value: '0', label: 'Não' },
-              ]}
-              defaultValue="99"
-            />
-          </div>
+          <SelectFilter
+            label="Vinculado a Ponto IP"
+            value={String(filters?.linked ?? '')}
+            onChange={(val) => {
+              setFilters((prev) => ({
+                ...prev,
+                linked: val,
+                page: 1,
+              }));
+            }}
+            options={[
+              { value: '99', label: 'Todos' },
+              { value: '1', label: 'Sim' },
+              { value: '0', label: 'Não' },
+            ]}
+            defaultValue="99"
+          />
 
           {/* Filtro de Status */}
           <SelectFilter
