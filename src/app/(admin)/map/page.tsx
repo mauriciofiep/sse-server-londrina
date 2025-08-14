@@ -1,15 +1,18 @@
 'use client';
 import dynamic from 'next/dynamic';
 import PageLayout from '~/components/layout/PageLayout';
-// import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/helpers/temporary-mode-point-selector';
 
-import { ROUTES } from '~/configs/routes';
-// import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { showAction as listParameters } from '~/app/actions/parameters';
 import { config } from '~/configs/config';
+import { ROUTES } from '~/configs/routes';
+import { useProfile } from '~/contexts/ProfileContext';
 import { MapCreationProvider } from '~/contexts/map-creation-context';
+import { PlatformParameters } from '~/interfaces/parameters';
+import sessionStorageHelper from '~/misc/session-storage-helper';
 import MapToolbar from './components/map-toolbar';
 import { ModalActions } from './components/modal-actions';
+import { hasRequiredPermissionMap, filterLayersByPermissions } from './helpers/helpers';
 import { useMapPoints } from './hooks/use-map-points';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
@@ -17,9 +20,33 @@ const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { s
 export default function Map() {
   const initialCenter = config.geoserver.initialCenter;
   const cursorStyle = 'cursor-copy';
+  const profile = useProfile();
+  const permissions = [
+    'view_ip_point',
+    'create_ip_point',
+    'view_occurrences',
+    'view_alert',
+    'view_abnormalities',
+  ];
 
   const [showTags, setShowTags] = useState<boolean>(false);
   const [newPoint, setNewPoint] = useState<boolean>(false);
+  const [parameters, setParameters] = useState<PlatformParameters | null>(null);
+
+  const getParameters = async () => {
+    try {
+      const response = await listParameters();
+      if (!response.success || !response.data) {
+        throw new Error('teste');
+      }
+      const data = response.data[0];
+      sessionStorageHelper.set('parameters-platform', data);
+
+      setParameters(data);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const {
     handlePointClick,
@@ -45,6 +72,37 @@ export default function Map() {
     }
   }, [newPoint]);
 
+  useEffect(() => {
+    getParameters();
+  }, []);
+
+  // Filtra layers baseado nas permissões usando o helper reutilizável
+  const authorizedLayer = filterLayersByPermissions(
+    layerDefinitions,
+    profile,
+    permissions,
+    parameters,
+  );
+
+  if (
+    !hasRequiredPermissionMap({
+      profile,
+      permissions,
+      requiredPermissions: permissions,
+    })
+  ) {
+    return (
+      <div className="flex-1 flex flex-col overflow-hidden mx-4">
+        <div className="flex-1 overflow-hidden">
+          <div className="flex flex-col items-center justify-center h-full">
+            <h1 className="text-4xl font-semibold text-gray-800">Não Autorizado</h1>
+            <p className="text-gray-600">Você não tem permissão para acessar esta página.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <MapCreationProvider>
       <PageLayout routeKey={ROUTES.MAP} title="">
@@ -56,13 +114,15 @@ export default function Map() {
           submitFilters={setAppliedFilters}
           tags={{ showTags, setShowTags }}
           setNewPoint={setNewPoint}
+          parameters={parameters}
+          permissions={permissions}
         />
 
         <GeoServerMap
           id="geo-server-map"
           center={initialCenter}
           zoom={13}
-          layerDefinitions={layerDefinitions}
+          layerDefinitions={authorizedLayer}
           enableDrawing={true}
           readOnly={false}
           onPointClick={handlePointClick}

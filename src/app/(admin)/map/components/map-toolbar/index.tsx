@@ -1,13 +1,17 @@
 'use client';
 import { ChevronDown, ChevronUp, Plus, PointerOff } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { showAction as listParameters } from '~/app/actions/parameters';
+import { useState } from 'react';
+import { Authorize } from '~/components/Authorize';
 import { Button, Checkbox, Label } from '~/components/ui';
 import { useMapCreation } from '~/contexts/map-creation-context';
+import { useProfile } from '~/contexts/ProfileContext';
 import { MapFiltersProps, MapToolbarProps } from '~/interfaces/map';
-import { PlatformParameters } from '~/interfaces/parameters';
-import sessionStorageHelper from '~/misc/session-storage-helper';
-import { isLayerActive, showFilter } from '../../helpers/helpers';
+import {
+  hasRequiredPermissionMap,
+  filterLayersByPermissions,
+  isLayerActive,
+  showFilter,
+} from '../../helpers/helpers';
 import { AlertFilters } from './components/alert-filters';
 import { AnomaliesFilters } from './components/anomalies-filters';
 import { OccurrenceFilters } from './components/occurrence-filters';
@@ -20,24 +24,24 @@ const MapToolbar = ({
   submitFilters,
   tags,
   setNewPoint,
+  permissions,
+  parameters,
 }: MapToolbarProps) => {
+  const profile = useProfile();
+
+  // Função helper local que usa o hasRequiredPermissionMap
+  const hasRequiredPermission = (requiredPerms: string[]) => {
+    return hasRequiredPermissionMap({
+      profile,
+      permissions,
+      requiredPermissions: requiredPerms,
+    });
+  };
+
   const { activatePointCreation, cancelPointCreation, isCreatingPoint } = useMapCreation();
 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [filters, setFilters] = useState<MapFiltersProps>({});
-  const [parameters, setParameters] = useState<PlatformParameters | null>(null);
-
-  const getParameters = useCallback(async () => {
-    try {
-      const response = await listParameters();
-      if (response.success && response.data) {
-        sessionStorageHelper.set('parameters-platform', response.data[0]);
-        setParameters(response.data[0]);
-      }
-    } catch (error) {
-      console.error('Erro ao buscar parâmetros:', error);
-    }
-  }, []);
 
   const handleSubmiteFilters = () => {
     submitFilters(filters);
@@ -80,10 +84,10 @@ const MapToolbar = ({
     setNewPoint(false);
   };
 
-  useEffect(() => {
-    getParameters();
-  }, [getParameters]);
-
+  // Verificar se o usuário tem pelo menos uma das permissões do mapa
+  if (!hasRequiredPermission(permissions)) {
+    return;
+  }
   return (
     <div className="relative w-full z-[48]">
       {/* Barra superior verde com controles de layer */}
@@ -94,60 +98,53 @@ const MapToolbar = ({
             <span className="text-sm font-medium shrink-0">Mostrar:</span>
 
             <div className="flex flex-wrap gap-2 sm:gap-3">
-              {allLayers
-                .filter((layer) => {
-                  if (layer.key === 'vw_alert_points' && !parameters?.manage_alerts) {
-                    return false;
-                  }
-
-                  if (layer.key === 'vw_anomaly_points' && !parameters?.manage_anomalies) {
-                    return false;
-                  }
-
-                  return true;
-                })
+              {filterLayersByPermissions(allLayers, profile, permissions, parameters)
                 .sort((a, b) => a.order - b.order)
                 .map((layer) => (
                   <div key={layer.key}>
                     {renderCheckbox({ layer: layer.key, label: layer.name })}
                   </div>
                 ))}
-              <div key="key-tag">
-                <Label className="flex items-center gap-2">
-                  <Checkbox
-                    checked={tags.showTags}
-                    onCheckedChange={tags.setShowTags}
-                    className="bg-white border-gray-300 hover:bg-gray-50 data-[state=checked]:text-green-600 data-[state=checked]:bg-white data-[state=checked]:border-green-800"
-                  />
-                  <span className="text-sm">Etiqueta</span>
-                </Label>
-              </div>
+              <Authorize permission="view_ip_point">
+                <div key="key-tag">
+                  <Label className="flex items-center gap-2">
+                    <Checkbox
+                      checked={tags.showTags}
+                      onCheckedChange={tags.setShowTags}
+                      className="bg-white border-gray-300 hover:bg-gray-50 data-[state=checked]:text-green-600 data-[state=checked]:bg-white data-[state=checked]:border-green-800"
+                    />
+                    <span className="text-sm">Etiqueta</span>
+                  </Label>
+                </div>
+              </Authorize>
             </div>
           </div>
 
           {/* Botão Novo Ponto IP */}
           <div className="flex justify-center sm:ml-auto sm:justify-end gap-3">
-            <Button
-              variant="outline"
-              size="sm"
-              className="bg-white text-green-600 hover:bg-green-50 border-white"
-              onClick={handleNewPointClick}
-              disabled={isCreatingPoint}
-            >
-              <Plus className="h-4 w-4 mr-1" />
-              {isCreatingPoint ? 'Criando Ponto...' : 'Novo Ponto IP'}
-            </Button>
-            {isCreatingPoint && (
+            <Authorize permission="create_ip_point">
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleCancelCreation}
                 className="bg-white text-green-600 hover:bg-green-50 border-white"
+                onClick={handleNewPointClick}
+                disabled={isCreatingPoint}
               >
-                <PointerOff className="h-4 w-4 mr-1" />
-                Cancelar
+                <Plus className="h-4 w-4 mr-1" />
+                {isCreatingPoint ? 'Criando Ponto...' : 'Novo Ponto IP'}
               </Button>
-            )}
+              {isCreatingPoint && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCancelCreation}
+                  className="bg-white text-green-600 hover:bg-green-50 border-white"
+                >
+                  <PointerOff className="h-4 w-4 mr-1" />
+                  Cancelar
+                </Button>
+              )}
+            </Authorize>
           </div>
         </div>
       </div>
@@ -182,21 +179,23 @@ const MapToolbar = ({
         <div className="p-4 bg-gray-50">
           <div className="grid grid-cols-1 gap-4">
             {/* Renderizar apenas filtros das layers ativas */}
-            {showFilter('point', activeLayers) && (
+            {hasRequiredPermission(['view_ip_point']) && showFilter('point', activeLayers) && (
               <PointFilters filters={filters} setFilters={setFilters} />
             )}
 
-            {showFilter('alert', activeLayers) && (
+            {hasRequiredPermission(['view_alert']) && showFilter('alert', activeLayers) && (
               <AlertFilters filters={filters} setFilters={setFilters} />
             )}
 
-            {showFilter('anomaly', activeLayers) && (
-              <AnomaliesFilters filters={filters} setFilters={setFilters} />
-            )}
+            {hasRequiredPermission(['view_abnormalities']) &&
+              showFilter('anomaly', activeLayers) && (
+                <AnomaliesFilters filters={filters} setFilters={setFilters} />
+              )}
 
-            {showFilter('occurrence', activeLayers) && (
-              <OccurrenceFilters filters={filters} setFilters={setFilters} />
-            )}
+            {hasRequiredPermission(['view_occurrences']) &&
+              showFilter('occurrence', activeLayers) && (
+                <OccurrenceFilters filters={filters} setFilters={setFilters} />
+              )}
           </div>
 
           {/* Botão Filtrar */}
