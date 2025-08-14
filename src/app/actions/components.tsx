@@ -110,7 +110,7 @@ export async function listComponentsByType(
 export async function getBulkPointsComponents(
   pointIds: number[],
 ): Promise<DefaultResponse<ComponentType[]>> {
-
+  console.log('editar pontos em massa', pointIds);
   // Simulate API call - remove when real endpoint is available
   const mockResponse: DefaultResponse<ComponentType[]> = {
     success: true,

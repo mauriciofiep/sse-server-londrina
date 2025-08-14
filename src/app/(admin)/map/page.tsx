@@ -12,7 +12,7 @@ import { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
 import MapToolbar from './components/map-toolbar';
 import { ModalActions } from './components/modal-actions';
-import { hasRequiredPermissionMap, filterLayersByPermissions } from './helpers/helpers';
+import { filterLayersByPermissions, hasRequiredPermissionMap } from './helpers/helpers';
 import { useMapPoints } from './hooks/use-map-points';
 
 const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
@@ -135,6 +135,7 @@ export default function Map() {
           show={showModalActions}
           setShow={setShowModalActions}
           selectedPoints={pointsSelection}
+          parameters={parameters}
         />
       </PageLayout>
     </MapCreationProvider>
