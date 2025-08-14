@@ -1,27 +1,27 @@
 // configs/menu-items.ts
 
 import {
+  Clock,
+  ClockAlert,
+  Group,
   Home,
+  Lightbulb,
+  LightbulbIcon,
+  Lock,
+  LucideProps,
   Map,
+  Network,
+  Server,
+  ServerCog,
+  Settings,
+  TriangleAlert,
+  Tv,
   UserPen,
   Users,
-  ServerCog,
-  Lightbulb,
-  LucideProps,
-  Settings,
-  Tv,
-  Lock,
-  Clock,
-  Server,
-  TriangleAlert,
-  Network,
   Zap,
-  LightbulbIcon,
-  Group,
-  ClockAlert,
 } from 'lucide-react';
-import { ROUTES } from './routes';
 import { ForwardRefExoticComponent, RefAttributes } from 'react';
+import { ROUTES } from './routes';
 
 export interface MenuItem {
   title: string;
@@ -140,12 +140,12 @@ export const items: MenuItem[] = [
     title: 'Pontos IP',
     url: ROUTES.PUBLIC_LIGHTING_POINTS,
     icon: LightbulbIcon,
-    permission: 'list_ip_point',
+    permission: 'view_ip_point',
   },
   {
     title: 'Pendências',
     url: ROUTES.PENDING_PARAMETERS,
     icon: ClockAlert,
-    permission: 'list_report_pending_update_modules',
+    permission: 'list_pending_parameters',
   },
 ];

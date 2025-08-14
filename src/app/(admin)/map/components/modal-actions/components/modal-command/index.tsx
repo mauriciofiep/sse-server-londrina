@@ -16,7 +16,6 @@ export const ModalCommand = ({
   setShow: (data: boolean) => void;
   pointIds: number[];
 }) => {
-  console.log('ids', pointIds);
   const [isPending, startTransition] = useTransition();
 
   const [points, setPoints] = useState<TemporaryPublicLightingPoint[]>([]);
@@ -38,7 +37,7 @@ export const ModalCommand = ({
           setPoints(response.data as TemporaryPublicLightingPoint[]);
           setMultipleModules(multiples);
         } else {
-          console.log('deu erro nessa bagaça', response);
+          console.error(response);
         }
       } catch (error) {
         console.error(error);

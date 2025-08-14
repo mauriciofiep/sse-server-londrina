@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from 'react'
 import PageLayout from '~/components/layout/PageLayout';
 
 import { deletePendingParameters, listPendingParameters } from '~/app/actions/pending-parameters';
+import { Authorize } from '~/components/Authorize';
 import { BadgeCase } from '~/components/badge';
 import { Column, DataTable } from '~/components/DataTable';
 import { CardFilters } from '~/components/layout/card-filters';
@@ -339,9 +340,11 @@ export default function ParameterPendingsPage() {
           </div>
         )}
         <div className="pt-5 mt-5">
-          <Button type="button" onClick={handleDelete} disabled={isSelectionEmpty || isPending}>
-            Excluir pendência de atualização dos parâmetros
-          </Button>
+          <Authorize permission={'delete_pending_parameters'}>
+            <Button type="button" onClick={handleDelete} disabled={isSelectionEmpty || isPending}>
+              Excluir pendência de atualização dos parâmetros
+            </Button>
+          </Authorize>
         </div>
       </Card>
     </PageLayout>
