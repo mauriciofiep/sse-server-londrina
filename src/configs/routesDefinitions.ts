@@ -394,4 +394,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'list_report_pending_update_modules',
     protected: true,
   },
+  [ROUTES.REPORTS_MEASUREMENTS]: {
+    path: ROUTES.REPORTS_MEASUREMENTS,
+    label: 'Relatórios de Medições de tensão e corrente',
+    parent: ROUTES.HOME,
+    permission: 'list_measurements',
+    protected: true,
+  },
+  [ROUTES.REPORTS_QUANTITATIVE]: {
+    path: ROUTES.REPORTS_QUANTITATIVE,
+    label: 'Relatórios Quantitativos',
+    parent: ROUTES.HOME,
+    permission: '',
+    protected: true,
+  },
 };

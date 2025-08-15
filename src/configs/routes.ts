@@ -34,6 +34,8 @@ export type StaticRoutes = {
   GROUPS: string;
   GROUPS_NEW: string;
   PENDING_PARAMETERS: string;
+  REPORTS_MEASUREMENTS: string;
+  REPORTS_QUANTITATIVE: string;
 };
 
 export type DynamicRoutes = {
@@ -102,6 +104,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   GROUPS: '/groups',
   GROUPS_NEW: '/groups/new',
   PENDING_PARAMETERS: '/pending-parameters',
+  REPORTS_MEASUREMENTS: '/reports/measurements',
+  REPORTS_QUANTITATIVE: '/reports/quantitative',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
