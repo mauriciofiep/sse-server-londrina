@@ -22,3 +22,14 @@ export interface MeasurementsFiltersProps extends DefaultFiltersProps {
   minValue?: string;
   maxValue?: string;
 }
+
+export interface QuantitativeReportItem {
+  name: string;
+  quantity: number;
+}
+
+export interface QuantitativeReport {
+  title: string;
+  items: QuantitativeReportItem[];
+  total: number;
+}
