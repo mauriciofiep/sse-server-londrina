@@ -3,12 +3,15 @@
 import {
   Clock,
   ClockAlert,
+  FileChartPie,
   Group,
   Home,
   Lightbulb,
   LightbulbIcon,
   Lock,
+  LucideAudioWaveform,
   LucideProps,
+  LucideSignal,
   Map,
   Network,
   Server,
@@ -147,5 +150,25 @@ export const items: MenuItem[] = [
     url: ROUTES.PENDING_PARAMETERS,
     icon: ClockAlert,
     permission: 'list_pending_parameters',
+  },
+  {
+    title: 'Relatórios',
+    url: 'reports',
+    icon: FileChartPie,
+    permission: '',
+    subItems: [
+      {
+        title: 'Medições',
+        url: ROUTES.REPORTS_MEASUREMENTS,
+        icon: LucideAudioWaveform,
+        permission: 'list_measurements',
+      },
+      {
+        title: 'Quantitativo',
+        url: ROUTES.REPORTS_QUANTITATIVE,
+        icon: LucideSignal,
+        permission: 'list_temporary_operating_modes',
+      },
+    ],
   },
 ];
