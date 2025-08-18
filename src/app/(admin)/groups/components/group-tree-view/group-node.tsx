@@ -2,11 +2,11 @@
 
 import React, { useCallback } from 'react';
 
-import { cn } from '~/lib/utils';
+import { Edit3, FolderPlus, FolderSearch, Trash2 } from 'lucide-react';
+import { AccordionContent, AccordionItem, AccordionTrigger } from '~/components/ui/accordion';
 import { Group } from '~/interfaces/group';
-import { SpanButton } from '~/components/ui/spanButton';
-import { Edit3, Trash2, FolderPlus, FolderSearch } from 'lucide-react';
-import { AccordionItem, AccordionTrigger, AccordionContent } from '~/components/ui/accordion';
+import { cn } from '~/lib/utils';
+import { ActionGroupButton } from '../action-group-button';
 
 interface GroupNodeProps {
   group: Group;
@@ -94,46 +94,33 @@ export const GroupNode: React.FC<GroupNodeProps> = ({
             </span>
           </div>
           <div className="flex items-center space-x-1 flex-shrink-0">
-            <SpanButton
-              variant="ghost"
-              size="icon"
-              title="Adicionar Subgrupo"
+            <ActionGroupButton
+              permission="create_group"
+              label="Adicionar Subgrupo"
+              icon={<FolderPlus size={16} />}
               onClick={handleAddChild}
-              className="h-7 w-7 hover:bg-transparent"
-              aria-label="Adicionar Subgrupo"
-            >
-              <FolderPlus size={16} />
-            </SpanButton>
-            <SpanButton
-              variant="ghost"
-              size="icon"
-              title="Visualizar Grupo"
+            />
+
+            <ActionGroupButton
+              permission="view_group"
+              label="Visualizar Grupo"
+              icon={<FolderSearch size={16} />}
               onClick={handleView}
-              className="h-7 w-7 hover:bg-transparent"
-              aria-label="Visualizar Grupo"
-            >
-              <FolderSearch size={16} />
-            </SpanButton>
-            <SpanButton
-              variant="ghost"
-              size="icon"
-              title="Editar Grupo"
+            />
+
+            <ActionGroupButton
+              permission="edit_group"
+              label="Editar Grupo"
+              icon={<Edit3 size={16} />}
               onClick={handleEdit}
-              className="h-7 w-7 hover:bg-transparent"
-              aria-label="Editar Grupo"
-            >
-              <Edit3 size={16} />
-            </SpanButton>
-            <SpanButton
-              variant="ghost"
-              size="icon"
-              title="Excluir Grupo"
+            />
+
+            <ActionGroupButton
+              permission="delete_group"
+              label="Excluir Grupo"
+              icon={<Trash2 size={16} />}
               onClick={handleDelete}
-              className="h-7 w-7 hover:bg-transparent"
-              aria-label="Excluir Grupo"
-            >
-              <Trash2 size={16} />
-            </SpanButton>
+            />
           </div>
         </div>
       </AccordionTrigger>

@@ -1,4 +1,5 @@
 import { GeoServerLayer } from './geoserver-map';
+import { PlatformParameters } from './parameters';
 
 export interface MapPoint {
   id: number | string;
@@ -46,6 +47,8 @@ export interface MapToolbarProps {
     showTags: boolean;
     setShowTags: (show: boolean) => void;
   };
+  permissions: string[];
+  parameters?: PlatformParameters | null;
 }
 
 export interface FilterComponentProps<T = MapFiltersProps> {

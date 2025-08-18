@@ -12,7 +12,7 @@ import { listLightingPointAction } from '~/app/actions/public-lighting-points';
 import { Column, DataTable } from '~/components/DataTable';
 import { Pagination } from '~/components/Pagination';
 import { SelectFilter } from '~/components/SelectFilter';
-import { LinkAction, LinkButton } from '~/components/actions';
+import { ActionButton, LinkAction, LinkButton } from '~/components/actions';
 import { BadgeCase } from '~/components/badge';
 import { CardFilters } from '~/components/layout/card-filters';
 import { Card, Input } from '~/components/ui';
@@ -115,26 +115,35 @@ export default function PublicPointPage() {
                 icon={<Pencil className="cursor-pointer" />}
               />
 
-              <button
-                className="inline-flex items-center text-gray-600 hover:text-gray-800"
+              <ActionButton
+                permission="view_ip_point"
+                icon={<MapIcon />}
+                variant="actionLink"
                 onClick={() => {
                   setSelectedPoint(item);
                   setShowMap(true);
                 }}
-              >
-                <MapIcon className="cursor-pointer w-5 h-5" />
-              </button>
-
-              <LinkAction
-                href={'#'}
-                permission="edit_management_module"
-                icon={<TbCloudSearch className="cursor-pointer w-6 h-6" />}
+                className="p-0"
               />
 
-              <LinkAction
-                href={'#'}
-                permission="edit_management_module"
-                icon={<Zap className="cursor-pointer" />}
+              <ActionButton
+                permission="view_received_data_ip_point"
+                icon={<TbCloudSearch />}
+                variant="actionLink"
+                onClick={() => {
+                  console.log('visualizar dados recebidos');
+                }}
+                className="p-0"
+              />
+
+              <ActionButton
+                permission="view_energy_consumption"
+                icon={<Zap />}
+                variant="actionLink"
+                onClick={() => {
+                  console.log('visualizar dados recebidos');
+                }}
+                className="p-0"
               />
             </div>
           </div>

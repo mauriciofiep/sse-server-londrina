@@ -143,13 +143,13 @@ export const items: MenuItem[] = [
     title: 'Pontos IP',
     url: ROUTES.PUBLIC_LIGHTING_POINTS,
     icon: LightbulbIcon,
-    permission: 'list_ip_point',
+    permission: 'view_ip_point',
   },
   {
     title: 'Pendências',
     url: ROUTES.PENDING_PARAMETERS,
     icon: ClockAlert,
-    permission: 'list_report_pending_update_modules',
+    permission: 'list_pending_parameters',
   },
   {
     title: 'Relatórios',

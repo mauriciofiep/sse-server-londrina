@@ -15,6 +15,9 @@
 import { CommunicationType, FeatureType, getLayerTypeName } from '~/constants/map';
 import { GeoServerLayer } from '~/interfaces/geoserver-map';
 import { MapFiltersProps } from '~/interfaces/map';
+import { Profile } from '~/interfaces/profiles';
+import { PlatformParameters } from '~/interfaces/parameters';
+import { hasPermission } from '~/misc/permissions';
 
 /**
  * Interface que define o mapeamento entre layers do GeoServer e seus componentes de filtro
@@ -272,4 +275,80 @@ export const detectFeatureType = (featureId: string): string => {
 
   const [layerName] = featureId.split('.fid--');
   return layerName;
+};
+
+/**
+ * Verifica se o usuário tem pelo menos uma das permissões requeridas
+ * @param params Objeto com profile, permissions e requiredPermissions
+ * @returns true se tem pelo menos uma permissão, false caso contrário
+ */
+export const hasRequiredPermissionMap = ({
+  profile,
+  permissions,
+  requiredPermissions,
+}: {
+  profile: Profile | null;
+  permissions: string[];
+  requiredPermissions: string[];
+}) => {
+  if (!profile || !requiredPermissions || requiredPermissions.length === 0) return false;
+  return requiredPermissions.some(
+    (perm) => permissions.includes(perm) && hasPermission(profile, perm),
+  );
+};
+
+/**
+ * Filtra layers baseado nas permissões do usuário e parâmetros da plataforma
+ * @param layers - Array de layers para filtrar
+ * @param profile - Perfil do usuário
+ * @param permissions - Permissões disponíveis no contexto
+ * @param parameters - Parâmetros da plataforma
+ * @returns Array de layers que o usuário tem permissão para ver
+ */
+export const filterLayersByPermissions = <T extends { key: string }>(
+  layers: T[],
+  profile: Profile | null,
+  permissions: string[],
+  parameters: PlatformParameters | null | undefined,
+): T[] => {
+  return layers.filter((layer) => {
+    switch (layer.key) {
+      case FeatureType.ALERT:
+        return (
+          parameters?.manage_alerts &&
+          hasRequiredPermissionMap({
+            profile,
+            permissions,
+            requiredPermissions: ['view_alert'],
+          })
+        );
+
+      case FeatureType.ANOMALY:
+        return (
+          parameters?.manage_anomalies &&
+          hasRequiredPermissionMap({
+            profile,
+            permissions,
+            requiredPermissions: ['view_abnormalities'],
+          })
+        );
+
+      case FeatureType.LIGHTING_POINT:
+        return hasRequiredPermissionMap({
+          profile,
+          permissions,
+          requiredPermissions: ['view_ip_point'],
+        });
+
+      case FeatureType.OCCURRENCE:
+        return hasRequiredPermissionMap({
+          profile,
+          permissions,
+          requiredPermissions: ['view_occurrences'],
+        });
+
+      default:
+        return false; // Por segurança, oculta layers desconhecidas
+    }
+  });
 };
