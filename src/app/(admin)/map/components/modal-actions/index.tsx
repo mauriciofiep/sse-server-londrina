@@ -2,15 +2,16 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/helpers/temporary-mode-point-selector';
 import { PublicLightingPointProvider } from '~/app/(admin)/public-lighting-points/contexts/public-lighting-point-context';
+import { ActionButton } from '~/components/actions';
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
 import { FeatureType } from '~/constants/map';
 import { isCommandPoint } from '~/constants/point';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { useProfile } from '~/contexts/ProfileContext';
 import type { PlatformParameters } from '~/interfaces/parameters';
-import sessionStorageHelper from '~/misc/session-storage-helper';
-import { detectFeatureType } from '../../helpers/helpers';
+import { detectFeatureType, hasRequiredPermissionMap } from '../../helpers/helpers';
 import { ModalAlert } from './components/modal-alert';
 import { ModalClonedPoint } from './components/modal-cloned';
 import { ModalCommand } from './components/modal-command';
@@ -22,14 +23,25 @@ export const ModalActions = ({
   show,
   setShow,
   selectedPoints,
+  parameters,
 }: {
   show: boolean;
   selectedPoints: GeoJSON.Feature[] | null;
+  parameters: PlatformParameters | null;
   setShow: (data: boolean) => void;
 }) => {
+  const commandPermissions = [
+    'send_command_turn_on_off',
+    'send_command_dim',
+    'send_command_status',
+    'send_command_reset',
+    'send_command_firmware_update',
+  ];
+
+  const profile = useProfile();
   const router = useRouter();
   const { showError } = useMessageDialog();
-  const parameters = sessionStorageHelper.get('parameters-platform') as PlatformParameters | null;
+
   const isMultiplePoints = selectedPoints ? selectedPoints?.length > 1 : false;
 
   const [showModalPoint, setShowModalPoint] = useState<boolean>(false);
@@ -84,33 +96,63 @@ export const ModalActions = ({
     }
   };
 
+  const hasRequiredPermission = (requiredPerms: string[]) => {
+    return hasRequiredPermissionMap({
+      profile,
+      permissions: commandPermissions,
+      requiredPermissions: requiredPerms,
+    });
+  };
+
+  const CommandButton = () => {
+    const hasPermission = hasRequiredPermission(commandPermissions);
+
+    if (!hasPermission) return;
+    return (
+      <Button type="button" variant="default" onClick={() => setShowModalCommand(true)}>
+        Comandos
+      </Button>
+    );
+  };
   return (
     <Modal open={show} onClose={() => setShow(false)} title={`Operações do ponto`} size="sm">
       <div className="flex flex-col gap-2">
         {isMultiplePoints ? (
           <>
-            <Button type="button" variant="default" onClick={handlEditComponent}>
-              Editar componentes
-            </Button>
-            <Button type="button" variant="default" onClick={() => setShowModalCommand(true)}>
-              Comandos
-            </Button>
-            <Button type="button" variant="default" onClick={handleTemporaryModeCreate}>
-              Modo de operação temporária
-            </Button>
+            <ActionButton
+              label="Editar componentes"
+              variant="default"
+              permission="bulk_edit_ip_point"
+              onClick={handlEditComponent}
+            />
+
+            <CommandButton />
+
+            <ActionButton
+              label="Modo de operação temporária"
+              variant="default"
+              permission="create_temporary_operating_modes"
+              onClick={handleTemporaryModeCreate}
+            />
           </>
         ) : (
           <>
-            <Button type="button" variant="default" onClick={handleShowModal}>
-              Ver/Editar Informações do ponto IP
-            </Button>
-            <Button type="button" variant="default" onClick={() => setShowModalCommand(true)}>
-              Comandos
-            </Button>
+            <ActionButton
+              label="Ver/Editar Informações do ponto IP"
+              variant="default"
+              permission="view_ip_point"
+              onClick={handleShowModal}
+            />
+
+            <CommandButton />
+
             {selectedPoint && isCommandPoint(selectedPoint.point_type) && (
-              <Button type="button" variant="default" onClick={() => setShowModalClonedPoint(true)}>
-                Clonar
-              </Button>
+              <ActionButton
+                label="Clonas"
+                variant="default"
+                permission="clone_ip_point"
+                onClick={() => setShowModalClonedPoint(true)}
+              />
             )}
           </>
         )}

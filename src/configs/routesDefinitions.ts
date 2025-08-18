@@ -368,7 +368,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
   },
   '/groups/new/:id': {
     path: '/groups/new/:id',
-    label: 'Cadastrar Grupo',
+    label: 'Editar Grupo',
     parent: ROUTES.GROUPS,
     permission: 'create_group',
     protected: true,
@@ -377,7 +377,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: '/groups/:id',
     label: 'Visualizar Grupo',
     parent: ROUTES.GROUPS,
-    permission: 'edit_group',
+    permission: 'view_group',
     protected: true,
   },
   '/groups/:id/edit': {
@@ -391,7 +391,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: ROUTES.PENDING_PARAMETERS,
     label: 'Pendências',
     parent: ROUTES.HOME,
-    permission: 'list_report_pending_update_modules',
+    permission: 'list_pending_parameters',
     protected: true,
   },
   [ROUTES.REPORTS_MEASUREMENTS]: {

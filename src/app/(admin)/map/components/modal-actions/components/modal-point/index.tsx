@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import LightingPointForm from '~/app/(admin)/public-lighting-points/components/lighting-point-form';
 import { usePublicLightingPoint } from '~/app/(admin)/public-lighting-points/contexts/public-lighting-point-context';
+import { ActionButton } from '~/components/actions';
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
@@ -64,7 +65,12 @@ export const ModalPoint = ({
             {isEditing ? 'Cancelar' : 'Fechar'}
           </Button>
           {!isEditing ? (
-            <Button onClick={() => setIsEditing(true)}>Editar</Button>
+            <ActionButton
+              label="Editar"
+              variant="default"
+              onClick={() => setIsEditing(true)}
+              permission="edit_ip_point"
+            />
           ) : (
             <Button type="button" onClick={handleSubmit} disabled={isPending}>
               {isPending ? 'Salvando...' : 'Salvar'}

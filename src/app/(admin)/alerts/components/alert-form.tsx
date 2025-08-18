@@ -1,14 +1,15 @@
 'use client';
 
-import { Button, Card, Input, Label } from '@/components/ui';
+import { Card, Input, Label } from '@/components/ui';
 import { TriangleAlert } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { updateAlertStatusAction } from '~/app/actions/alerts';
-import { LinkButton } from '~/components/actions';
+import { ActionButton, LinkButton } from '~/components/actions';
 import { Column, DataTable } from '~/components/DataTable';
 import { ROUTES } from '~/configs/routes';
+import { AlertType } from '~/constants/alert';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { AlertProps, AlertPublicLightingPoint } from '~/interfaces/alerts';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
@@ -112,17 +113,29 @@ export const AlertForm = ({ alert, isMapView = false }: AlertFormProps) => {
               />
             </div>
             <div className="grid  sm:grid-cols-3 gap-4">
-              <Button type="button" onClick={() => handleUpdateStatus(4)}>
-                Marcar como falso positivo
-              </Button>
+              <ActionButton
+                label="Marcar como falso positivo"
+                permission="register_theft_analysis"
+                variant="default"
+                onClick={() => handleUpdateStatus(Number(AlertType.FALSE_POSITIVE))}
+              />
 
-              <Button type="button" onClick={() => handleUpdateStatus(3)}>
-                <TriangleAlert /> Marcar como furto não mitigado
-              </Button>
+              <ActionButton
+                label="Marcar como furto não mitigado"
+                icon={<TriangleAlert />}
+                permission="register_theft_analysis"
+                variant="default"
+                onClick={() =>
+                  handleUpdateStatus(Number(AlertType.CONFIRMED_AND_UNMITIGATED_THEFT))
+                }
+              />
 
-              <Button type="button" onClick={() => handleUpdateStatus(2)}>
-                Marcar como furto mitigado
-              </Button>
+              <ActionButton
+                label="Marcar como furto mitigado"
+                permission="register_theft_analysis"
+                variant="default"
+                onClick={() => handleUpdateStatus(Number(AlertType.CONFIRMED_AND_MITIGATED_THEFT))}
+              />
             </div>
           </>
         )}
