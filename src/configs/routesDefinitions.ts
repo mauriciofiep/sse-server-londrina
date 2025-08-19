@@ -415,8 +415,8 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'list_operation',
     protected: true,
   },
-  '/operation-history/:id': {
-    path: '/operation-history/:id',
+  '/operations-history/:id': {
+    path: '/operations-history/:id',
     label: 'Visualizar Histórico de Operações',
     parent: ROUTES.OPERATION_HISTORY,
     permission: 'view_operation',

@@ -1,5 +1,6 @@
 'use client';
 import { Eye } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { ActionButton } from '~/components/actions';
 import { Column, DataTable } from '~/components/DataTable';
@@ -16,6 +17,7 @@ import {
 } from '~/interfaces/operations-history';
 
 const OperationsHistoryPage = () => {
+  const route = useRouter();
   const [filters, setFilters] = useState<OperationsHistoryFiltersProps>({
     startDate: '',
     endDate: '',
@@ -208,7 +210,7 @@ const OperationsHistoryPage = () => {
                 icon={<Eye />}
                 className="p-0"
                 variant="actionLink"
-                onClick={() => console.log(item)}
+                onClick={() => route.push(ROUTES.OPERATION_HISTORY_SHOW(item.id))}
               />
             </div>
           </div>
