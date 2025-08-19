@@ -15,7 +15,7 @@ const GroupViewPage = ({ params }: { params: { id: string } }) => {
   const group_id = parseRouteId(idParam);
   const router = useRouter();
 
-  const { group, fetchGroup, setMode } = useGroupDetail();
+  const { group, fetchGroup, setMode, loading } = useGroupDetail();
 
   useEffect(() => {
     const isValidIdFormat =
@@ -30,7 +30,7 @@ const GroupViewPage = ({ params }: { params: { id: string } }) => {
   }, [group_id, router, idParam, fetchGroup, setMode]);
   return (
     <PageLayout routeKey={ROUTES.GROUPS} title={`Visualizar grupo: ${group?.name ?? ''}`}>
-      <GroupPageComponent type={GroupFormMode.VIEW} dataGroup={group!} />
+      <GroupPageComponent type={GroupFormMode.VIEW} dataGroup={group!} loading={loading} />
     </PageLayout>
   );
 };

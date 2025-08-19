@@ -1,15 +1,15 @@
-import React, { startTransition, useCallback, useMemo, useState } from 'react';
+import { startTransition, useCallback, useMemo, useState } from 'react';
 import GroupForm from './group-form';
 
-import { Button, Input } from '~/components/ui';
 import { CirclePlus, XCircle } from 'lucide-react';
-import { ROUTES } from '~/configs/routes';
 import { useRouter } from 'next/navigation';
-import { GroupTreeView } from './group-tree-view';
-import { Group, GroupFormMode } from '~/interfaces/group';
-import { useGroupList } from '../contexts/group-list-context';
-import { useGroupDetail } from '../contexts/group-detail-context';
+import { Button, Input } from '~/components/ui';
+import { ROUTES } from '~/configs/routes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Group, GroupFormMode } from '~/interfaces/group';
+import { useGroupDetail } from '../contexts/group-detail-context';
+import { useGroupList } from '../contexts/group-list-context';
+import { GroupTreeView } from './group-tree-view';
 
 const filterGroups = (nodes: Group[], filterTerm: string): Group[] => {
   if (!filterTerm.trim()) return nodes;
@@ -33,11 +33,13 @@ const filterGroups = (nodes: Group[], filterTerm: string): Group[] => {
 interface GroupPageComponentProps {
   type?: GroupFormMode;
   dataGroup?: Group;
+  loading?: boolean;
 }
 
 export const GroupPageComponent = ({
   type = GroupFormMode.LIST,
   dataGroup,
+  loading = false,
 }: GroupPageComponentProps) => {
   const router = useRouter();
 
@@ -131,11 +133,12 @@ export const GroupPageComponent = ({
             onEdit={handleEdit}
             onDelete={handleDelete}
             onView={handleView}
+            loading={loading}
           />
         </div>
       </div>
       <div className="md:col-span-7 lg:col-span-8 2xl:col-span-9">
-        <GroupForm type={type} group={dataGroup} />
+        <GroupForm type={type} group={dataGroup} loading={loading} />
       </div>
     </div>
   );
