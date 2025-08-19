@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 
+import { Accordion } from '~/components/ui/accordion';
+import { Skeleton } from '~/components/ui/skeleton';
 import { Group } from '~/interfaces/group';
 import { GroupNode } from './group-node';
-import { Accordion } from '~/components/ui/accordion';
 
 interface GroupTreeViewProps {
   groups: Group[];
   version: number;
+  loading?: boolean;
   onAddChild: (group: Group) => void;
   onEdit: (group: Group) => void;
   onDelete: (group: Group) => void;
@@ -18,6 +20,7 @@ interface GroupTreeViewProps {
 export const GroupTreeView: React.FC<GroupTreeViewProps> = ({
   groups,
   version,
+  loading = false,
   onAddChild,
   onEdit,
   onDelete,
@@ -31,8 +34,14 @@ export const GroupTreeView: React.FC<GroupTreeViewProps> = ({
   const handleDelete = useCallback(onDelete, [onDelete]);
   const handleView = useCallback(onView, [onView]);
 
-  if (!groups || groups.length === 0) {
-    return <p className="text-sm text-gray-500">Nenhum grupo cadastrado.</p>;
+  if (!groups || groups.length === 0 || loading) {
+    return (
+      <>
+        <Skeleton className="h-8 w-full my-1" />
+        <Skeleton className="h-8 w-full my-1" />
+        <Skeleton className="h-8 w-full my-1" />
+      </>
+    );
   }
 
   return (

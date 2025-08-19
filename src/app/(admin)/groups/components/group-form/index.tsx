@@ -6,6 +6,7 @@ import { useCallback, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
+import SpinnerPage from '~/components/custom/spinner-page';
 import { Column } from '~/components/DataTable';
 import { ROUTES } from '~/configs/routes';
 import { Group, GroupFormData, GroupFormMode, GroupListPoint } from '~/interfaces/group';
@@ -28,14 +29,19 @@ const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), {
 interface GroupFormProps {
   type?: GroupFormMode;
   group?: Group;
+  loading?: boolean;
 }
 
-const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: GroupFormProps) => {
+const GroupForm = ({
+  type = GroupFormMode.LIST,
+  group: initialGroupProp,
+  loading = false,
+}: GroupFormProps) => {
   const initialCenter: [number, number] = [-23.3105, -51.1629];
   const router = useRouter();
 
   const { operatingModes, telemanagements, refresh: refreshGroupList } = useGroupList();
-  const { save, loading } = useGroupDetail();
+  const { save } = useGroupDetail();
 
   const {
     register,
@@ -151,7 +157,8 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
   }, [initialGroupProp, reset]);
 
   return (
-    <>
+    <div className="relative">
+      {isLoading && <SpinnerPage />}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {type !== GroupFormMode.LIST && (
           <GroupPointsList points={selectedPoints ?? []} columns={columns} mode={type} />
@@ -193,7 +200,7 @@ const GroupForm = ({ type = GroupFormMode.LIST, group: initialGroupProp }: Group
           isLoading={isLoading}
         />
       )}
-    </>
+    </div>
   );
 };
 
