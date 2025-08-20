@@ -36,6 +36,7 @@ export type StaticRoutes = {
   PENDING_PARAMETERS: string;
   REPORTS_MEASUREMENTS: string;
   REPORTS_QUANTITATIVE: string;
+  OPERATION_HISTORY: string;
 };
 
 export type DynamicRoutes = {
@@ -67,6 +68,7 @@ export type DynamicRoutes = {
   GROUPS_SHOW: (id: number | string) => string;
   PUBLIC_LIGHTING_POINTS_SHOW: (id: number | string) => string;
   PUBLIC_LIGHTING_POINTS_EDIT: (id: number | string) => string;
+  OPERATION_HISTORY_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -106,6 +108,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PENDING_PARAMETERS: '/pending-parameters',
   REPORTS_MEASUREMENTS: '/reports/measurements',
   REPORTS_QUANTITATIVE: '/reports/quantitative',
+  OPERATION_HISTORY: '/operations-history',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -146,4 +149,5 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
     `/public-lighting-points/${encodeURIComponent(id)}`,
   PUBLIC_LIGHTING_POINTS_EDIT: (id: number | string) =>
     `/public-lighting-points/${encodeURIComponent(id)}/edit`,
+  OPERATION_HISTORY_SHOW: (id: number | string) => `/operations-history/${encodeURIComponent(id)}`,
 };

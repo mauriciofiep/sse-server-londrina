@@ -335,7 +335,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: ROUTES.PUBLIC_LIGHTING_POINTS_IMPORT,
     label: 'Importa Pontos de iluminação',
     parent: ROUTES.PUBLIC_LIGHTING_POINTS,
-    permission: 'Import_ip_point',
+    permission: 'import_ip_points',
     protected: true,
   },
   '/public-lighting-points/:id': {
@@ -370,7 +370,7 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: '/groups/new/:id',
     label: 'Editar Grupo',
     parent: ROUTES.GROUPS,
-    permission: 'edit_group',
+    permission: 'create_group',
     protected: true,
   },
   '/groups/:id': {
@@ -406,6 +406,20 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     label: 'Relatórios Quantitativos',
     parent: ROUTES.HOME,
     permission: '',
+    protected: true,
+  },
+  [ROUTES.OPERATION_HISTORY]: {
+    path: ROUTES.OPERATION_HISTORY,
+    label: 'Histórico de Operações',
+    parent: ROUTES.HOME,
+    permission: 'list_operation',
+    protected: true,
+  },
+  '/operations-history/:id': {
+    path: '/operations-history/:id',
+    label: 'Visualizar Histórico de Operações',
+    parent: ROUTES.OPERATION_HISTORY,
+    permission: 'view_operation',
     protected: true,
   },
 };

@@ -1,6 +1,7 @@
 // configs/menu-items.ts
 
 import {
+  BookText,
   Clock,
   ClockAlert,
   FileChartPie,
@@ -170,5 +171,11 @@ export const items: MenuItem[] = [
         permission: 'list_temporary_operating_modes',
       },
     ],
+  },
+  {
+    title: 'Histtórico de Operações',
+    url: ROUTES.OPERATION_HISTORY,
+    icon: BookText,
+    permission: 'list_operation',
   },
 ];
