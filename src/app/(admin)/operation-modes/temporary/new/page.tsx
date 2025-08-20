@@ -10,10 +10,7 @@ import { showTemporaryPublicLightingPointsAction } from '~/app/actions/operation
 import { Card } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import {
-  OperationModeTemporary,
-  TemporaryPublicLightingPoint,
-} from '~/interfaces/operation-mode-temporary';
+import { OperationModeTemporary } from '~/interfaces/operation-mode-temporary';
 import { CreateOperationModeTemporarySchema } from '~/validations/operation-mode-temporary';
 import TemporaryModePointSelector from '../helpers/temporary-mode-point-selector';
 
@@ -37,7 +34,25 @@ export default function NewTemporaryModePage() {
     startTransition(async () => {
       try {
         const response = await showTemporaryPublicLightingPointsAction(lightingPointIds);
+
         if (response.success) {
+          const points = response.data?.filter(
+            (point) => point.remote_management_modules.length > 0,
+          );
+
+          if (!points || points.length === 0) {
+            showError('Pontos sem módulos de telegestão', [
+              'Os pontos selecionados não possuem módulos de telegestão cadastrado.',
+              'Você será redirecionado para o mapa em 3 segundos...',
+            ]);
+
+            // Redireciona após 3 segundos
+            setTimeout(() => {
+              router.push(ROUTES.MAP);
+            }, 3000);
+            return;
+          }
+
           setTemporary({
             id: 0,
             description: '',
@@ -48,7 +63,7 @@ export default function NewTemporaryModePage() {
             time_end: '',
             status: 0,
             dimming_periods: [],
-            public_lighting_points: response.data as TemporaryPublicLightingPoint[],
+            public_lighting_points: points,
           });
         } else {
           showError('Erro', [response.error || 'Ocorreu um erro desconhecido.']);
