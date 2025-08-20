@@ -15,14 +15,20 @@ const nextConfig = {
       {
         protocol: 'http',
         hostname: 'localhost',
+        port: '',
+        pathname: '/storage/**',
       },
       {
         protocol: 'https',
         hostname: '1142-review-develop-3zknud.k8s.senailondrina.com',
+        port: '',
+        pathname: '/storage/**',
       },
       {
         protocol: 'https',
         hostname: 'cml-back-end.k8s.senailondrina.com',
+        port: '',
+        pathname: '/storage/**',
       },
     ],
   },
