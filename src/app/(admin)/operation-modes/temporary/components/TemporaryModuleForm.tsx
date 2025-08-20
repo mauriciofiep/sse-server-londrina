@@ -244,7 +244,7 @@ export default function TemporaryModuleForm({
             </div>
           </div>
 
-          {/* Pontos IP com múltiplas luminárias remote_management_modules_public_lighting_points */}
+          {/* Pontos IP com múltiplas luminárias (op_mode_rmm_plp) */}
           {!!multipleModules.length && (
             <div className="col-span-12">
               <Controller
