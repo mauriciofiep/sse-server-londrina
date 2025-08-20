@@ -217,7 +217,7 @@ const OperationsHistoryPage = () => {
         ),
       },
     ],
-    [],
+    [route],
   );
 
   return (
