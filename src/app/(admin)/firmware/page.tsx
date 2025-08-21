@@ -1,16 +1,18 @@
 'use client';
 
-import { CircleCheck } from 'lucide-react';
+import { CircleCheckBig, CirclePlus } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { ActionButton } from '~/components/actions';
+import { ActionButton, LinkButton } from '~/components/actions';
 import { BadgeCase } from '~/components/badge';
 import { Column, DataTable } from '~/components/DataTable';
 import PageLayout from '~/components/layout/PageLayout';
+import Modal from '~/components/Modal';
 import { Pagination } from '~/components/Pagination';
-import { Card } from '~/components/ui';
+import { Button, Card, Label } from '~/components/ui';
+import { RadioGroup, RadioGroupItem } from '~/components/ui/radio-group';
 import { config } from '~/configs/config';
 import { ROUTES } from '~/configs/routes';
-import { FIRMWARE_BADGE_CASES } from '~/constants/firmware';
+import { FIRMWARE_BADGE_CASES, FirmwareStatus } from '~/constants/firmware';
 import { DefaultFiltersProps } from '~/interfaces/default-filters-props';
 import { FirmwareProps } from '~/interfaces/firmware';
 import { apiFormatDate } from '~/misc/api-format-date';
@@ -20,6 +22,9 @@ const FirmwarePage = () => {
     page: 1,
     per_page: config.pagination.perPage,
   });
+  const [showModal, setShowModal] = useState<boolean>(false);
+  const [selectedFirmware, setSelectedFirmware] = useState<FirmwareProps | null>(null);
+
   const response = {
     data: [
       {
@@ -179,10 +184,11 @@ const FirmwarePage = () => {
             <div className="inline-flex items-center space-x-2">
               <ActionButton
                 permission="approve_reprove_firmware"
-                icon={<CircleCheck />}
+                icon={<CircleCheckBig />}
                 className="p-0"
                 variant="actionLink"
-                onClick={() => console.log('View details for', item.id)}
+                onClick={() => handleAprove(item)}
+                disabled={item.status !== FirmwareStatus.InTest}
               />
             </div>
           </div>
@@ -191,8 +197,26 @@ const FirmwarePage = () => {
     ],
     [],
   );
+
+  const handleAprove = (item: FirmwareProps) => {
+    console.log('Aprove firmware', item.id);
+    setSelectedFirmware(item);
+    setShowModal(true);
+  };
+
   return (
-    <PageLayout routeKey={ROUTES.FIRMWARE} title="Listagem de arquivos de Firmware">
+    <PageLayout
+      routeKey={ROUTES.FIRMWARE}
+      title="Listagem de arquivos de Firmware"
+      buttons={
+        <LinkButton
+          label="Novo arquivo de Firmware"
+          href={ROUTES.FIRMWARE_NEW}
+          permission="create_firmware_file"
+          icon={<CirclePlus />}
+        />
+      }
+    >
       <Card className="component-card">
         {/* <Filters filters={filters} setFilters={setFilters} /> */}
 
@@ -226,6 +250,57 @@ const FirmwarePage = () => {
           </div>
         )}
       </Card>
+      <Modal
+        open={showModal}
+        title="Avaliar arquivo de Firmware"
+        onClose={() => setShowModal(false)}
+        size="md"
+        footer={
+          <div className="flex justify-end space-x-2">
+            <Button variant="outlineGreen" onClick={() => setShowModal(false)}>
+              Voltar
+            </Button>
+            <Button
+              variant="default"
+              onClick={() => {
+                console.log('Firmware aprovado:', selectedFirmware?.id);
+                setShowModal(false);
+              }}
+            >
+              Salvar
+            </Button>
+          </div>
+        }
+      >
+        <div>
+          <p>
+            <span className="font-semibold">Firmware:</span> {selectedFirmware?.name}
+          </p>
+          <p>
+            <span className="font-semibold">Versão:</span> {selectedFirmware?.version}
+          </p>
+        </div>
+        <div className="pt-4">
+          <p>Selecione a opção de avaliação desejada:</p>
+          <RadioGroup
+            defaultValue={FirmwareStatus.Rejected.toString()}
+            className="flex flex-row gap-4 py-2"
+          >
+            <div className="flex items-center gap-2">
+              <RadioGroupItem value={FirmwareStatus.Rejected.toString()} id="r1" />
+              <Label htmlFor="r1" className="font-semibold">
+                Reprovado
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <RadioGroupItem value={FirmwareStatus.Approved.toString()} id="r2" />
+              <Label htmlFor="r2" className="font-semibold">
+                Aprovado
+              </Label>
+            </div>
+          </RadioGroup>
+        </div>
+      </Modal>
     </PageLayout>
   );
 };
