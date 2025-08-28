@@ -95,6 +95,7 @@ export const useGroupPoints = ({ initialGroupProp, setValue }: UseGroupPointsSim
       selected_point: Array.from(listPoints.keys()).join('|'),
       removed_point: Array.from(manuallyRemovedPoints.keys()).join('|'),
       intersect_geom: polygonFilterWKT,
+      creation_mode: initialGroupProp?.id === -1,
     };
 
     return layerConfig.map((layer) => ({
