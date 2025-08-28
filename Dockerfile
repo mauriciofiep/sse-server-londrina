@@ -1,6 +1,9 @@
 # Etapa 1: Imagem base para construção
 FROM node:20-alpine AS builder
 
+# Instalando Python para executar scripts .py
+RUN apk add --no-cache python3 py3-pip
+
 # Definindo o diretório de trabalho dentro do container
 WORKDIR /app
 
@@ -19,6 +22,9 @@ RUN npm run build
 
 # Etapa 2: Imagem final para o ambiente de produção
 FROM node:20-alpine AS production
+
+# Instalando Python para executar scripts .py
+RUN apk add --no-cache python3 py3-pip
 
 # Definindo o diretório de trabalho dentro do container
 WORKDIR /app
