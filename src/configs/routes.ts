@@ -37,6 +37,8 @@ export type StaticRoutes = {
   REPORTS_MEASUREMENTS: string;
   REPORTS_QUANTITATIVE: string;
   OPERATION_HISTORY: string;
+  FIRMWARE: string;
+  FIRMWARE_NEW: string;
 };
 
 export type DynamicRoutes = {
@@ -109,6 +111,8 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   REPORTS_MEASUREMENTS: '/reports/measurements',
   REPORTS_QUANTITATIVE: '/reports/quantitative',
   OPERATION_HISTORY: '/operations-history',
+  FIRMWARE: '/firmware',
+  FIRMWARE_NEW: '/firmware/new',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>

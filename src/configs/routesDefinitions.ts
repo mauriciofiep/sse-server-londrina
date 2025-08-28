@@ -422,4 +422,18 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'view_operation',
     protected: true,
   },
+  [ROUTES.FIRMWARE]: {
+    path: ROUTES.FIRMWARE,
+    label: 'Firmware',
+    parent: ROUTES.HOME,
+    permission: 'list_firmware_files',
+    protected: true,
+  },
+  [ROUTES.FIRMWARE_NEW]: {
+    path: ROUTES.FIRMWARE_NEW,
+    label: 'Cadastrar Firmware',
+    parent: ROUTES.FIRMWARE,
+    permission: 'create_firmware_file',
+    protected: true,
+  },
 };

@@ -1,6 +1,7 @@
 // configs/menu-items.ts
 
 import {
+  Binary,
   BookText,
   Clock,
   ClockAlert,
@@ -177,5 +178,11 @@ export const items: MenuItem[] = [
     url: ROUTES.OPERATION_HISTORY,
     icon: BookText,
     permission: 'list_operation',
+  },
+  {
+    title: 'Firmware',
+    url: ROUTES.FIRMWARE,
+    icon: Binary,
+    permission: 'list_firmware_files',
   },
 ];
