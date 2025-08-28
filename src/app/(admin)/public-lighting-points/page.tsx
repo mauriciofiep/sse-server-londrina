@@ -188,8 +188,9 @@ export default function PublicPointPage() {
           }),
         );
       } catch (error) {
-        console.error(error);
-        showError('Erro', ['Erro interno ao buscar componentes.']);
+        const errorMessage =
+          error instanceof Error ? error.message : 'Erro interno ao buscar o Ponto IP.';
+        showError('Erro', [errorMessage]);
         return;
       }
     });

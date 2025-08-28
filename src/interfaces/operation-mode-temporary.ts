@@ -61,7 +61,7 @@ export interface RemoteManagementModule {
   mac: string;
   status: number;
   luminaireModel: LuminaireModel;
-  operating_modes_remote_management_modules_public_lighting_points: OperationModeTemporary[];
+  op_mode_rmm_plp: OperationModeTemporary[];
 }
 
 export interface TemporaryPublicLightingPoint extends Omit<DefaultPublicLightingPoint, 'city'> {

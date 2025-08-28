@@ -14,10 +14,7 @@ export const getSelectedModuleIdsFromMultipleModules = (
     .flatMap((point) =>
       point.remote_management_modules
         .filter(
-          (module) =>
-            Array.isArray(
-              module.operating_modes_remote_management_modules_public_lighting_points,
-            ) && module.operating_modes_remote_management_modules_public_lighting_points.length > 0,
+          (module) => Array.isArray(module.op_mode_rmm_plp) && module.op_mode_rmm_plp.length > 0,
         )
         .map((module) => module.remote_management_modules_public_lighting_point_id),
     );
