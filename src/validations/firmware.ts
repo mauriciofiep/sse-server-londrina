@@ -17,3 +17,22 @@ export const firmwareFormSchema = z.object({
 });
 
 export type FirmwareFormData = z.infer<typeof firmwareFormSchema>;
+
+export const firmwareTestFormSchema = z
+  .object({
+    file: z.number().positive({ message: 'Arquivo de firmware é obrigatório.' }),
+    point_type: z.string().min(1, { message: 'Tipo de ponto é obrigatório.' }),
+    qtd_max: z.number().positive({ message: 'Quantidade máxima deve ser um número positivo.' }),
+    qtd_selected: z.number().min(0, { message: 'Quantidade selecionada não pode ser negativa.' }),
+    selected_points: z.array(z.string()).default([]),
+  })
+  .refine((data) => data.qtd_selected <= data.qtd_max, {
+    message: 'Quantidade de pontos selecionados não pode exceder o limite máximo.',
+    path: ['qtd_selected'],
+  })
+  .refine((data) => data.selected_points.length > 0, {
+    message: 'É necessário selecionar pelo menos um ponto no mapa.',
+    path: ['selected_points'],
+  });
+
+export type FirmwareTestFormData = z.infer<typeof firmwareTestFormSchema>;

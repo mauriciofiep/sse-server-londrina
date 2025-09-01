@@ -39,6 +39,9 @@ export type StaticRoutes = {
   OPERATION_HISTORY: string;
   FIRMWARE: string;
   FIRMWARE_NEW: string;
+  FIRMWARE_TEST: string;
+  FIRMWARE_TEST_NEW: string;
+  FIRMWARE_UPDATE: string;
 };
 
 export type DynamicRoutes = {
@@ -71,6 +74,8 @@ export type DynamicRoutes = {
   PUBLIC_LIGHTING_POINTS_SHOW: (id: number | string) => string;
   PUBLIC_LIGHTING_POINTS_EDIT: (id: number | string) => string;
   OPERATION_HISTORY_SHOW: (id: number | string) => string;
+  FIRMWARE_TEST_SHOW: (id: number | string) => string;
+  FIRMWARE_UPDATE_SHOW: (id: number | string) => string;
 };
 
 export const ROUTES: StaticRoutes & DynamicRoutes = {
@@ -113,6 +118,9 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   OPERATION_HISTORY: '/operations-history',
   FIRMWARE: '/firmware',
   FIRMWARE_NEW: '/firmware/new',
+  FIRMWARE_TEST: '/firmware-test',
+  FIRMWARE_TEST_NEW: '/firmware-test/new',
+  FIRMWARE_UPDATE: '/firmware-update',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>
@@ -154,4 +162,6 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   PUBLIC_LIGHTING_POINTS_EDIT: (id: number | string) =>
     `/public-lighting-points/${encodeURIComponent(id)}/edit`,
   OPERATION_HISTORY_SHOW: (id: number | string) => `/operations-history/${encodeURIComponent(id)}`,
+  FIRMWARE_TEST_SHOW: (id: number | string) => `/firmware-test/${encodeURIComponent(id)}`,
+  FIRMWARE_UPDATE_SHOW: (id: number | string) => `/firmware-update/${encodeURIComponent(id)}`,
 };
