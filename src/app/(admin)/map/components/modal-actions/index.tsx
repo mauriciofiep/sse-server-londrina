@@ -184,7 +184,12 @@ export const ModalActions = ({
               }}
             />
           )}
-          <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
+          <ModalPoint
+            show={showModalPoint}
+            setShow={setShowModalPoint}
+            onMapRefresh={onMapRefresh}
+            onCloseMainModal={() => setShow(false)}
+          />
           <ModalClonedPoint
             show={showModalClonedPoint}
             setShow={setShowModalClonedPoint}

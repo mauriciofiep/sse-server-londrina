@@ -11,7 +11,7 @@ import {
 import { TemporaryPublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 
 interface ModulesCheckboxTable<T extends TemporaryPublicLightingPoint> {
-  tags: number[];
+  tags: string[];
   maxModules: number;
   data: T[];
   selectedModules: Set<string | number>;

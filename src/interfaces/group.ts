@@ -22,7 +22,7 @@ export interface GroupPublicLightingPoint extends DefaultPublicLightingPoint {
 
 export interface GroupListPoint {
   id: number;
-  tag: number;
+  tag: string;
 }
 
 export interface Group {
@@ -34,7 +34,7 @@ export interface Group {
   telemanagement_parameter?: Telemanagement | number | undefined;
   public_lighting_points: Array<{
     id: number;
-    tag: number;
+    tag: string;
     group_id: number;
   }>;
   apply_telemanagement_parameters_for_subgroups?: boolean;

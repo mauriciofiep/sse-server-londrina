@@ -35,10 +35,7 @@ const isValidDateFormat = (date: string): boolean => {
 export const LightingPointFormDataSchema = z
   .object({
     /** Etiqueta identificadora do ponto */
-    tag: z
-      .number({ message: 'Etiqueta é obrigatória' })
-      .min(1, 'Etiqueta do ponto é obrigatório')
-      .transform((val) => (val ? Number(val) : '')),
+    tag: z.string({ message: 'Etiqueta é obrigatória' }).min(1, 'Etiqueta do ponto é obrigatório'),
 
     /** Código da unidade consumidora */
     consumer_unit_code: z.number().optional().nullable(),

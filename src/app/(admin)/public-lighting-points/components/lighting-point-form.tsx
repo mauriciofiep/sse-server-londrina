@@ -88,7 +88,7 @@ export default function LightingPointForm({
   const form = useForm<LightingPointFormData>({
     resolver: zodResolver(schema),
     defaultValues: {
-      tag: undefined,
+      tag: '',
       consumer_unit_code: null,
       point_type: '',
       photo_lighting_point: undefined,
@@ -97,19 +97,19 @@ export default function LightingPointForm({
       longitude: '',
       region: '',
       public_place: '',
-      number: undefined,
+      number: null,
       neighborhood: '',
       postal_code: undefined,
       city_id: undefined,
       state_id: undefined,
       observation: '',
-      group_id: undefined,
+      group_id: null,
       is_super: false,
-      luminaires_count: undefined,
-      off_power_min: undefined,
-      off_power_max: undefined,
-      on_power_min: undefined,
-      on_power_max: undefined,
+      luminaires_count: null,
+      off_power_min: null,
+      off_power_max: null,
+      on_power_min: null,
+      on_power_max: null,
     },
   });
 
@@ -127,6 +127,7 @@ export default function LightingPointForm({
 
     startTransition(async () => {
       try {
+        console.log('o estou mandando:', values);
         const response = await saveLightingPoint(point, values);
 
         if (!response.success) {
@@ -265,7 +266,7 @@ export default function LightingPointForm({
         fetchCities(point.state.id);
       }
       form.reset({
-        tag: Number(point.tag) ?? undefined,
+        tag: point.tag ?? '',
         consumer_unit_code: point.consumer_unit_code ?? null,
         point_type: point.point_type ?? '',
         photo_lighting_point: null,

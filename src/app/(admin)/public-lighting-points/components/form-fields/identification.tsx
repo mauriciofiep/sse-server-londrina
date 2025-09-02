@@ -82,14 +82,14 @@ export default function Identification({
                   <FormControl>
                     <Input
                       id="tag"
-                      type="number"
+                      type="text"
                       placeholder="Etiqueta do ponto"
                       disabled={readOnly}
                       onChange={(e) => {
                         const value = e.target.value;
-                        onChange(parseOptionalInt(value));
+                        onChange(value);
                       }}
-                      value={value === undefined || value === null ? '' : String(value)}
+                      value={value || ''}
                       {...restField}
                     />
                   </FormControl>

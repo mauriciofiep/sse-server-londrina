@@ -59,7 +59,7 @@ const MarkerMap = ({
 
       return {
         position: [lat, lon] as [number, number],
-        popup: point.tag.toString(), // Assumindo que point.tag existe e pode ser convertido para string
+        popup: point.tag, // Assumindo que point.tag existe e pode ser convertido para string
         id: point.id,
       };
     })

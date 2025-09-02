@@ -12,9 +12,13 @@ import { LightingPointFormDataSchema } from '~/validations/public-lighting-point
 export const ModalPoint = ({
   show,
   setShow,
+  onMapRefresh,
+  onCloseMainModal,
 }: {
   show: boolean;
   setShow: (data: boolean) => void;
+  onMapRefresh?: () => void;
+  onCloseMainModal?: () => void;
 }) => {
   const { point, refresh } = usePublicLightingPoint();
   const { showSuccess, showError } = useMessageDialog();
@@ -44,10 +48,17 @@ export const ModalPoint = ({
       return;
     }
 
-    showSuccess('Sucesso', ['Ponto atualizado com sucesso!!!!!!']);
+    showSuccess('Sucesso', ['Ponto atualizado com sucesso!']);
     setIsEditing(false);
     setIsPending(false);
     refresh();
+
+    if (onMapRefresh) {
+      onMapRefresh();
+    }
+    if (onCloseMainModal) {
+      onCloseMainModal();
+    }
   };
 
   return (

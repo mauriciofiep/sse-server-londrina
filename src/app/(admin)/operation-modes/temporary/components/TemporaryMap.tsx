@@ -9,7 +9,7 @@ type LightingPoint = {
   id: number;
   latitude: string;
   longitude: string;
-  tag: number | string;
+  tag: string;
 };
 
 const TemporaryMap = ({ lightingPoints }: { lightingPoints: LightingPoint[] }) => {
