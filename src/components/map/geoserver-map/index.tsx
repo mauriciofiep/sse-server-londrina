@@ -57,6 +57,7 @@
 'use client';
 
 import 'leaflet-draw/dist/leaflet.draw.css';
+import { useState } from 'react';
 import { config } from '~/configs/config';
 import { useMapCreation } from '~/contexts/map-creation-context';
 import { GeoServerMapProps } from '~/interfaces/geoserver-map';
@@ -77,6 +78,7 @@ const GeoServerMap = ({
   ...rest
 }: GeoServerMapProps) => {
   const { isCreatingPoint } = useMapCreation();
+  const [isDrawing, setIsDrawing] = useState(false);
 
   return (
     <BaseMap center={center} zoom={zoom} minHeight={minHeight} {...rest}>
@@ -94,11 +96,11 @@ const GeoServerMap = ({
 
       {/* Renderiza ferramentas de desenho quando habilitado */}
       {!readOnly && enableDrawing && onPolygonChange && !isCreatingPoint && (
-        <DrawHandler onPolygonChange={onPolygonChange} />
+        <DrawHandler onPolygonChange={onPolygonChange} onDrawingStateChange={setIsDrawing} />
       )}
 
       {/* Configura o handler de cliques quando há camada clicável */}
-      {!readOnly && (onPointClick || isCreatingPoint) && (
+      {!readOnly && (onPointClick || isCreatingPoint) && !isDrawing && (
         <ClickHandler
           onPointClick={onPointClick || (() => {})}
           url={geoServerUrl}
