@@ -43,8 +43,8 @@ export const ModalClonedPoint = ({
         onMapRefresh();
       }
       router.push(ROUTES.MAP);
-    } catch (error) {
-      showError('Error', [`${error}`]);
+    } catch {
+      showError('Error', ['Não foi possivel clonar o ponto. Tente novamente.']);
     } finally {
       setIsPending(false);
     }
