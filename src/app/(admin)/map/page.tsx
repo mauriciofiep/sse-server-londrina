@@ -32,6 +32,7 @@ export default function Map() {
   const [showTags, setShowTags] = useState<boolean>(false);
   const [newPoint, setNewPoint] = useState<boolean>(false);
   const [parameters, setParameters] = useState<PlatformParameters | null>(null);
+  const [mapRefreshKey, setMapRefreshKey] = useState<number>(0);
 
   const getParameters = async () => {
     try {
@@ -46,6 +47,10 @@ export default function Map() {
     } catch (error) {
       console.log(error);
     }
+  };
+
+  const handleMapRefresh = () => {
+    setMapRefreshKey((prev) => prev + 1);
   };
 
   const {
@@ -119,6 +124,7 @@ export default function Map() {
         />
 
         <GeoServerMap
+          key={mapRefreshKey}
           id="geo-server-map"
           center={initialCenter}
           zoom={13}
@@ -136,6 +142,7 @@ export default function Map() {
           setShow={setShowModalActions}
           selectedPoints={pointsSelection}
           parameters={parameters}
+          onMapRefresh={handleMapRefresh}
         />
       </PageLayout>
     </MapCreationProvider>
