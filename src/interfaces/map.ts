@@ -5,7 +5,7 @@ export interface MapPoint {
   id: number | string;
   latitude: string;
   longitude: string;
-  tag: string | number;
+  tag: string;
 }
 
 export interface LeafletIconOptions {

@@ -12,7 +12,7 @@ export interface DefaultPublicLightingPoint {
   number?: number;
   neighborhood?: string;
   observation?: string;
-  tag: number;
+  tag: string;
   point_type: string;
   is_risk_area_for_wiring_theft: boolean;
   consumer_unit_code?: number | null;

@@ -17,13 +17,19 @@
  *
  * @returns {JSX.Element} Componente FeatureGroup com controles de desenho
  */
+import { FeatureGroup as LeafletFeatureGroup } from 'leaflet';
 import React, { useRef } from 'react';
 import { FeatureGroup } from 'react-leaflet';
 import { EditControl } from 'react-leaflet-draw';
-import { FeatureGroup as LeafletFeatureGroup } from 'leaflet';
 import { geojsonToWKT } from '../utils';
 
-export const DrawHandler = ({ onPolygonChange }: { onPolygonChange: (wkt: string) => void }) => {
+export const DrawHandler = ({
+  onPolygonChange,
+  onDrawingStateChange,
+}: {
+  onPolygonChange: (wkt: string) => void;
+  onDrawingStateChange: (isDrawing: boolean) => void;
+}) => {
   /**
    * Referência para o grupo de features do Leaflet
    * @type {React.RefObject<LeafletFeatureGroup>}
@@ -53,11 +59,24 @@ export const DrawHandler = ({ onPolygonChange }: { onPolygonChange: (wkt: string
     }
   };
 
+  const handleDrawStart = () => {
+    onDrawingStateChange(true);
+  };
+
+  const handleCreated = () => {
+    handleDrawChange();
+
+    setTimeout(() => {
+      onDrawingStateChange(false);
+    }, 100);
+  };
+
   return (
     <FeatureGroup ref={featureGroupRef}>
       <EditControl
         position="topright"
-        onCreated={handleDrawChange}
+        onDrawStart={handleDrawStart}
+        onCreated={handleCreated}
         onEdited={handleDrawChange}
         onDeleted={handleDrawChange}
         draw={{

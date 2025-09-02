@@ -24,11 +24,13 @@ export const ModalActions = ({
   setShow,
   selectedPoints,
   parameters,
+  onMapRefresh,
 }: {
   show: boolean;
   selectedPoints: GeoJSON.Feature[] | null;
   parameters: PlatformParameters | null;
   setShow: (data: boolean) => void;
+  onMapRefresh?: () => void;
 }) => {
   const commandPermissions = [
     'send_command_turn_on_off',
@@ -148,7 +150,7 @@ export const ModalActions = ({
 
             {selectedPoint && isCommandPoint(selectedPoint.point_type) && (
               <ActionButton
-                label="Clonas"
+                label="Clonar"
                 variant="default"
                 permission="clone_ip_point"
                 onClick={() => setShowModalClonedPoint(true)}
@@ -182,8 +184,18 @@ export const ModalActions = ({
               }}
             />
           )}
-          <ModalPoint show={showModalPoint} setShow={setShowModalPoint} />
-          <ModalClonedPoint show={showModalClonedPoint} setShow={setShowModalClonedPoint} />
+          <ModalPoint
+            show={showModalPoint}
+            setShow={setShowModalPoint}
+            onMapRefresh={onMapRefresh}
+            onCloseMainModal={() => setShow(false)}
+          />
+          <ModalClonedPoint
+            show={showModalClonedPoint}
+            setShow={setShowModalClonedPoint}
+            onMapRefresh={onMapRefresh}
+            onCloseMainModal={() => setShow(false)}
+          />
         </PublicLightingPointProvider>
       )}
       {isMultiplePoints && selectedPoints?.length && (

@@ -1,17 +1,24 @@
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { usePublicLightingPoint } from '~/app/(admin)/public-lighting-points/contexts/public-lighting-point-context';
 import { cloneLightingPointAction } from '~/app/actions/map';
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
+import { ROUTES } from '~/configs/routes';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 
 export const ModalClonedPoint = ({
   show,
   setShow,
+  onMapRefresh,
+  onCloseMainModal,
 }: {
   show: boolean;
   setShow: (data: boolean) => void;
+  onMapRefresh?: () => void;
+  onCloseMainModal?: () => void;
 }) => {
+  const router = useRouter();
   const { point } = usePublicLightingPoint();
   const { showSuccess, showError } = useMessageDialog();
 
@@ -29,8 +36,15 @@ export const ModalClonedPoint = ({
 
       showSuccess('Sucesso', ['Ponto clonado com sucesso']);
       setShow(false);
-    } catch (error) {
-      showError('Error', [`${error}`]);
+      if (onCloseMainModal) {
+        onCloseMainModal();
+      }
+      if (onMapRefresh) {
+        onMapRefresh();
+      }
+      router.push(ROUTES.MAP);
+    } catch {
+      showError('Error', ['Não foi possivel clonar o ponto. Tente novamente.']);
     } finally {
       setIsPending(false);
     }

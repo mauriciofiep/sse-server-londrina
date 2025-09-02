@@ -10,8 +10,8 @@ const BASE_URL = '/public-lighting-points';
 export async function cloneLightingPointAction(
   id: number,
 ): Promise<DefaultResponse<LightingPoint>> {
-  const result = await api<LightingPoint>(`${BASE_URL}/${id}`, {
-    method: 'GET',
+  const result = await api<LightingPoint>(`${BASE_URL}/${id}/cloned`, {
+    method: 'POST',
     headers: {
       Accept: 'application/json',
     },
