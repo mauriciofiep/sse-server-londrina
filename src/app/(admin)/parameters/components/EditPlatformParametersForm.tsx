@@ -2,32 +2,32 @@
 
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { updateSchema } from '~/validations/parameters';
-import { updateAction } from '~/app/actions/parameters';
 import { z } from 'zod';
+import { updateAction } from '~/app/actions/parameters';
+import { updateSchema } from '~/validations/parameters';
 
+import NumericInputField from '@/components/form/NumericInputField';
+import ToggleGroupField from '@/components/form/ToggleGroupField';
 import {
   Card,
-  Separator,
   DatePicker,
   Form,
+  FormControl,
   FormField,
   FormItem,
   FormMessage,
-  FormControl,
   Label,
   ScrollArea,
+  Separator,
 } from '@/components/ui';
-import { EditPlatformParametersFormProps } from '~/interfaces/parameters';
-import { TimeInput } from '../../../../components/form/TimeInput';
-import NumericInputField from '@/components/form/NumericInputField';
-import ToggleGroupField from '@/components/form/ToggleGroupField';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { EditPlatformParametersFormProps } from '~/interfaces/parameters';
+import { TimeInput } from '../../../../components/form/TimeInput';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -163,7 +163,15 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                   disabled={isPending}
                 />
                 {/* Espaço vazio para manter a estrutura de duas colunas */}
-                <div></div>
+                <div>
+                  <NumericInputField
+                    control={form.control}
+                    name="max_modules_firmware_test"
+                    label="Quantidade máxima de módulos de telegestão para testes de atualização de firmware"
+                    // unit="qtd"
+                    disabled={isPending}
+                  />
+                </div>
               </div>
 
               <Separator className="my-4 flex-shrink-0" />

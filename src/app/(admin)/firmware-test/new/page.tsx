@@ -3,7 +3,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { Control, useForm } from 'react-hook-form';
 import PageLayout from '~/components/layout/PageLayout';
-import GeoServerMap from '~/components/map/geoserver-map';
+
+import dynamic from 'next/dynamic';
 import {
   Button,
   Card,
@@ -25,6 +26,8 @@ import { ROUTES } from '~/configs/routes';
 import { POINT_TYPE_OPTIONS } from '~/constants/point';
 import { FirmwareTestFormData, firmwareTestFormSchema } from '~/validations/firmware';
 import { useTestPoints } from './hooks/use-test-points';
+
+const GeoServerMap = dynamic(() => import('~/components/map/geoserver-map'), { ssr: false });
 
 interface SelectOption {
   value: string | number;
@@ -87,6 +90,7 @@ const renderSelect = ({
     />
   );
 };
+
 const FirmwareTestPage = () => {
   const router = useRouter();
   const initialCenter: [number, number] = [-23.3105, -51.1629];
