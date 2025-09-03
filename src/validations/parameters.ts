@@ -22,6 +22,11 @@ export const updateSchema = z
     max_command_duration: positiveInt,
     max_connection_loss_time: positiveInt,
     proximity_radius: positiveInt,
+    max_modules_firmware_test: positiveInt,
+    off_power_min: positiveInt,
+    off_power_max: positiveInt,
+    on_power_min: positiveInt,
+    on_power_max: positiveInt,
 
     light_on_time: z
       .string()

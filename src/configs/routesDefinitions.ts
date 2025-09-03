@@ -436,4 +436,32 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     permission: 'create_firmware_file',
     protected: true,
   },
+  [ROUTES.FIRMWARE_TEST]: {
+    path: ROUTES.FIRMWARE_TEST,
+    label: 'Listagem de teste de Atualização de Firmware',
+    parent: ROUTES.HOME,
+    permission: 'list_firmware_tests',
+    protected: true,
+  },
+  [ROUTES.FIRMWARE_TEST_NEW]: {
+    path: ROUTES.FIRMWARE_TEST_NEW,
+    label: 'Atualizar Firmware',
+    parent: ROUTES.FIRMWARE_TEST,
+    permission: '',
+    protected: true,
+  },
+  '/firmware-test/:id': {
+    path: '/firmware-test/:id',
+    label: 'Visualizar Teste Firmware',
+    parent: ROUTES.FIRMWARE_TEST,
+    permission: 'view_operation',
+    protected: true,
+  },
+  [ROUTES.FIRMWARE_UPDATE]: {
+    path: ROUTES.FIRMWARE_UPDATE,
+    label: 'Atualização de Firmware',
+    parent: ROUTES.HOME,
+    permission: 'list_general_firmware_update',
+    protected: true,
+  },
 };

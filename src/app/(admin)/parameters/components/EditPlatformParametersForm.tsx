@@ -2,32 +2,32 @@
 
 'use client';
 
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { updateSchema } from '~/validations/parameters';
-import { updateAction } from '~/app/actions/parameters';
 import { z } from 'zod';
+import { updateAction } from '~/app/actions/parameters';
+import { updateSchema } from '~/validations/parameters';
 
+import NumericInputField from '@/components/form/NumericInputField';
+import ToggleGroupField from '@/components/form/ToggleGroupField';
 import {
   Card,
-  Separator,
   DatePicker,
   Form,
+  FormControl,
   FormField,
   FormItem,
   FormMessage,
-  FormControl,
   Label,
   ScrollArea,
+  Separator,
 } from '@/components/ui';
-import { EditPlatformParametersFormProps } from '~/interfaces/parameters';
-import { TimeInput } from '../../../../components/form/TimeInput';
-import NumericInputField from '@/components/form/NumericInputField';
-import ToggleGroupField from '@/components/form/ToggleGroupField';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { SaveCancelFormActions } from '~/components/form/SaveCancelFormActions';
 import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { EditPlatformParametersFormProps } from '~/interfaces/parameters';
+import { TimeInput } from '../../../../components/form/TimeInput';
 
 type FormValues = z.infer<typeof updateSchema>;
 
@@ -163,8 +163,89 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                   disabled={isPending}
                 />
                 {/* Espaço vazio para manter a estrutura de duas colunas */}
-                <div></div>
+                <div>
+                  <NumericInputField
+                    control={form.control}
+                    name="max_modules_firmware_test"
+                    label="Quantidade máxima de módulos de telegestão para testes de atualização de firmware"
+                    // unit="qtd"
+                    disabled={isPending}
+                  />
+                </div>
               </div>
+
+              <Separator className="my-4 flex-shrink-0" />
+
+              {/* Luminárias Acesas Apagadas*/}
+              <h2 className="font-semibold text-md mb-4">Limites para geração de ocorrências</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Desligada */}
+                <div>
+                  <h4 className="text-sm font-medium text-muted-foreground mb-2">Desligada</h4>
+                  <p className="text-xs text-gray-500 mb-2">Percentual de Potência (%)</p>
+                  <div className="flex items-start gap-2">
+                    <NumericInputField
+                      control={form.control}
+                      name="off_power_min"
+                      placeholder="0"
+                      unit="%"
+                      disabled={isPending}
+                    />
+
+                    <span className="text-sm text-muted-foreground py-[8px]">até</span>
+
+                    <NumericInputField
+                      control={form.control}
+                      name="off_power_max"
+                      placeholder="5"
+                      unit="%"
+                      disabled={isPending}
+                    />
+                  </div>
+                </div>
+
+                {/* Ligada */}
+                <div>
+                  <h4 className="text-sm font-medium text-muted-foreground mb-2">Ligada</h4>
+                  <p className="text-xs text-gray-500 mb-2">Percentual de Potência (%)</p>
+                  <div className="flex items-start gap-2">
+                    <NumericInputField
+                      control={form.control}
+                      name="on_power_min"
+                      placeholder="95"
+                      unit="%"
+                      disabled={isPending}
+                    />
+
+                    <span className="text-sm text-muted-foreground py-[8px]">até</span>
+
+                    <NumericInputField
+                      control={form.control}
+                      name="on_power_max"
+                      placeholder="105"
+                      unit="%"
+                      disabled={isPending}
+                    />
+                  </div>
+                </div>
+              </div>
+              {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                <NumericInputField
+                  control={form.control}
+                  name="time_consider_on_day"
+                  label="Tempo para considerar luminária acesa durante o dia"
+                  unit="segundos"
+                  disabled={isPending}
+                />
+
+                <NumericInputField
+                  control={form.control}
+                  name="time_consider_off_day"
+                  label="Tempo para considerar luminária apagada durante a noite"
+                  unit="segundos"
+                  disabled={isPending}
+                />
+              </div> */}
 
               <Separator className="my-4 flex-shrink-0" />
 
