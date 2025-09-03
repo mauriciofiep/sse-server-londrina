@@ -1,6 +1,7 @@
 'use client';
 
 import { Search, Wrench } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, useTransition } from 'react';
 import { listFirmwareTest } from '~/app/actions/firmware';
 import { ActionButton, LinkButton } from '~/components/actions';
@@ -19,6 +20,7 @@ import { validateApiResponses } from '~/misc/api-error-handler';
 import { apiFormatDate } from '~/misc/api-format-date';
 
 const FirmwareUpdatePage = () => {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const [filters, setFilters] = useState<DefaultFiltersProps>({
@@ -67,14 +69,14 @@ const FirmwareUpdatePage = () => {
                 icon={<Search />}
                 className="p-0"
                 variant="actionLink"
-                onClick={() => console.log(item)}
+                onClick={() => router.push(ROUTES.FIRMWARE_UPDATE_SHOW(item.id))}
               />
             </div>
           </div>
         ),
       },
     ],
-    [],
+    [router],
   );
 
   useEffect(() => {
@@ -94,13 +96,13 @@ const FirmwareUpdatePage = () => {
 
   return (
     <PageLayout
-      routeKey={ROUTES.FIRMWARE_TEST}
+      routeKey={ROUTES.FIRMWARE_UPDATE}
       title="Listagem de atualização de Firmware"
       buttons={
         <LinkButton
           label="Atualizar Firmware"
-          href={ROUTES.FIRMWARE_TEST}
-          permission="execute_firmware_test"
+          href={ROUTES.FIRMWARE_UPDATE_NEW}
+          permission="execute_general_firmware_update"
           icon={<Wrench />}
         />
       }

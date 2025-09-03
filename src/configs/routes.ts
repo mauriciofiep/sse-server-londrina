@@ -42,6 +42,7 @@ export type StaticRoutes = {
   FIRMWARE_TEST: string;
   FIRMWARE_TEST_NEW: string;
   FIRMWARE_UPDATE: string;
+  FIRMWARE_UPDATE_NEW: string;
 };
 
 export type DynamicRoutes = {
@@ -121,6 +122,7 @@ export const ROUTES: StaticRoutes & DynamicRoutes = {
   FIRMWARE_TEST: '/firmware-test',
   FIRMWARE_TEST_NEW: '/firmware-test/new',
   FIRMWARE_UPDATE: '/firmware-update',
+  FIRMWARE_UPDATE_NEW: '/firmware-update/new',
 
   // Rotas Dinâmicas
   RESET_PASSWORD: (token: string, email: string) =>

@@ -246,3 +246,52 @@ export async function listFirmwareTest(
     },
   };
 }
+
+export async function listFirmwareUpdate(
+  params: DefaultFiltersProps = {},
+): Promise<DefaultResponse<FirmwareProps[]>> {
+  const query = BuildUrlParams({ ...params });
+  // const result = await api<FirmwareProps[]>(`${BASE_URL}?query`, {
+  //   method: 'GET',
+  //   headers: {
+  //     Accept: 'application/json',
+  //   },
+  // });
+  // return result;
+  console.log('filtros:', query);
+  return {
+    success: true,
+    statusCode: 200,
+    data: [
+      {
+        id: 2,
+        name: 'MOTD-TG-0020000002',
+        version: '2.1',
+        user: { id: 1, name: 'Maria de Souza' },
+        status: 0, // Approved
+        date: '2025-07-08T14:00:00Z',
+        observation: 'Represents version 1.0',
+      },
+    ],
+    links: {
+      first: 'http://example.com/api/files-history?page=1',
+      last: 'http://example.com/api/files-history?page=1',
+      prev: null,
+      next: null,
+    },
+    meta: {
+      current_page: 1,
+      from: 1,
+      last_page: 1,
+      links: [
+        { url: null, label: '&laquo; Previous', active: false },
+        { url: 'http://example.com/api/files-history?page=1', label: '1', active: true },
+        { url: null, label: 'Next &raquo;', active: false },
+      ],
+      path: 'http://example.com/api/files-history',
+      per_page: 10,
+      to: 10,
+      total: 10,
+    },
+  };
+}

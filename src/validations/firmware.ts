@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalString, positiveInt } from './base/common';
 
 export const firmwareFormSchema = z.object({
   file: z.instanceof(File, { message: 'Arquivo é obrigatório.' }).refine(
@@ -12,7 +13,7 @@ export const firmwareFormSchema = z.object({
     .string()
     .min(1, { message: 'Checksum é obrigatório.' })
     .regex(/^[a-fA-F0-9]+$/, { message: 'Checksum deve ser um hash hexadecimal válido.' }),
-  observation: z.string().optional(),
+  observation: optionalString,
   version: z.string().min(1, { message: 'Versão é obrigatória.' }),
 });
 
@@ -36,3 +37,13 @@ export const firmwareTestFormSchema = z
   });
 
 export type FirmwareTestFormData = z.infer<typeof firmwareTestFormSchema>;
+
+export const firmwareUpdateFormSchema = z.object({
+  file: positiveInt,
+  total_telemanagement_modules: positiveInt,
+  updated_telemanagement_modules: positiveInt,
+  outdated_telemanagement_modules: positiveInt,
+  observation: optionalString,
+});
+
+export type FirmwareUpdateFormData = z.infer<typeof firmwareUpdateFormSchema>;
