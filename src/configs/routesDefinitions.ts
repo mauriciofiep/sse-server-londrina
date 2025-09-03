@@ -447,14 +447,14 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     path: ROUTES.FIRMWARE_TEST_NEW,
     label: 'Atualizar Firmware',
     parent: ROUTES.FIRMWARE_TEST,
-    permission: '',
+    permission: 'execute_firmware_test',
     protected: true,
   },
   '/firmware-test/:id': {
     path: '/firmware-test/:id',
     label: 'Visualizar Teste Firmware',
     parent: ROUTES.FIRMWARE_TEST,
-    permission: 'view_operation',
+    permission: 'list_firmware_tests',
     protected: true,
   },
   [ROUTES.FIRMWARE_UPDATE]: {
@@ -462,6 +462,20 @@ export const ROUTE_DEFINITIONS: Record<string, RouteDefinition> = {
     label: 'Atualização de Firmware',
     parent: ROUTES.HOME,
     permission: 'list_general_firmware_update',
+    protected: true,
+  },
+  [ROUTES.FIRMWARE_UPDATE_NEW]: {
+    path: ROUTES.FIRMWARE_UPDATE_NEW,
+    label: 'Atualização geral de Firmware',
+    parent: ROUTES.HOME,
+    permission: 'execute_general_firmware_update',
+    protected: true,
+  },
+  '/firmware-update/:id': {
+    path: '/firmware-update/:id',
+    label: 'Visualizar atualização Firmware',
+    parent: ROUTES.FIRMWARE_UPDATE,
+    permission: 'view_firmware_update_result',
     protected: true,
   },
 };

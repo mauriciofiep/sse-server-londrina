@@ -20,3 +20,11 @@ export const optionalString = z.string().optional().or(z.literal(''));
 
 // Number opcional que aceita null
 export const optionalNumber = z.number().optional().nullable();
+
+export const positiveInt = z
+  .number({
+    required_error: 'Este campo é obrigatório',
+    invalid_type_error: 'Este campo deve ser um número inteiro positivo',
+  })
+  .int('Este campo deve ser um número inteiro positivo')
+  .positive('Este campo deve ser um número inteiro positivo');
