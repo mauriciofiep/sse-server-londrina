@@ -177,6 +177,79 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
               <Separator className="my-4 flex-shrink-0" />
 
               {/* Luminárias Acesas Apagadas*/}
+              <h2 className="font-semibold text-md mb-4">Limites para geração de ocorrências</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Desligada */}
+                <div>
+                  <h4 className="text-sm font-medium text-muted-foreground mb-2">Desligada</h4>
+                  <p className="text-xs text-gray-500 mb-2">Percentual de Potência (%)</p>
+                  <div className="flex items-start gap-2">
+                    <NumericInputField
+                      control={form.control}
+                      name="off_power_min"
+                      placeholder="0"
+                      unit="%"
+                      disabled={isPending}
+                    />
+
+                    <span className="text-sm text-muted-foreground py-[8px]">até</span>
+
+                    <NumericInputField
+                      control={form.control}
+                      name="off_power_max"
+                      placeholder="5"
+                      unit="%"
+                      disabled={isPending}
+                    />
+                  </div>
+                </div>
+
+                {/* Ligada */}
+                <div>
+                  <h4 className="text-sm font-medium text-muted-foreground mb-2">Ligada</h4>
+                  <p className="text-xs text-gray-500 mb-2">Percentual de Potência (%)</p>
+                  <div className="flex items-start gap-2">
+                    <NumericInputField
+                      control={form.control}
+                      name="on_power_min"
+                      placeholder="95"
+                      unit="%"
+                      disabled={isPending}
+                    />
+
+                    <span className="text-sm text-muted-foreground py-[8px]">até</span>
+
+                    <NumericInputField
+                      control={form.control}
+                      name="on_power_max"
+                      placeholder="105"
+                      unit="%"
+                      disabled={isPending}
+                    />
+                  </div>
+                </div>
+              </div>
+              {/* <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                <NumericInputField
+                  control={form.control}
+                  name="time_consider_on_day"
+                  label="Tempo para considerar luminária acesa durante o dia"
+                  unit="segundos"
+                  disabled={isPending}
+                />
+
+                <NumericInputField
+                  control={form.control}
+                  name="time_consider_off_day"
+                  label="Tempo para considerar luminária apagada durante a noite"
+                  unit="segundos"
+                  disabled={isPending}
+                />
+              </div> */}
+
+              <Separator className="my-4 flex-shrink-0" />
+
+              {/* Luminárias Acesas Apagadas*/}
               <h2 className="font-semibold text-md mb-4">Luminárias Acesas / Apagadas</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                 <NumericInputField

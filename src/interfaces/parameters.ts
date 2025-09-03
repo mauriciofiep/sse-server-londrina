@@ -21,6 +21,10 @@ export interface PlatformParameters {
   light_off_time_summer: string | null;
   manage_anomalies: boolean;
   manage_alerts: boolean;
+  off_power_min: number;
+  off_power_max: number;
+  on_power_min: number;
+  on_power_max: number;
 }
 
 export interface EditPlatformParametersFormProps {
