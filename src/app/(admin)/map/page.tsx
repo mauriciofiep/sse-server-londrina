@@ -3,11 +3,13 @@ import dynamic from 'next/dynamic';
 import PageLayout from '~/components/layout/PageLayout';
 
 import { useEffect, useState } from 'react';
+import { showCommandStatus } from '~/app/actions/command';
 import { showAction as listParameters } from '~/app/actions/parameters';
 import { config } from '~/configs/config';
 import { ROUTES } from '~/configs/routes';
 import { useProfile } from '~/contexts/ProfileContext';
 import { MapCreationProvider } from '~/contexts/map-creation-context';
+import { CommandStatus } from '~/interfaces/commands';
 import { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
 import MapToolbar from './components/map-toolbar';
@@ -32,6 +34,7 @@ export default function Map() {
   const [showTags, setShowTags] = useState<boolean>(false);
   const [newPoint, setNewPoint] = useState<boolean>(false);
   const [parameters, setParameters] = useState<PlatformParameters | null>(null);
+  const [commandStatus, setCommandStatus] = useState<CommandStatus[]>([]);
   const [mapRefreshKey, setMapRefreshKey] = useState<number>(0);
 
   const getParameters = async () => {
@@ -77,8 +80,22 @@ export default function Map() {
     }
   }, [newPoint]);
 
+  const fetchCommandStatus = async () => {
+    try {
+      const response = await showCommandStatus();
+      if (!response.success || !response.data) {
+        throw new Error('teste');
+      }
+
+      setCommandStatus(response.data.commands);
+    } catch (error) {
+      console.log('command status', error);
+    }
+  };
+
   useEffect(() => {
     getParameters();
+    fetchCommandStatus();
   }, []);
 
   // Filtra layers baseado nas permissões usando o helper reutilizável
@@ -143,6 +160,7 @@ export default function Map() {
           selectedPoints={pointsSelection}
           parameters={parameters}
           onMapRefresh={handleMapRefresh}
+          commandStatus={commandStatus}
         />
       </PageLayout>
     </MapCreationProvider>

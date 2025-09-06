@@ -1,12 +1,12 @@
-import React from 'react';
 import {
+  Button,
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Button,
 } from '@/components/ui';
+import React from 'react';
 
 interface ModalProps {
   open: boolean;
@@ -36,7 +36,7 @@ const Modal: React.FC<ModalProps> = ({
     md: 'max-w-md',
     lg: 'max-w-lg',
     xl: 'max-w-3xl',
-    full: 'w-full max-w-screen-xl min-h-[80vh]',
+    full: 'w-full max-w-screen-xl max-h-[90vh]',
     map: 'max-w-3xl',
   };
 
@@ -49,7 +49,11 @@ const Modal: React.FC<ModalProps> = ({
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
         )}
-        <div className="p-1">{children ? children : description}</div>
+        <div
+          className={`p-1 ${size === 'full' ? 'flex-1 overflow-y-auto' : 'max-h-[80vh] overflow-y-auto'}`}
+        >
+          {children ? children : description}
+        </div>
         {(footer || (showCloseButton && !isMapMode)) && (
           <DialogFooter>
             {footer || <Button onClick={onClose}>{showCloseButtonText}</Button>}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { UseFormReturn } from 'react-hook-form';
 import { Authorize } from '~/components/Authorize';
 import {
   Button,
@@ -12,25 +13,37 @@ import {
 } from '~/components/ui';
 import { Accordion } from '~/components/ui/accordion';
 import { Switch } from '~/components/ui/switch';
+import { CommandType } from '~/constants/command';
+import { PlatformParameters } from '~/interfaces/parameters';
+import sessionStorageHelper from '~/misc/session-storage-helper';
+import { CommandSendFormData } from '~/validations/commands';
+import AttentionCard from '../attention-card';
+import NumericField from '../form/numeric-field';
 import { NodeItem } from './item';
 
-export const Commands = () => {
+export const Commands = ({
+  onSubmit,
+  formAction,
+}: {
+  onSubmit: () => void;
+  formAction: UseFormReturn<CommandSendFormData>;
+}) => {
+  const parameters = sessionStorageHelper.get<PlatformParameters>('parameters-platform');
   const [openAccordionItems, setOpenAccordionItems] = useState<string[]>([]);
   const [isLightOn, setIsLightOn] = useState(false);
-  const [selectedPower, setSelectedPower] = useState<string>('');
+  const [selectedPower, setSelectedPower] = useState<number | undefined>();
   const [selectedPoint, setSelectedPoint] = useState<string>('');
   const [firmwareFile, setFirmwareFile] = useState<File | null>(null);
 
   const mockPoints = ['100005238', '100005239', '100005240'];
-  const powerOptions = ['10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'];
-
-  const handleToggleLight = () => {
-    setIsLightOn(!isLightOn);
-    console.log('Comando Ligar/Desligar:', !isLightOn ? 'LIGAR' : 'DESLIGAR');
-  };
+  const powerOptions = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
   const handleDimming = () => {
-    console.log('Enviando comando DIMERIZAR com potência:', selectedPower);
+    if (selectedPower) {
+      formAction.setValue('action', CommandType.TURN_ON_DIMMING);
+      formAction.setValue('p', selectedPower);
+      onSubmit();
+    }
   };
 
   const handleReset = () => {
@@ -63,24 +76,34 @@ export const Commands = () => {
                 <div className="md:col-span-7 space-y-3">
                   <div className="flex items-center gap-3">
                     <span>Desligar</span>
-                    <Switch checked={isLightOn} onCheckedChange={handleToggleLight} aria-readonly />
+                    <Switch
+                      checked={isLightOn}
+                      onCheckedChange={() => setIsLightOn(!isLightOn)}
+                      aria-readonly
+                    />
                     <span>Ligar</span>
                   </div>
-                  <div>
-                    <Label className="font-semibold text-gray-500">
-                      Temporizador para voltar ao modo padrão
-                    </Label>
-                    <Input name="timer" placeholder="120 s" />
-                  </div>
-                  <div className="text-sm">
-                    <span className="text-red-600 font-bold">ATENÇÃO:</span> Este é o tempo
-                    correspondente ao configurado nos parâmetros da plataforma.
-                  </div>
+
+                  <NumericField
+                    label="Temporizador para voltar ao modo padrão"
+                    name="timer"
+                    placeholder="segundos"
+                    value={String(parameters?.max_command_duration)}
+                    unit="s"
+                  />
+
+                  <AttentionCard />
                 </div>
                 <div className="md:col-span-5 flex justify-center md:justify-end items-center p-4 md:p-0">
                   <Button
                     type="button"
-                    onClick={handleToggleLight}
+                    onClick={() => {
+                      formAction.setValue(
+                        'action',
+                        isLightOn ? CommandType.TURN_ON : CommandType.TURN_OFF,
+                      );
+                      onSubmit();
+                    }}
                     className="font-semibold bg-green-600 hover:bg-green-700 w-full md:w-auto"
                   >
                     Enviar comando {isLightOn ? 'LIGAR' : 'DESLIGAR'}
@@ -96,14 +119,17 @@ export const Commands = () => {
                 <div className="md:col-span-7 space-y-3">
                   <div>
                     <Label className="font-semibold text-gray-500">Potência</Label>
-                    <Select value={selectedPower} onValueChange={setSelectedPower}>
+                    <Select
+                      value={selectedPower?.toString()}
+                      onValueChange={(value) => setSelectedPower(Number(value))}
+                    >
                       <SelectTrigger>
                         <SelectValue placeholder="10%" />
                       </SelectTrigger>
                       <SelectContent>
                         {powerOptions.map((power) => (
-                          <SelectItem key={power} value={power}>
-                            {power}
+                          <SelectItem key={power} value={power.toString()}>
+                            {power}%
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -115,10 +141,7 @@ export const Commands = () => {
                     </Label>
                     <Input name="timer-dimming" placeholder="120 s" />
                   </div>
-                  <div className="text-sm">
-                    <span className="text-red-600 font-bold">ATENÇÃO:</span> Este é o tempo
-                    correspondente ao configurado nos parâmetros da plataforma.
-                  </div>
+                  <AttentionCard />
                 </div>
                 <div className="md:col-span-5 flex justify-center md:justify-end items-center p-4 md:p-0">
                   <Button
