@@ -3,7 +3,6 @@ import { UseFormReturn } from 'react-hook-form';
 import { Authorize } from '~/components/Authorize';
 import {
   Button,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -24,19 +23,17 @@ import { NodeItem } from './item';
 export const Commands = ({
   onSubmit,
   formAction,
+  selectedPoints,
 }: {
   onSubmit: () => void;
   formAction: UseFormReturn<CommandSendFormData>;
+  selectedPoints: Array<{ label: string; value: string }>;
 }) => {
   const parameters = sessionStorageHelper.get<PlatformParameters>('parameters-platform');
   const [openAccordionItems, setOpenAccordionItems] = useState<string[]>([]);
   const [isLightOn, setIsLightOn] = useState(false);
   const [selectedPower, setSelectedPower] = useState<number | undefined>();
   const [selectedPoint, setSelectedPoint] = useState<string>('');
-  const [firmwareFile, setFirmwareFile] = useState<File | null>(null);
-
-  const mockPoints = ['100005238', '100005239', '100005240'];
-  const powerOptions = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
 
   const handleDimming = () => {
     if (selectedPower) {
@@ -55,15 +52,13 @@ export const Commands = ({
   };
 
   const handleFirmwareUpdate = () => {
-    if (firmwareFile) {
-      console.log('Atualizando firmware com arquivo:', firmwareFile.name);
-    }
+    console.log('Atualizando firmware com arquivo:');
   };
 
   return (
     <>
       <h3 className="text-base font-semibold py-1 mb-4">Comandos</h3>
-      <div className="flex-1 overflow-y-auto px-2">
+      <div className="flex-1 px-2">
         <Accordion
           type="multiple"
           value={openAccordionItems}
@@ -89,7 +84,8 @@ export const Commands = ({
                     name="timer"
                     placeholder="segundos"
                     value={String(parameters?.max_command_duration)}
-                    unit="s"
+                    unit="min"
+                    readOnly
                   />
 
                   <AttentionCard />
@@ -117,37 +113,34 @@ export const Commands = ({
             <NodeItem value="dimming" title="Dimerizar">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-7 space-y-3">
-                  <div>
-                    <Label className="font-semibold text-gray-500">Potência</Label>
-                    <Select
-                      value={selectedPower?.toString()}
-                      onValueChange={(value) => setSelectedPower(Number(value))}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="10%" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {powerOptions.map((power) => (
-                          <SelectItem key={power} value={power.toString()}>
-                            {power}%
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label className="font-semibold text-gray-500">
-                      Temporizador para voltar ao modo padrão
-                    </Label>
-                    <Input name="timer-dimming" placeholder="120 s" />
-                  </div>
+                  <NumericField
+                    label="Potência"
+                    name="p"
+                    placeholder="%"
+                    unit="%"
+                    value={String(selectedPower?.toString())}
+                    onChange={(value) => {
+                      setSelectedPower(value);
+                    }}
+                    min={0}
+                    max={100}
+                    step={5}
+                  />
+                  <NumericField
+                    label="Temporizador para voltar ao modo padrão"
+                    name="timer"
+                    placeholder="segundos"
+                    value={String(parameters?.max_command_duration)}
+                    unit="min"
+                    readOnly
+                  />
                   <AttentionCard />
                 </div>
                 <div className="md:col-span-5 flex justify-center md:justify-end items-center p-4 md:p-0">
                   <Button
                     type="button"
                     onClick={handleDimming}
-                    disabled={!selectedPower}
+                    disabled={selectedPower === undefined}
                     className="font-semibold bg-green-600 hover:bg-green-700"
                   >
                     Enviar comando DIMERIZAR
@@ -234,9 +227,9 @@ export const Commands = ({
                         <SelectValue placeholder="Selecione o no do comando reset" />
                       </SelectTrigger>
                       <SelectContent>
-                        {mockPoints.map((point) => (
-                          <SelectItem key={point} value={point}>
-                            Ponto {point}
+                        {selectedPoints.map((point) => (
+                          <SelectItem key={point.value} value={point.value}>
+                            {point.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -260,49 +253,15 @@ export const Commands = ({
           <Authorize permission="send_command_firmware_update">
             <NodeItem value="firmware" title="Atualizar Firmware">
               <div className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="font-semibold text-gray-500 mb-2 block">
-                      Tentar todo do novo Firmware
-                    </Label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-md p-4 text-center">
-                      <input
-                        type="file"
-                        accept=".bin,.hex,.fw"
-                        onChange={(e) => setFirmwareFile(e.target.files?.[0] || null)}
-                        className="hidden"
-                        id="firmware-upload"
-                      />
-                      <label
-                        htmlFor="firmware-upload"
-                        className="cursor-pointer text-sm text-gray-600 hover:text-gray-800"
-                      >
-                        {firmwareFile ? firmwareFile.name : 'Clique para selecionar arquivo'}
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label className="font-semibold text-gray-500 mb-2 block">
-                      Tentar do Frane do novo Firmware
-                    </Label>
-                    <div className="text-sm text-gray-600 p-4 border rounded-md h-[80px] flex items-center">
-                      Frane do Firmware conforme histórico especificado no item anterior
-                    </div>
-                  </div>
-                </div>
+                <div className="grid md:grid-cols-2 gap-4">Atualizar firmware</div>
 
                 <div className="flex justify-center gap-4">
                   <Button
                     type="button"
                     onClick={handleFirmwareUpdate}
-                    disabled={!firmwareFile}
                     className="font-semibold bg-green-600 hover:bg-green-700 px-8"
                   >
                     Enviar comando Atualizar Firmware
-                  </Button>
-                  <Button type="button" variant="outline" className="px-8">
-                    Cancelar da Atualização
                   </Button>
                 </div>
               </div>

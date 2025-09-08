@@ -91,7 +91,6 @@ export const ModalCommand = ({
         setShowModalStatusCommand(true);
       }, 1100);
     } catch (error) {
-      console.log('estou aqui?', error);
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       showError('Erro ao enviar o comando', [errorMessage]);
     }
@@ -186,7 +185,14 @@ export const ModalCommand = ({
               />
             </div>
           )}
-          <Commands onSubmit={handleSaveClick} formAction={form} />
+          <Commands
+            onSubmit={handleSaveClick}
+            formAction={form}
+            selectedPoints={points.map((point) => ({
+              label: point.tag,
+              value: point.id.toString(),
+            }))}
+          />
         </div>
       </Modal>
       <ModalConfirmPassword

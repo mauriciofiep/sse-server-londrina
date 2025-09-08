@@ -52,7 +52,12 @@ const ModalConfirmPassword = ({
                 <FormItem>
                   <Label htmlFor="password">Para prosseguir, inform a sua senha.*</Label>
                   <FormControl>
-                    <Input id="password" type="text" placeholder="Digite sua senha" {...field} />
+                    <Input
+                      id="password"
+                      type="password"
+                      placeholder="Digite sua senha"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

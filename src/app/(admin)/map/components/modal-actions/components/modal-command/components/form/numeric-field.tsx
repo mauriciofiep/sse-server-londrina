@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Input, Label } from '~/components/ui';
 
 const NumericField = ({
@@ -6,13 +7,49 @@ const NumericField = ({
   value,
   placeholder = 'informe o valor',
   unit = 's',
+  className = 'w-20',
+  readOnly,
+  onChange,
+  min,
+  max,
+  step,
 }: {
   label: string;
   name: string;
   value: string;
   placeholder: string;
   unit: string;
+  className?: string;
+  readOnly?: boolean;
+  onChange?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
 }) => {
+  const [error, setError] = useState<string>('');
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const inputValue = Number(e.target.value);
+
+    if (max !== undefined && inputValue > max) {
+      setError(`Valor máximo permitido é ${max}`);
+      return;
+    }
+
+    if (min !== undefined && inputValue < min) {
+      setError(`Valor mínimo permitido é ${min}`);
+      return;
+    }
+
+    if (step !== undefined && inputValue % step !== 0) {
+      setError(`Valor deve ser múltiplo de ${step}`);
+      return;
+    }
+
+    setError('');
+    onChange?.(inputValue);
+  };
+
   return (
     <div>
       {label && (
@@ -26,12 +63,17 @@ const NumericField = ({
           name={name}
           placeholder={placeholder}
           value={value}
-          className="w-20"
+          className={`${className} ${error ? 'border-red-500 focus-visible:ring-red-500' : ''}`}
           type="number"
-          readOnly
+          readOnly={readOnly}
+          min={min}
+          max={max}
+          step={step}
+          onChange={handleChange}
         />
         {unit && <span className="ml-2">{unit}</span>}
       </div>
+      {error && <small className="text-red-500 mt-1">{error}</small>}
     </div>
   );
 };
