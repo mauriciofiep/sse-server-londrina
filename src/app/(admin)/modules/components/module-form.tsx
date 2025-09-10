@@ -1,31 +1,31 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
-import { z } from 'zod';
-import { useForm } from 'react-hook-form';
 import {
   Card,
   Form,
-  FormItem,
-  FormField,
   FormControl,
+  FormField,
+  FormItem,
   FormMessage,
+  Input,
   Label,
   LoadingSpinner,
-  Input,
 } from '@/components/ui';
-import { ROUTES } from '~/configs/routes';
-import { BadgeCase } from '~/components/badge';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition } from 'react';
+import { useForm } from 'react-hook-form';
+import { z } from 'zod';
+import { storeModuleAction, updateModuleAction } from '~/app/actions/modules';
+import { BadgeCase } from '~/components/badge';
 import { Column, DataTable } from '~/components/DataTable';
 import { FormActions } from '~/components/form/FormActions';
 import { InputMACField } from '~/components/form/InputMACField';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { StatusToggleField } from '~/components/form/StatusToggleField';
-import { ModulePublicLightingPoint, Module } from '~/interfaces/modules';
+import { ROUTES } from '~/configs/routes';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { Module, ModulePublicLightingPoint } from '~/interfaces/modules';
 import { cleanMacAddress, formatDate, formatMacAddress } from '~/misc/format';
-import { storeModuleAction, updateModuleAction } from '~/app/actions/modules';
 
 interface ModuleFormProps {
   module?: Module;
@@ -155,6 +155,8 @@ export const ModuleForm = ({ module, schema, readOnly = false }: ModuleFormProps
                       value={field.value}
                       onChange={field.onChange}
                       disabled={readOnly || isPending}
+                      maxLength={23}
+                      placeholder="00:00:00:00:00:00:00:00"
                     />
                   </FormControl>
                   <FormMessage />
