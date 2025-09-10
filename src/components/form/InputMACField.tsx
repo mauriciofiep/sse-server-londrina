@@ -1,5 +1,5 @@
-import React from 'react';
 import { Input } from '@/components/ui';
+import React from 'react';
 
 interface InputMACFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'> {
@@ -7,7 +7,13 @@ interface InputMACFieldProps
   onChange: (value: string) => void;
 }
 
-export const InputMACField: React.FC<InputMACFieldProps> = ({ value, onChange, ...props }) => {
+export const InputMACField: React.FC<InputMACFieldProps> = ({
+  value,
+  onChange,
+  placeholder = '00:00:00:00:00:00',
+  maxLength = 17,
+  ...props
+}) => {
   // Normaliza o valor (remove ":" se existirem e depois formata)
   const formatDisplay = (rawMac: string): string => {
     if (!rawMac) return '';
@@ -32,8 +38,8 @@ export const InputMACField: React.FC<InputMACFieldProps> = ({ value, onChange, .
       {...props}
       value={displayValue}
       onChange={handleChange}
-      placeholder="00:00:00:00:00:00"
-      maxLength={17}
+      placeholder={placeholder}
+      maxLength={maxLength}
     />
   );
 };
