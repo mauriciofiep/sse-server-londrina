@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { showCommandStatus } from '~/app/actions/command';
-import { ACTIVE_COMMAND_STATUSES, POLLING_INTERVAL, getCommandTimeoutInMilliseconds } from '~/constants/command';
+import {
+  ACTIVE_COMMAND_STATUSES,
+  POLLING_INTERVAL,
+  getCommandTimeoutInMilliseconds,
+} from '~/constants/command';
 import { CommandStatus } from '~/interfaces/commands';
 
 interface UseCommandPollingReturn {
