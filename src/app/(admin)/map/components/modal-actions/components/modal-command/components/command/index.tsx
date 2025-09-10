@@ -12,7 +12,7 @@ import {
 } from '~/components/ui';
 import { Accordion } from '~/components/ui/accordion';
 import { Switch } from '~/components/ui/switch';
-import { CommandType } from '~/constants/command';
+import { CommandType, RESET_TYPE_OPTIONS } from '~/constants/command';
 import { PlatformParameters } from '~/interfaces/parameters';
 import sessionStorageHelper from '~/misc/session-storage-helper';
 import { CommandSendFormData } from '~/validations/commands';
@@ -23,17 +23,17 @@ import { NodeItem } from './item';
 export const Commands = ({
   onSubmit,
   formAction,
-  selectedPoints,
+  isPending,
 }: {
   onSubmit: () => void;
   formAction: UseFormReturn<CommandSendFormData>;
-  selectedPoints: Array<{ label: string; value: string }>;
+  isPending?: boolean;
 }) => {
   const parameters = sessionStorageHelper.get<PlatformParameters>('parameters-platform');
   const [openAccordionItems, setOpenAccordionItems] = useState<string[]>([]);
   const [isLightOn, setIsLightOn] = useState(false);
   const [selectedPower, setSelectedPower] = useState<number | undefined>();
-  const [selectedPoint, setSelectedPoint] = useState<string>('');
+  const [selectedResetType, setSelectedResetType] = useState<number | undefined>(undefined);
 
   const handleDimming = () => {
     if (selectedPower) {
@@ -44,7 +44,11 @@ export const Commands = ({
   };
 
   const handleReset = () => {
-    console.log('Enviando comando RESET para ponto:', selectedPoint);
+    if (selectedResetType !== undefined) {
+      formAction.setValue('action', CommandType.RESET_LIGHTNING);
+      formAction.setValue('tr', selectedResetType);
+      onSubmit();
+    }
   };
 
   const handleRequestStatus = () => {
@@ -101,6 +105,7 @@ export const Commands = ({
                       onSubmit();
                     }}
                     className="font-semibold bg-green-600 hover:bg-green-700 w-full md:w-auto"
+                    disabled={isPending}
                   >
                     Enviar comando {isLightOn ? 'LIGAR' : 'DESLIGAR'}
                   </Button>
@@ -140,7 +145,7 @@ export const Commands = ({
                   <Button
                     type="button"
                     onClick={handleDimming}
-                    disabled={selectedPower === undefined}
+                    disabled={selectedPower === undefined || isPending}
                     className="font-semibold bg-green-600 hover:bg-green-700"
                   >
                     Enviar comando DIMERIZAR
@@ -208,6 +213,7 @@ export const Commands = ({
                     type="button"
                     onClick={handleRequestStatus}
                     className="font-semibold bg-green-600 hover:bg-green-700"
+                    disabled={isPending}
                   >
                     Enviar comando SOLICITAR STATUS
                   </Button>
@@ -222,14 +228,19 @@ export const Commands = ({
                 <div className="md:col-span-7 space-y-3">
                   <div>
                     <Label className="font-semibold text-gray-500">Tipo do comando reset</Label>
-                    <Select value={selectedPoint} onValueChange={setSelectedPoint}>
+                    <Select
+                      value={selectedResetType?.toString()}
+                      onValueChange={(value) => {
+                        setSelectedResetType(Number(value));
+                      }}
+                    >
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecione o no do comando reset" />
+                        <SelectValue placeholder="Selecione o tipo do comando reset" />
                       </SelectTrigger>
                       <SelectContent>
-                        {selectedPoints.map((point) => (
-                          <SelectItem key={point.value} value={point.value}>
-                            {point.label}
+                        {RESET_TYPE_OPTIONS.map((resetType) => (
+                          <SelectItem key={resetType.value} value={resetType.value}>
+                            {resetType.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -240,7 +251,7 @@ export const Commands = ({
                   <Button
                     type="button"
                     onClick={handleReset}
-                    disabled={!selectedPoint}
+                    disabled={selectedResetType === undefined || isPending}
                     className="font-semibold bg-green-600 hover:bg-green-700"
                   >
                     Enviar comando RESET
@@ -260,6 +271,7 @@ export const Commands = ({
                     type="button"
                     onClick={handleFirmwareUpdate}
                     className="font-semibold bg-green-600 hover:bg-green-700 px-8"
+                    disabled={isPending}
                   >
                     Enviar comando Atualizar Firmware
                   </Button>

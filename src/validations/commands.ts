@@ -8,7 +8,7 @@ export const commandsSendFormSchema = z
     action: positiveInt,
     password: z.string().min(1, 'Campo obrigatório'),
     p: positiveInt.optional(),
-    tr: positiveInt.optional(),
+    tr: z.number().int().min(0).optional(),
   })
   .refine(
     (data) => {

@@ -2,6 +2,8 @@
 // ANOMALY TYPES
 // ===============================================
 
+import { createOptionsFromEnumLabels } from '~/misc/create-options-from-enum-labels';
+
 /**
  * Enumeração dos tipos de anomalias do sistema
  * Define as diferentes categorias de problemas que podem afetar a iluminação
@@ -51,13 +53,4 @@ export const ANOMALY_TYPE_LABELS = {
  * <Select options={ANOMALY_TYPE_OPTIONS} />
  * ```
  */
-export const ANOMALY_TYPE_OPTIONS = [
-  {
-    label: ANOMALY_TYPE_LABELS[AnomalyType.POWER_OUTAGE],
-    value: AnomalyType.POWER_OUTAGE,
-  },
-  {
-    label: ANOMALY_TYPE_LABELS[AnomalyType.NATURAL_PHENOMENON],
-    value: AnomalyType.NATURAL_PHENOMENON,
-  },
-];
+export const ANOMALY_TYPE_OPTIONS = createOptionsFromEnumLabels(ANOMALY_TYPE_LABELS);

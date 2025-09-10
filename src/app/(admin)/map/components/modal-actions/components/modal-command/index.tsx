@@ -42,6 +42,7 @@ export const ModalCommand = ({
       remote_management_module: [],
       password: '',
       action: undefined,
+      tr: undefined,
     },
   });
 
@@ -59,6 +60,7 @@ export const ModalCommand = ({
   const handleSubmit = async () => {
     const isValid = await form.trigger();
     if (!isValid) {
+      console.log('deu erro?', isValid, form.getValues());
       setShowConfirmModal(false);
       return;
     }
@@ -66,34 +68,37 @@ export const ModalCommand = ({
   };
 
   const onSubmit = async () => {
-    try {
-      const payload = form.getValues();
+    const payload = form.getValues();
+    console.log('o que estou mandando', payload);
+    startTransition(async () => {
+      try {
+        const response = await sendCommand(payload);
 
-      const response = await sendCommand(payload);
-
-      if (!response.success) {
-        if (response.errors) {
-          setFormErrorsFromApi(response.errors, form.setError);
-          return;
+        if (!response.success) {
+          if (response.errors) {
+            setFormErrorsFromApi(response.errors, form.setError);
+            return;
+          }
+          throw new Error(response.error);
         }
-        throw new Error(response.error);
+
+        showSuccess('Sucesso', ['Comando enviado com sucesso!'], 1000);
+        setShowConfirmModal(false);
+        setShow(false);
+
+        const responseStatus = await showCommandStatus();
+        setCommandStatus(responseStatus?.data?.commands ?? []);
+
+        // Aguarda um pouco para a modal de sucesso aparecer, depois abre o status
+        setTimeout(() => {
+          setShowModalStatusCommand(true);
+        }, 1100);
+      } catch (error) {
+        console.log('???', error);
+        const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+        showError('Erro ao enviar o comando', [errorMessage]);
       }
-
-      showSuccess('Sucesso', ['Comando enviado com sucesso!'], 1000);
-      setShowConfirmModal(false);
-      setShow(false);
-
-      const responseStatus = await showCommandStatus();
-      setCommandStatus(responseStatus?.data?.commands ?? []);
-
-      // Aguarda um pouco para a modal de sucesso aparecer, depois abre o status
-      setTimeout(() => {
-        setShowModalStatusCommand(true);
-      }, 1100);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-      showError('Erro ao enviar o comando', [errorMessage]);
-    }
+    });
   };
 
   useEffect(() => {
@@ -185,14 +190,7 @@ export const ModalCommand = ({
               />
             </div>
           )}
-          <Commands
-            onSubmit={handleSaveClick}
-            formAction={form}
-            selectedPoints={points.map((point) => ({
-              label: point.tag,
-              value: point.id.toString(),
-            }))}
-          />
+          <Commands onSubmit={handleSaveClick} formAction={form} isPending={isPending} />
         </div>
       </Modal>
       <ModalConfirmPassword

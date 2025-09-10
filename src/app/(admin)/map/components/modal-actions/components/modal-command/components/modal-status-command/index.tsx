@@ -1,53 +1,23 @@
-import { useEffect, useState } from 'react';
-import { cancelCommand, clearCommandStatus } from '~/app/actions/command';
+import { FC } from 'react';
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
-import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { CommandStatus } from '~/interfaces/commands';
-import { getLatestCommandsByPoint } from '../../utils/get-latest-command-by-point';
 import StatusCard from './components/status-card';
+import { useCommandButtonStates } from './hooks/use-command-button-states';
+import { useCommandHandlers } from './hooks/use-command-handlers';
+import { useCommandPolling } from './hooks/use-command-polling';
+import { useLatestCommandsByPoint } from './hooks/use-latest-commands-by-point';
+import { ModalStatusCommandProps } from './types';
 
-const ModalStatusCommand = ({
+const ModalStatusCommand: FC<ModalStatusCommandProps> = ({
   show,
-  status = [],
+  status: initialStatus = [],
   setShow,
-}: {
-  show: boolean;
-  status: CommandStatus[];
-  setShow: (data: boolean) => void;
 }) => {
-  const { showError, showSuccess } = useMessageDialog();
-  const [data, setData] = useState<Record<string, CommandStatus[]>>({});
-  useEffect(() => {
-    const respopnse = getLatestCommandsByPoint(status);
-    setData(respopnse);
-  }, [status]);
-
-  const handleCancelCommand = async () => {
-    try {
-      const response = await cancelCommand();
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-      showSuccess('Sucesso', ['Comando cancelado com sucesso']);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-      showError('Erro ao enviar o comando', [errorMessage], 3000);
-    }
-  };
-
-  const handleClearCommand = async () => {
-    try {
-      const response = await clearCommandStatus();
-      if (!response.success) {
-        throw new Error(response.error);
-      }
-      showSuccess('Sucesso', ['Status foi limpado com sucesso']);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
-      showError('Erro ao enviar o comando', [errorMessage], 3000);
-    }
-  };
+  const { status, isPolling } = useCommandPolling(show, initialStatus);
+  const { shouldShowCancelButton, shouldShowClearButton, shouldShowDownloadButton } =
+    useCommandButtonStates(status);
+  const { handleCancelCommand, handleClearCommand, handleDownload } = useCommandHandlers();
+  const data = useLatestCommandsByPoint(status);
 
   return (
     <Modal
@@ -57,17 +27,25 @@ const ModalStatusCommand = ({
       onClose={() => setShow(false)}
       footer={
         <div className="flex gap-4">
-          <Button variant="outlineGreen" onClick={() => setShow(false)}>
-            Gerar log de comandos
+          <Button
+            variant="outlineGreen"
+            onClick={handleDownload}
+            disabled={!shouldShowDownloadButton || isPolling}
+          >
+            Gerar relatório de erros
           </Button>
 
-          <Button variant="default" onClick={handleClearCommand}>
-            Limpar status
-          </Button>
+          {shouldShowClearButton && (
+            <Button variant="default" onClick={handleClearCommand}>
+              Limpar status
+            </Button>
+          )}
 
-          <Button variant="destructive" onClick={handleCancelCommand}>
-            Cancelar Operação
-          </Button>
+          {shouldShowCancelButton && (
+            <Button variant="destructive" onClick={handleCancelCommand}>
+              Cancelar Operação
+            </Button>
+          )}
         </div>
       }
     >

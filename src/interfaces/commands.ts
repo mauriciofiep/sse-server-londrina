@@ -23,6 +23,7 @@ export interface CommandStatus {
   error_message: string | null;
   created_at: string;
   updated_at: string;
+  cancel_command?: CommandStatus;
 }
 
 export interface CommandStatusResponse {
