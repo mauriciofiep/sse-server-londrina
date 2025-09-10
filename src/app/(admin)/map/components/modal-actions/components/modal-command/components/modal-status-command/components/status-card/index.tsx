@@ -76,7 +76,7 @@ const StatusCard = ({ command }: { command: CommandStatus }) => {
 
       <div className="flex items-center justify-between">
         <div className="font-medium text-sm">{command.mac}</div>
-        <CountdownTimer createdAt={command.created_at} />
+        <CountdownTimer status={command.status} updatedAt={command.updated_at} />
       </div>
 
       {command.cancel_command && (
