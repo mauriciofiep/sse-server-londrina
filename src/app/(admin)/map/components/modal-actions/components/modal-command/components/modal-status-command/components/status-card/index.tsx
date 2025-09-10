@@ -1,6 +1,7 @@
 import { Ban, CircleCheck, CirclePause, CircleX, Hourglass } from 'lucide-react';
 import { FaCircleQuestion } from 'react-icons/fa6';
 import { CommandStatus } from '~/interfaces/commands';
+import { formatMacAddress } from '~/misc/format';
 import { CountdownTimer } from '../countdown-timer';
 
 const getStatusStyle = (status: number) => {
@@ -75,7 +76,7 @@ const StatusCard = ({ command }: { command: CommandStatus }) => {
       </div>
 
       <div className="flex items-center justify-between">
-        <div className="font-medium text-sm">{command.mac}</div>
+        <div className="font-medium text-sm">{formatMacAddress(command.mac)}</div>
         <CountdownTimer status={command.status} updatedAt={command.updated_at} />
       </div>
 
