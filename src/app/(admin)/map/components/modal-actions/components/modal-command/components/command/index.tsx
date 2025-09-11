@@ -55,10 +55,6 @@ export const Commands = ({
     console.log('Solicitando STATUS');
   };
 
-  const handleFirmwareUpdate = () => {
-    console.log('Atualizando firmware com arquivo:');
-  };
-
   return (
     <>
       <h3 className="text-base font-semibold py-1 mb-4">Comandos</h3>
@@ -255,25 +251,6 @@ export const Commands = ({
                     className="font-semibold bg-green-600 hover:bg-green-700"
                   >
                     Enviar comando RESET
-                  </Button>
-                </div>
-              </div>
-            </NodeItem>
-          </Authorize>
-
-          <Authorize permission="send_command_firmware_update">
-            <NodeItem value="firmware" title="Atualizar Firmware">
-              <div className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">Atualizar firmware</div>
-
-                <div className="flex justify-center gap-4">
-                  <Button
-                    type="button"
-                    onClick={handleFirmwareUpdate}
-                    className="font-semibold bg-green-600 hover:bg-green-700 px-8"
-                    disabled={isPending}
-                  >
-                    Enviar comando Atualizar Firmware
                   </Button>
                 </div>
               </div>

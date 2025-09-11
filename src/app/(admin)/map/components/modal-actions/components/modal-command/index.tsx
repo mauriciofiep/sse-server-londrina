@@ -60,7 +60,6 @@ export const ModalCommand = ({
   const handleSubmit = async () => {
     const isValid = await form.trigger();
     if (!isValid) {
-      console.log('deu erro?', isValid, form.getValues());
       setShowConfirmModal(false);
       return;
     }
@@ -69,7 +68,6 @@ export const ModalCommand = ({
 
   const onSubmit = async () => {
     const payload = form.getValues();
-    console.log('o que estou mandando', payload);
     startTransition(async () => {
       try {
         const response = await sendCommand(payload);
@@ -94,7 +92,6 @@ export const ModalCommand = ({
           setShowModalStatusCommand(true);
         }, 1100);
       } catch (error) {
-        console.log('???', error);
         const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
         showError('Erro ao enviar o comando', [errorMessage]);
       }
