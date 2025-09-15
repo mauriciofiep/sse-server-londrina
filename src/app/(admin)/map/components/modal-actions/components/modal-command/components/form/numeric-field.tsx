@@ -21,7 +21,7 @@ const NumericField = ({
   unit: string;
   className?: string;
   readOnly?: boolean;
-  onChange?: (value: number) => void;
+  onChange?: (value: number | undefined) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -29,25 +29,37 @@ const NumericField = ({
   const [error, setError] = useState<string>('');
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const inputValue = Number(e.target.value);
+    const inputValue = e.target.value;
 
-    if (max !== undefined && inputValue > max) {
+    if (!inputValue) {
+      setError('');
+      onChange?.(undefined);
+      return;
+    }
+
+    const numValue = Number(inputValue);
+    if (isNaN(numValue)) {
+      setError('Valor inválido');
+      return;
+    }
+
+    if (max !== undefined && numValue > max) {
       setError(`Valor máximo permitido é ${max}`);
       return;
     }
 
-    if (min !== undefined && inputValue < min) {
+    if (min !== undefined && numValue < min) {
       setError(`Valor mínimo permitido é ${min}`);
       return;
     }
 
-    if (step !== undefined && inputValue % step !== 0) {
+    if (step !== undefined && numValue % step !== 0) {
       setError(`Valor deve ser múltiplo de ${step}`);
       return;
     }
 
     setError('');
-    onChange?.(inputValue);
+    onChange?.(numValue);
   };
 
   return (
