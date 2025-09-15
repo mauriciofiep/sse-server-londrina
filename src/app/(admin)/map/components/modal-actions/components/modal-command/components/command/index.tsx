@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import { UseFormReturn } from 'react-hook-form';
 import { Authorize } from '~/components/Authorize';
 import {
   Button,
-  Input,
   Label,
   Select,
   SelectContent,
@@ -12,45 +12,53 @@ import {
 } from '~/components/ui';
 import { Accordion } from '~/components/ui/accordion';
 import { Switch } from '~/components/ui/switch';
+import { CommandType, RESET_TYPE_OPTIONS } from '~/constants/command';
+import { PlatformParameters } from '~/interfaces/parameters';
+import sessionStorageHelper from '~/misc/session-storage-helper';
+import { CommandSendFormData } from '~/validations/commands';
+import AttentionCard from '../attention-card';
+import NumericField from '../form/numeric-field';
 import { NodeItem } from './item';
 
-export const Commands = () => {
+export const Commands = ({
+  onSubmit,
+  formAction,
+  isPending,
+}: {
+  onSubmit: () => void;
+  formAction: UseFormReturn<CommandSendFormData>;
+  isPending?: boolean;
+}) => {
+  const parameters = sessionStorageHelper.get<PlatformParameters>('parameters-platform');
   const [openAccordionItems, setOpenAccordionItems] = useState<string[]>([]);
   const [isLightOn, setIsLightOn] = useState(false);
-  const [selectedPower, setSelectedPower] = useState<string>('');
-  const [selectedPoint, setSelectedPoint] = useState<string>('');
-  const [firmwareFile, setFirmwareFile] = useState<File | null>(null);
-
-  const mockPoints = ['100005238', '100005239', '100005240'];
-  const powerOptions = ['10%', '20%', '30%', '40%', '50%', '60%', '70%', '80%', '90%', '100%'];
-
-  const handleToggleLight = () => {
-    setIsLightOn(!isLightOn);
-    console.log('Comando Ligar/Desligar:', !isLightOn ? 'LIGAR' : 'DESLIGAR');
-  };
+  const [selectedPower, setSelectedPower] = useState<number | undefined>();
+  const [selectedResetType, setSelectedResetType] = useState<number | undefined>(undefined);
 
   const handleDimming = () => {
-    console.log('Enviando comando DIMERIZAR com potência:', selectedPower);
+    if (selectedPower) {
+      formAction.setValue('action', CommandType.TURN_ON_DIMMING);
+      formAction.setValue('p', selectedPower);
+      onSubmit();
+    }
   };
 
   const handleReset = () => {
-    console.log('Enviando comando RESET para ponto:', selectedPoint);
+    if (selectedResetType !== undefined) {
+      formAction.setValue('action', CommandType.RESET_LIGHTNING);
+      formAction.setValue('tr', selectedResetType);
+      onSubmit();
+    }
   };
 
   const handleRequestStatus = () => {
     console.log('Solicitando STATUS');
   };
 
-  const handleFirmwareUpdate = () => {
-    if (firmwareFile) {
-      console.log('Atualizando firmware com arquivo:', firmwareFile.name);
-    }
-  };
-
   return (
     <>
       <h3 className="text-base font-semibold py-1 mb-4">Comandos</h3>
-      <div className="flex-1 overflow-y-auto px-2">
+      <div className="flex-1 px-2">
         <Accordion
           type="multiple"
           value={openAccordionItems}
@@ -63,25 +71,37 @@ export const Commands = () => {
                 <div className="md:col-span-7 space-y-3">
                   <div className="flex items-center gap-3">
                     <span>Desligar</span>
-                    <Switch checked={isLightOn} onCheckedChange={handleToggleLight} aria-readonly />
+                    <Switch
+                      checked={isLightOn}
+                      onCheckedChange={() => setIsLightOn(!isLightOn)}
+                      aria-readonly
+                    />
                     <span>Ligar</span>
                   </div>
-                  <div>
-                    <Label className="font-semibold text-gray-500">
-                      Temporizador para voltar ao modo padrão
-                    </Label>
-                    <Input name="timer" placeholder="120 s" />
-                  </div>
-                  <div className="text-sm">
-                    <span className="text-red-600 font-bold">ATENÇÃO:</span> Este é o tempo
-                    correspondente ao configurado nos parâmetros da plataforma.
-                  </div>
+
+                  <NumericField
+                    label="Temporizador para voltar ao modo padrão"
+                    name="timer"
+                    placeholder="segundos"
+                    value={String(parameters?.max_command_duration)}
+                    unit="min"
+                    readOnly
+                  />
+
+                  <AttentionCard />
                 </div>
                 <div className="md:col-span-5 flex justify-center md:justify-end items-center p-4 md:p-0">
                   <Button
                     type="button"
-                    onClick={handleToggleLight}
+                    onClick={() => {
+                      formAction.setValue(
+                        'action',
+                        isLightOn ? CommandType.TURN_ON : CommandType.TURN_OFF,
+                      );
+                      onSubmit();
+                    }}
                     className="font-semibold bg-green-600 hover:bg-green-700 w-full md:w-auto"
+                    disabled={isPending}
                   >
                     Enviar comando {isLightOn ? 'LIGAR' : 'DESLIGAR'}
                   </Button>
@@ -94,37 +114,34 @@ export const Commands = () => {
             <NodeItem value="dimming" title="Dimerizar">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                 <div className="md:col-span-7 space-y-3">
-                  <div>
-                    <Label className="font-semibold text-gray-500">Potência</Label>
-                    <Select value={selectedPower} onValueChange={setSelectedPower}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="10%" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {powerOptions.map((power) => (
-                          <SelectItem key={power} value={power}>
-                            {power}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label className="font-semibold text-gray-500">
-                      Temporizador para voltar ao modo padrão
-                    </Label>
-                    <Input name="timer-dimming" placeholder="120 s" />
-                  </div>
-                  <div className="text-sm">
-                    <span className="text-red-600 font-bold">ATENÇÃO:</span> Este é o tempo
-                    correspondente ao configurado nos parâmetros da plataforma.
-                  </div>
+                  <NumericField
+                    label="Potência"
+                    name="p"
+                    placeholder="%"
+                    unit="%"
+                    value={String(selectedPower?.toString())}
+                    onChange={(value) => {
+                      setSelectedPower(value);
+                    }}
+                    min={0}
+                    max={100}
+                    step={5}
+                  />
+                  <NumericField
+                    label="Temporizador para voltar ao modo padrão"
+                    name="timer"
+                    placeholder="segundos"
+                    value={String(parameters?.max_command_duration)}
+                    unit="min"
+                    readOnly
+                  />
+                  <AttentionCard />
                 </div>
                 <div className="md:col-span-5 flex justify-center md:justify-end items-center p-4 md:p-0">
                   <Button
                     type="button"
                     onClick={handleDimming}
-                    disabled={!selectedPower}
+                    disabled={selectedPower === undefined || isPending}
                     className="font-semibold bg-green-600 hover:bg-green-700"
                   >
                     Enviar comando DIMERIZAR
@@ -192,6 +209,7 @@ export const Commands = () => {
                     type="button"
                     onClick={handleRequestStatus}
                     className="font-semibold bg-green-600 hover:bg-green-700"
+                    disabled={isPending}
                   >
                     Enviar comando SOLICITAR STATUS
                   </Button>
@@ -206,14 +224,19 @@ export const Commands = () => {
                 <div className="md:col-span-7 space-y-3">
                   <div>
                     <Label className="font-semibold text-gray-500">Tipo do comando reset</Label>
-                    <Select value={selectedPoint} onValueChange={setSelectedPoint}>
+                    <Select
+                      value={selectedResetType?.toString()}
+                      onValueChange={(value) => {
+                        setSelectedResetType(Number(value));
+                      }}
+                    >
                       <SelectTrigger>
-                        <SelectValue placeholder="Selecione o no do comando reset" />
+                        <SelectValue placeholder="Selecione o tipo do comando reset" />
                       </SelectTrigger>
                       <SelectContent>
-                        {mockPoints.map((point) => (
-                          <SelectItem key={point} value={point}>
-                            Ponto {point}
+                        {RESET_TYPE_OPTIONS.map((resetType) => (
+                          <SelectItem key={resetType.value} value={resetType.value}>
+                            {resetType.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -224,62 +247,10 @@ export const Commands = () => {
                   <Button
                     type="button"
                     onClick={handleReset}
-                    disabled={!selectedPoint}
+                    disabled={selectedResetType === undefined || isPending}
                     className="font-semibold bg-green-600 hover:bg-green-700"
                   >
                     Enviar comando RESET
-                  </Button>
-                </div>
-              </div>
-            </NodeItem>
-          </Authorize>
-
-          <Authorize permission="send_command_firmware_update">
-            <NodeItem value="firmware" title="Atualizar Firmware">
-              <div className="space-y-4">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="font-semibold text-gray-500 mb-2 block">
-                      Tentar todo do novo Firmware
-                    </Label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-md p-4 text-center">
-                      <input
-                        type="file"
-                        accept=".bin,.hex,.fw"
-                        onChange={(e) => setFirmwareFile(e.target.files?.[0] || null)}
-                        className="hidden"
-                        id="firmware-upload"
-                      />
-                      <label
-                        htmlFor="firmware-upload"
-                        className="cursor-pointer text-sm text-gray-600 hover:text-gray-800"
-                      >
-                        {firmwareFile ? firmwareFile.name : 'Clique para selecionar arquivo'}
-                      </label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label className="font-semibold text-gray-500 mb-2 block">
-                      Tentar do Frane do novo Firmware
-                    </Label>
-                    <div className="text-sm text-gray-600 p-4 border rounded-md h-[80px] flex items-center">
-                      Frane do Firmware conforme histórico especificado no item anterior
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex justify-center gap-4">
-                  <Button
-                    type="button"
-                    onClick={handleFirmwareUpdate}
-                    disabled={!firmwareFile}
-                    className="font-semibold bg-green-600 hover:bg-green-700 px-8"
-                  >
-                    Enviar comando Atualizar Firmware
-                  </Button>
-                  <Button type="button" variant="outline" className="px-8">
-                    Cancelar da Atualização
                   </Button>
                 </div>
               </div>

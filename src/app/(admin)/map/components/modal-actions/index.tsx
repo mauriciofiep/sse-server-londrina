@@ -1,5 +1,5 @@
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import TemporaryModePointSelector from '~/app/(admin)/operation-modes/temporary/helpers/temporary-mode-point-selector';
 import { PublicLightingPointProvider } from '~/app/(admin)/public-lighting-points/contexts/public-lighting-point-context';
 import { ActionButton } from '~/components/actions';
@@ -10,6 +10,8 @@ import { FeatureType } from '~/constants/map';
 import { isCommandPoint } from '~/constants/point';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { useProfile } from '~/contexts/ProfileContext';
+
+import { CommandStatus } from '~/interfaces/commands';
 import type { PlatformParameters } from '~/interfaces/parameters';
 import { detectFeatureType, hasRequiredPermissionMap } from '../../helpers/helpers';
 import { ModalAlert } from './components/modal-alert';
@@ -25,12 +27,14 @@ export const ModalActions = ({
   selectedPoints,
   parameters,
   onMapRefresh,
+  commandStatus,
 }: {
   show: boolean;
   selectedPoints: GeoJSON.Feature[] | null;
   parameters: PlatformParameters | null;
   setShow: (data: boolean) => void;
   onMapRefresh?: () => void;
+  commandStatus: CommandStatus[];
 }) => {
   const commandPermissions = [
     'send_command_turn_on_off',
@@ -116,6 +120,15 @@ export const ModalActions = ({
       </Button>
     );
   };
+
+  // Se existir comando executado, abrirá a modal automaticamente
+  useEffect(() => {
+    const hasActiveCommands = commandStatus.length > 0;
+    if (hasActiveCommands && !show) {
+      setShow(true);
+    }
+  }, [commandStatus, setShow, show]);
+
   return (
     <Modal open={show} onClose={() => setShow(false)} title={`Operações do ponto`} size="sm">
       <div className="flex flex-col gap-2">
@@ -162,7 +175,12 @@ export const ModalActions = ({
       <ModalCommand
         show={showModalCommand}
         setShow={setShowModalCommand}
-        pointIds={(selectedPoints || []).map((point) => point?.properties?.id)}
+        pointIds={
+          commandStatus.length > 0
+            ? commandStatus.map((status) => status.point_id)
+            : (selectedPoints || []).map((point) => point?.properties?.id)
+        }
+        status={commandStatus}
       />
 
       {selectedPointId && (

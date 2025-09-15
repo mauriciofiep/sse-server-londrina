@@ -1,12 +1,12 @@
 // src/contexts/MessageDialogContext.tsx
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import React, { createContext, ReactNode, useCallback, useContext, useRef, useState } from 'react';
 import MessageDialog from '~/components/MessageDialog';
 
 interface MessageDialogContextProps {
-  showError: (title: string, description: string[]) => void;
-  showSuccess: (title: string, description: string[]) => void;
+  showError: (title: string, description: string[], autoClose?: number) => void;
+  showSuccess: (title: string, description: string[], autoClose?: number) => void;
   showConfirmation: (title: string, description: string[], onConfirm: () => void) => void;
 }
 
@@ -26,22 +26,44 @@ export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ child
     description: [],
   });
 
-  const showError = useCallback((title: string, description: string[]) => {
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const showError = useCallback((title: string, description: string[], autoClose?: number) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
     setDialogState({
       open: true,
       type: 'error',
       title,
       description,
     });
+
+    if (autoClose && autoClose > 0) {
+      timeoutRef.current = setTimeout(() => {
+        setDialogState((prev) => ({ ...prev, open: false }));
+      }, autoClose);
+    }
   }, []);
 
-  const showSuccess = useCallback((title: string, description: string[]) => {
+  const showSuccess = useCallback((title: string, description: string[], autoClose?: number) => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+
     setDialogState({
       open: true,
       type: 'success',
       title,
       description,
     });
+
+    if (autoClose && autoClose > 0) {
+      timeoutRef.current = setTimeout(() => {
+        setDialogState((prev) => ({ ...prev, open: false }));
+      }, autoClose);
+    }
   }, []);
 
   const showConfirmation = useCallback(
@@ -58,6 +80,9 @@ export const MessageDialogProvider: React.FC<{ children: ReactNode }> = ({ child
   );
 
   const handleClose = () => {
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
     setDialogState((prev) => ({ ...prev, open: false }));
   };
 
