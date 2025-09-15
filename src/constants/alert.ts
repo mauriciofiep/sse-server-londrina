@@ -2,6 +2,8 @@
 // ALERT TYPES
 // ===============================================
 
+import { createOptionsFromEnumLabels } from '~/misc/create-options-from-enum-labels';
+
 /**
  * Enumeração dos tipos de alertas de segurança
  * Define os diferentes status de verificação e ação para alertas de furto
@@ -59,24 +61,7 @@ export const ALERT_TYPE_LABELS = {
  * <Select options={ALERT_TYPE_OPTIONS} />
  * ```
  */
-export const ALERT_TYPE_OPTIONS = [
-  {
-    label: ALERT_TYPE_LABELS[AlertType.UNVERIFIED],
-    value: AlertType.UNVERIFIED,
-  },
-  {
-    label: ALERT_TYPE_LABELS[AlertType.CONFIRMED_AND_MITIGATED_THEFT],
-    value: AlertType.CONFIRMED_AND_MITIGATED_THEFT,
-  },
-  {
-    label: ALERT_TYPE_LABELS[AlertType.CONFIRMED_AND_UNMITIGATED_THEFT],
-    value: AlertType.CONFIRMED_AND_UNMITIGATED_THEFT,
-  },
-  {
-    label: ALERT_TYPE_LABELS[AlertType.FALSE_POSITIVE],
-    value: AlertType.FALSE_POSITIVE,
-  },
-];
+export const ALERT_TYPE_OPTIONS = createOptionsFromEnumLabels(ALERT_TYPE_LABELS);
 
 /**
  * Configuração de badges para o componente BadgeCase

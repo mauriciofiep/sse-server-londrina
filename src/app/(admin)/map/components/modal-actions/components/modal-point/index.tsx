@@ -90,7 +90,7 @@ export const ModalPoint = ({
         </div>
       }
     >
-      <div className="max-h-[calc(90vh-8rem)] overflow-y-auto px-4" ref={formRef}>
+      <div className="max-h-[calc(90vh-8rem)] px-4" ref={formRef}>
         <LightingPointForm
           point={point!}
           schema={LightingPointFormDataSchema}
