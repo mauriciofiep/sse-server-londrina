@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useEffect, useMemo, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { storeBulkPointEdit } from '~/app/actions/public-lighting-points';
 import Modal from '~/components/Modal';
 import { Button } from '~/components/ui';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { bulkEditPointsFormData, bulkEditPointsSchema } from '~/validations/public-lighting-point';
 import { SelectedPointsList } from '../selected-point-list';
 import { AddTypeModal } from './components/add-type-modal';
 import { ComponentTypeList } from './components/component-type-list';
@@ -20,12 +25,35 @@ export interface ModalPoint {
 interface ModalEditComponentProps {
   show: boolean;
   setShow: (data: boolean) => void;
+  seShowModalAction: (data: boolean) => void;
   points: ModalPoint[];
 }
 
-export const ModalEditComponent = ({ show, setShow, points }: ModalEditComponentProps) => {
+export const ModalEditComponent = ({
+  show,
+  setShow,
+  points,
+  seShowModalAction,
+}: ModalEditComponentProps) => {
+  const { showError, showSuccess } = useMessageDialog();
+
   const [showAddTypeModal, setShowAddTypeModal] = useState(false);
   const [selectedNewType, setSelectedNewType] = useState('');
+
+  // Filtra pontos únicos baseado no ID
+  const uniquePoints = useMemo(
+    () => points.filter((point, index, self) => self.findIndex((p) => p.id === point.id) === index),
+    [points],
+  );
+
+  const form = useForm<bulkEditPointsFormData>({
+    resolver: zodResolver(bulkEditPointsSchema),
+    defaultValues: {
+      components: [],
+      public_lighting_points: uniquePoints.map((p) => parseInt(p.id, 10)),
+      password: undefined,
+    },
+  });
 
   const {
     isOpen: showPasswordModal,
@@ -36,6 +64,7 @@ export const ModalEditComponent = ({ show, setShow, points }: ModalEditComponent
     openModal: openPasswordModal,
     updatePassword,
     validateAndSubmit,
+    setPasswordError,
   } = usePasswordModal();
 
   const {
@@ -70,34 +99,55 @@ export const ModalEditComponent = ({ show, setShow, points }: ModalEditComponent
     setSelectedNewType('');
   };
 
-  const handleSave = () => {
-    const hasChanges = componentTypes.some((type) => type.selectedComponentId);
+  const handleSave = async () => {
+    // Preparar componentes para validação
+    const { componentIds } = ComponentTransformers.prepareComponentsForSave(componentTypes);
+    form.setValue('components', componentIds);
 
-    if (!hasChanges) {
-      setShow(false);
+    // Validar apenas o campo components
+    const isComponentsValid = await form.trigger('components');
+
+    if (!isComponentsValid) {
       return;
     }
+
     openPasswordModal();
   };
 
   const handlePasswordConfirm = async (password: string) => {
     try {
-      const { selectedComponents, componentIds } =
-        ComponentTransformers.prepareComponentsForSave(componentTypes);
+      form.setValue('password', password);
 
-      console.log('Salvando alterações:', {
-        pointIds: points.map((p) => parseInt(p.id, 10)),
-        password: password, // In real implementation, this should be hashed
-        componentIds: componentIds,
-        selectedComponents: selectedComponents,
-      });
+      const isValid = await form.trigger();
 
-      // Close modals and reset state
+      if (!isValid) {
+        console.log('Deu erro:');
+        return;
+      }
+
+      console.log('Payload validado com sucesso:', form.getValues());
+
+      const response = await storeBulkPointEdit(form.getValues());
+
+      if (!response.success) {
+        const passwordErrors = response?.errors?.password;
+        if (passwordErrors && passwordErrors.length > 0) {
+          setPasswordError(passwordErrors[0]);
+        } else {
+          showError('Erro', [response.error || 'Erro ao processar solicitação']);
+        }
+
+        return;
+      }
+
+      showSuccess('Sucesso', ['Edição em massa realizada com sucesso.']);
+
       closePasswordModal();
       setShow(false);
+      seShowModalAction(false);
     } catch (error) {
       console.error('Erro ao salvar:', error);
-      // setPasswordError('Erro ao processar solicitação');
+      setPasswordError('Erro ao processar solicitação');
     }
   };
 
@@ -107,15 +157,23 @@ export const ModalEditComponent = ({ show, setShow, points }: ModalEditComponent
 
   // Load existing components when modal opens and has points
   useEffect(() => {
-    if (show && points.length > 0) {
-      loadExistingComponents(points, setExistingComponentTypes);
+    if (show && uniquePoints.length > 0) {
+      loadExistingComponents(uniquePoints, setExistingComponentTypes);
     } else if (!show) {
       // Reset state when modal closes
       resetComponentTypes();
       setShowAddTypeModal(false);
       setSelectedNewType('');
+      form.clearErrors();
     }
-  }, [show, points, resetComponentTypes, loadExistingComponents, setExistingComponentTypes]);
+  }, [
+    show,
+    uniquePoints,
+    resetComponentTypes,
+    loadExistingComponents,
+    setExistingComponentTypes,
+    form,
+  ]);
 
   return (
     <>
@@ -136,7 +194,7 @@ export const ModalEditComponent = ({ show, setShow, points }: ModalEditComponent
         }
       >
         <div className="h-[80vh] flex flex-col">
-          <SelectedPointsList points={points} />
+          <SelectedPointsList points={uniquePoints} />
 
           <div className="flex-1 flex flex-col min-h-0">
             <ComponentsHeader
@@ -150,6 +208,7 @@ export const ModalEditComponent = ({ show, setShow, points }: ModalEditComponent
               onComponentChange={updateComponentSelection}
               onRemove={removeComponentType}
               isLoading={isLoadingExistingComponents}
+              errors={form.formState.errors.components?.message}
             />
           </div>
         </div>
