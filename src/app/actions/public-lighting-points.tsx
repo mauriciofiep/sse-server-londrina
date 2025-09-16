@@ -14,6 +14,7 @@ import {
   ResponseShowBindToComponent,
 } from '~/interfaces/public-lighting-point';
 import { BuildUrlParams } from '~/misc/build-url-params';
+import { bulkEditPointsFormData } from '~/validations/public-lighting-point';
 
 const BASE_URL = '/public-lighting-points';
 
@@ -218,6 +219,20 @@ export async function deleteLinkedOrnamentalPoints(
     body: JSON.stringify({
       public_lighting_point_id: points,
     }),
+  });
+
+  return result;
+}
+
+export async function storeBulkPointEdit(
+  payload: bulkEditPointsFormData,
+): Promise<DefaultResponse<{ message: string }>> {
+  const result = await api<{ message: string }>(`${BASE_URL}/components/sync`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: JSON.stringify(payload),
   });
 
   return result;

@@ -187,6 +187,16 @@ export const DIRECTION_LABELS = {
 } as const;
 
 /**
+ * Retorna o label de exibição para uma direção
+ * @param direction - Código da direção (L, O, N, S, C, D)
+ * @returns Label de exibição ou o valor original se não encontrado
+ */
+export const getDirectionLabel = (direction?: string | null): string => {
+  if (!direction) return '';
+  return DIRECTION_LABELS[direction as Direction] || direction;
+};
+
+/**
  * Array com todos os valores válidos de direção
  * Utilizado para validações
  *

@@ -39,16 +39,20 @@ export const usePasswordModal = () => {
 
       try {
         await onSubmit(password);
-        closeModal();
+        // NÃO fechar modal aqui - deixar handlePasswordConfirm decidir
       } catch (error) {
         console.error('Password validation error:', error);
-        setError('Error processing request');
+        setError('Erro ao processar solicitação');
       } finally {
         setIsLoading(false);
       }
     },
-    [password, closeModal],
+    [password], // Remover closeModal das dependências
   );
+
+  const setPasswordError = useCallback((errorMessage: string) => {
+    setError(errorMessage);
+  }, []);
 
   return {
     isOpen,
@@ -59,5 +63,6 @@ export const usePasswordModal = () => {
     closeModal,
     updatePassword,
     validateAndSubmit,
+    setPasswordError,
   };
 };

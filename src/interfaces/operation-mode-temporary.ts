@@ -52,6 +52,8 @@ export type UpdateModeTemporaryPayload = Omit<OperationModeTemporary, 'id' | 'di
 
 //
 export interface LuminaireModel extends Luminaire {
+  id: number;
+  model: string;
   direction: string | null;
 }
 
@@ -60,7 +62,7 @@ export interface RemoteManagementModule {
   remote_management_module_id: number;
   mac: string;
   status: number;
-  luminaireModel: LuminaireModel;
+  luminaire_model: LuminaireModel;
   op_mode_rmm_plp: OperationModeTemporary[];
 }
 

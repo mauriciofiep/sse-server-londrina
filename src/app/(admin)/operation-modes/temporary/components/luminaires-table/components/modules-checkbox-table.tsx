@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from '~/components/ui';
+import { getDirectionLabel } from '~/constants/point';
 import { TemporaryPublicLightingPoint } from '~/interfaces/operation-mode-temporary';
 
 interface ModulesCheckboxTable<T extends TemporaryPublicLightingPoint> {
@@ -61,9 +62,9 @@ export const ModulesCheckboxTable = <T extends TemporaryPublicLightingPoint>({
                           checked as boolean,
                         )
                       }
-                      aria-label={`Selecionar ${moduleItem.luminaireModel?.direction || moduleItem.mac}`}
+                      aria-label={`Selecionar ${getDirectionLabel(moduleItem.luminaire_model?.direction) || moduleItem.mac}`}
                     />
-                    {moduleItem.luminaireModel?.direction || moduleItem.mac}
+                    {getDirectionLabel(moduleItem.luminaire_model?.direction) || moduleItem.mac}
                   </label>
                 </TableCell>
               );

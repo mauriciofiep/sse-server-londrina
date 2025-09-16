@@ -264,3 +264,14 @@ export const componentModalSchema = z.discriminatedUnion(
     },
   },
 );
+
+// Editar componentes em massa
+export const bulkEditPointsSchema = z.object({
+  components: z.array(z.number()).min(1, 'Pelo menos um componente é obrigatório'),
+  public_lighting_points: z
+    .array(z.number())
+    .min(1, 'Pelo menos um ponto de iluminação é obrigatório'),
+  password: z.string().min(1, 'Senha é obrigatória'),
+});
+
+export type bulkEditPointsFormData = z.infer<typeof bulkEditPointsSchema>;

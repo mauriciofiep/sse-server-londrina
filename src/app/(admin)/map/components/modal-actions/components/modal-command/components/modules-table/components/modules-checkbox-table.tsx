@@ -57,9 +57,9 @@ export const ModulesCheckboxTable = <T extends TemporaryPublicLightingPoint>({
                           checked as boolean,
                         )
                       }
-                      aria-label={`Selecionar ${moduleItem.luminaireModel?.direction || moduleItem.mac}`}
+                      aria-label={`Selecionar ${moduleItem.luminaire_model?.direction || moduleItem.mac}`}
                     />
-                    {moduleItem.luminaireModel?.direction || moduleItem.mac}
+                    {moduleItem.luminaire_model?.direction || moduleItem.mac}
                   </label>
                 </TableCell>
               );

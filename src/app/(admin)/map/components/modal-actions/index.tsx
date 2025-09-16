@@ -224,6 +224,7 @@ export const ModalActions = ({
             id: point?.properties?.id,
             tag: point?.properties?.tag,
           }))}
+          seShowModalAction={setShow}
         />
       )}
     </Modal>
