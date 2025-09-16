@@ -110,32 +110,14 @@ export async function listComponentsByType(
 export async function getBulkPointsComponents(
   pointIds: number[],
 ): Promise<DefaultResponse<ComponentType[]>> {
-  console.log('editar pontos em massa', pointIds);
-  // Simulate API call - remove when real endpoint is available
-  const mockResponse: DefaultResponse<ComponentType[]> = {
-    success: true,
-    statusCode: 200,
-    data: [
-      { id: 1, name: 'Arruela', status: 1 },
-      { id: 2, name: 'Braço', status: 1 },
-      { id: 3, name: 'Cabeçote', status: 1 },
-      { id: 4, name: 'Contator', status: 1 },
-      { id: 5, name: 'Dispositivo de proteção', status: 1 },
-    ],
-    message: 'Componentes carregados com sucesso',
-  };
+  const result = await api<ComponentType[]>(`/public-lighting-points/bulk-components`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ public_lighting_point_ids: pointIds }),
+  });
 
-  // Simulate network delay
-  await new Promise((resolve) => setTimeout(resolve, 1000));
-
-  return mockResponse;
-
-  // Real implementation when endpoint is ready:
-  // const result = await api<ComponentType[]>(`/public-lighting-points/bulk-components?point_ids=${point_ids.join(',')}`, {
-  //   method: 'GET',
-  //   headers: {
-  //     Accept: 'application/json',
-  //   },
-  // });
-  // return result;
+  console.log('result', result);
+  return result;
 }
