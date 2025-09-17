@@ -45,3 +45,19 @@ export async function deletePendingParameters(
 
   return result;
 }
+
+export async function resendPendingParameters(
+  data: number[],
+): Promise<DefaultResponse<PendingParametersProps>> {
+  const result = await api<PendingParametersProps>(`${BASE_ROUTE}/retry`, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      ids: data,
+    }),
+  });
+
+  return result;
+}

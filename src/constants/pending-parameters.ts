@@ -38,7 +38,7 @@ export const PENDING_PARAMETER_STATUS_LABELS: Record<PendingParameterStatus, str
   [PendingParameterStatus.COMMUNICATING]: 'Em processo de comunicação com o módulo',
   [PendingParameterStatus.WAITING_MODULE_REQUEST]: 'Aguardando módulo solicitar dados',
   [PendingParameterStatus.APPLICATION_ERROR]: 'Erro com aplicação', // pode reenviar o pedido
-  [PendingParameterStatus.MODULE_UNAVAILABLE]: 'Módulo indisponível', // pode reenviar o pedido
+  [PendingParameterStatus.MODULE_UNAVAILABLE]: 'Módulo indisponível',
 } as const;
 
 export const PENDING_PARAMETER_STATUS_OPTIONS: DefaultSelectOptions[] = createOptionsFromEnumLabels(

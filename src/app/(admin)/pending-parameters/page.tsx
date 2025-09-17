@@ -62,8 +62,9 @@ export default function ParameterPendingsPage() {
   const { selected, isSelectionEmpty, toggleSelectAll, toggleSelectOne, clearSelection } =
     usePendingParametersSelection(parameters);
 
-  const { handleDelete } = usePendingParametersActions({
+  const { handleDelete, handleResend, resendState } = usePendingParametersActions({
     selected,
+    parameters,
     isSelectionEmpty,
     onSuccess: () => {
       clearSelection();
@@ -169,10 +170,26 @@ export default function ParameterPendingsPage() {
             />
           </div>
         )}
-        <div className="pt-5 mt-5">
+        <div className="flex pt-5 mt-5 gap-2">
           <Authorize permission={'delete_pending_parameters'}>
-            <Button type="button" onClick={handleDelete} disabled={isSelectionEmpty || isPending}>
+            <Button
+              type="button"
+              onClick={handleDelete}
+              disabled={isSelectionEmpty || isPending}
+              variant={'destructive'}
+            >
               Excluir pendência de atualização dos parâmetros
+            </Button>
+          </Authorize>
+
+          <Authorize permission={'send_pending_parameters'}>
+            <Button
+              type="button"
+              onClick={handleResend}
+              disabled={resendState.isResendDisabled || isPending}
+            >
+              Reenviar atualização dos parâmetros
+              {resendState.resendableCount > 0 && ` (${resendState.resendableCount})`}
             </Button>
           </Authorize>
         </div>
