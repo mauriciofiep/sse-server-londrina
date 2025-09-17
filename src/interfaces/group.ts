@@ -5,6 +5,13 @@ import { OperationMode } from './operation-modes';
 import { DefaultPublicLightingPoint } from './public-lighting-point';
 import { Telemanagement } from './telemanagement-params';
 
+export interface LegendItemProps {
+  label: string;
+  fillColor?: string;
+  borderColor?: string;
+  iconSvg?: string;
+}
+
 export enum GroupFormMode {
   LIST = 'list',
   CREATE = 'create',
