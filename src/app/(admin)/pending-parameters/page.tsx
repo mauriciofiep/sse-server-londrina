@@ -1,30 +1,26 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import PageLayout from '~/components/layout/PageLayout';
 
-import { deletePendingParameters, listPendingParameters } from '~/app/actions/pending-parameters';
 import { Authorize } from '~/components/Authorize';
 import { BadgeCase } from '~/components/badge';
 import { Column, DataTable } from '~/components/DataTable';
-import { CardFilters } from '~/components/layout/card-filters';
 import { Pagination } from '~/components/Pagination';
-import { SelectFilter } from '~/components/SelectFilter';
-import { Button, Card, Checkbox, Input, Label } from '~/components/ui';
+import { Button, Card, Checkbox } from '~/components/ui';
 import { config } from '~/configs/config';
 import { ROUTES } from '~/configs/routes';
+import { PENDING_PARAMETER_BADGE_CASES } from '~/constants/pending-parameters';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
-import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
 import {
   PendingParametersFiltersProps,
   PendingParametersProps,
 } from '~/interfaces/pending-parameters';
-import { originOptions, statusOptions } from './helpers';
+import PendingFilters from './components/pending-filters';
+import { usePendingParametersActions } from './hooks/use-pending-parameters-actions';
+import { usePendingParametersData } from './hooks/use-pending-parameters-data';
+import { usePendingParametersSelection } from './hooks/use-pending-parameters-selection';
 
 export default function ParameterPendingsPage() {
-  const [parameters, setParameters] = useState<PendingParametersProps[]>([]);
-  const [selected, setSelected] = useState<number[]>([]);
-  const [meta, setMeta] = useState<PaginationMeta | null>(null);
-  const [links, setLinks] = useState<PaginationLinks | null>(null);
   const [filters, setFilters] = useState<PendingParametersFiltersProps>({
     origin: '',
     status: '',
@@ -35,10 +31,7 @@ export default function ParameterPendingsPage() {
     per_page: config.pagination.perPage,
   });
 
-  const isSelectionEmpty = selected.length === 0;
-
-  const [isPending, startTransition] = useTransition();
-  const { showError, showSuccess, showConfirmation } = useMessageDialog();
+  const { showError } = useMessageDialog();
 
   const validateDateRange = useCallback(
     (startDate: string, endDate: string) => {
@@ -61,27 +54,23 @@ export default function ParameterPendingsPage() {
     [showError],
   );
 
-  const toggleSelectAll = useCallback(
-    (checked: boolean) => {
-      if (checked) {
-        setSelected(parameters.map((item) => item.id));
-      } else {
-        setSelected([]);
-      }
-    },
-    [parameters],
+  const { parameters, meta, links, isPending } = usePendingParametersData(
+    filters,
+    validateDateRange,
   );
 
-  const toggleSelectOne = useCallback(
-    (item: PendingParametersProps) => {
-      if (selected.includes(item.id)) {
-        setSelected(selected.filter((selectedId) => selectedId !== item.id));
-      } else {
-        setSelected([...selected, item.id]);
-      }
+  const { selected, isSelectionEmpty, toggleSelectAll, toggleSelectOne, clearSelection } =
+    usePendingParametersSelection(parameters);
+
+  const { handleDelete, handleResend, resendState } = usePendingParametersActions({
+    selected,
+    parameters,
+    isSelectionEmpty,
+    onSuccess: () => {
+      clearSelection();
+      setFilters((prev) => ({ ...prev, page: 1 }));
     },
-    [selected],
-  );
+  });
 
   const columns: Column<PendingParametersProps>[] = useMemo(
     () => [
@@ -136,16 +125,7 @@ export default function ParameterPendingsPage() {
         width: 'w-[240px]',
         render: (item) => (
           <div className="flex items-center">
-            <BadgeCase
-              value={item.status}
-              cases={{
-                1: { label: 'Pendente de envio', variant: 'secondary' },
-                2: { label: 'Em processo de comunicação com o módulo', variant: 'secondary' },
-                3: { label: 'Aguardando módulo solicitar dados', variant: 'secondary' },
-                4: { label: 'Erro com aplicação', variant: 'secondary' },
-                5: { label: 'Módulo indisponível', variant: 'secondary' },
-              }}
-            />
+            <BadgeCase value={item.status} cases={PENDING_PARAMETER_BADGE_CASES} />
           </div>
         ),
       },
@@ -153,162 +133,13 @@ export default function ParameterPendingsPage() {
     [parameters.length, selected, toggleSelectAll, toggleSelectOne],
   );
 
-  const handleDelete = useCallback(() => {
-    if (isSelectionEmpty) {
-      showError('Aviso', ['Não foram selecionados itens para exclusão']);
-      return;
-    }
-
-    showConfirmation(
-      'Confirmar Exclusão',
-      [
-        `Você tem certeza que deseja excluir ${selected.length} ${
-          selected.length === 1 ? 'item' : 'itens'
-        }?`,
-      ],
-      async () => {
-        try {
-          const response = await deletePendingParameters(selected);
-          if (!response.success) {
-            throw new Error(response.error || 'Erro desconhecido');
-          }
-
-          showSuccess('Sucesso', ['Exclusão realizada com sucesso!']);
-          setSelected([]);
-          setFilters((prev) => ({
-            ...prev,
-            page: 1,
-          }));
-        } catch (error) {
-          console.error('Erro ao excluir item:', error);
-          showError('Erro', ['Não foi possível excluir os itens']);
-        }
-      },
-    );
-  }, [isSelectionEmpty, selected, showConfirmation, showError, showSuccess]);
-
-  useEffect(() => {
-    if (!validateDateRange(filters.start_date ?? '', filters.end_date ?? '')) return;
-
-    startTransition(async () => {
-      try {
-        const response = await listPendingParameters(filters);
-
-        if (!response.success) {
-          throw new Error(response.error || 'Erro desconhecido');
-        }
-
-        setParameters(response.data ?? []);
-        setMeta(response.meta ?? null);
-        setLinks(response.links ?? null);
-      } catch (error) {
-        console.error(error);
-        showError('Erro', ['Erro ao carregar os dados.']);
-        return;
-      }
-    });
-  }, [filters, showError, validateDateRange]);
-
   return (
     <PageLayout
       routeKey={ROUTES.PENDING_PARAMETERS}
       title="Pendência de atualização dos parâmetros"
     >
       <Card className="component-card">
-        <CardFilters breakpoint="md">
-          <div className="flex-1 md:min-w-[180px]">
-            <Label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="module">
-              Pesquisar Endereço
-            </Label>
-            <Input
-              id="module"
-              placeholder="Buscar por endereço"
-              value={filters?.module}
-              onChange={(e) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  module: e.target.value,
-                  page: 1,
-                }));
-              }}
-            />
-          </div>
-
-          <div className="flex-1 md:min-w-[180px]">
-            <SelectFilter
-              label="Origem"
-              value={String(filters?.origin)}
-              onChange={(val) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  origin: val,
-                  page: 1,
-                }));
-              }}
-              options={originOptions}
-              defaultValue="0"
-              responsive
-            />
-          </div>
-
-          <div className="flex-1 md:min-w-[180px]">
-            <SelectFilter
-              label="Status"
-              value={String(filters?.status)}
-              onChange={(val) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  status: val,
-                  page: 1,
-                }));
-              }}
-              options={statusOptions}
-              defaultValue="0"
-              responsive
-            />
-          </div>
-          <div className="flex-1 w-[150px]">
-            <Label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="startDate">
-              Data Inicial
-            </Label>
-            <Input
-              id="startDate"
-              placeholder="Data Inicial"
-              type="date"
-              value={filters?.start_date}
-              onChange={(e) => {
-                const date = e.target.value;
-                setFilters((prev) => ({
-                  ...prev,
-                  start_date: date,
-                  page: 1,
-                }));
-              }}
-              className="w-[150px]"
-            />
-          </div>
-
-          <div className="flex-1 w-[150px]">
-            <Label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="endDate">
-              Data Final
-            </Label>
-            <Input
-              id="endDate"
-              placeholder="Data Final"
-              type="date"
-              value={filters?.end_date}
-              onChange={(e) => {
-                const date = e.target.value;
-                setFilters((prev) => ({
-                  ...prev,
-                  end_date: date,
-                  page: 1,
-                }));
-              }}
-              className="w-[150px]"
-            />
-          </div>
-        </CardFilters>
+        <PendingFilters filters={filters} setFilters={setFilters} />
 
         <DataTable<PendingParametersProps>
           columns={columns}
@@ -339,10 +170,26 @@ export default function ParameterPendingsPage() {
             />
           </div>
         )}
-        <div className="pt-5 mt-5">
+        <div className="flex pt-5 mt-5 gap-2">
           <Authorize permission={'delete_pending_parameters'}>
-            <Button type="button" onClick={handleDelete} disabled={isSelectionEmpty || isPending}>
+            <Button
+              type="button"
+              onClick={handleDelete}
+              disabled={isSelectionEmpty || isPending}
+              variant={'destructive'}
+            >
               Excluir pendência de atualização dos parâmetros
+            </Button>
+          </Authorize>
+
+          <Authorize permission={'send_pending_parameters'}>
+            <Button
+              type="button"
+              onClick={handleResend}
+              disabled={resendState.isResendDisabled || isPending}
+            >
+              Reenviar atualização dos parâmetros
+              {resendState.resendableCount > 0 && ` (${resendState.resendableCount})`}
             </Button>
           </Authorize>
         </div>
