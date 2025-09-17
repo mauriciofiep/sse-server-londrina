@@ -97,6 +97,24 @@ export const GroupPageComponent = ({
     [router],
   );
 
+  // Recupera o grupo selecionado para destacar na árvore
+  const selectedGroupId = useMemo(() => {
+    if (!dataGroup) return undefined;
+
+    switch (type) {
+      case GroupFormMode.VIEW:
+      case GroupFormMode.EDIT:
+        return dataGroup.id;
+
+      case GroupFormMode.CREATE:
+        return dataGroup.group_id || undefined;
+
+      case GroupFormMode.LIST:
+      default:
+        return undefined;
+    }
+  }, [type, dataGroup]);
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 p-4">
       {/* Lado Esquerdo: Árvore de Grupos */}
@@ -129,6 +147,7 @@ export const GroupPageComponent = ({
             key={`tree-${version}`}
             groups={filteredGroups}
             version={version}
+            selectedGroupId={selectedGroupId}
             onAddChild={handleAddChild}
             onEdit={handleEdit}
             onDelete={handleDelete}

@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { Accordion } from '~/components/ui/accordion';
 import { Skeleton } from '~/components/ui/skeleton';
 import { Group } from '~/interfaces/group';
 import { GroupNode } from './group-node';
+import { findGroupPath } from './helper';
 
 interface GroupTreeViewProps {
   groups: Group[];
   version: number;
   loading?: boolean;
+  selectedGroupId?: number;
   onAddChild: (group: Group) => void;
   onEdit: (group: Group) => void;
   onDelete: (group: Group) => void;
@@ -21,12 +23,26 @@ export const GroupTreeView: React.FC<GroupTreeViewProps> = ({
   groups,
   version,
   loading = false,
+  selectedGroupId,
   onAddChild,
   onEdit,
   onDelete,
   onView,
 }) => {
   const [openAccordionItems, setOpenAccordionItems] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (selectedGroupId && groups.length > 0) {
+      const groupPath = findGroupPath(groups, selectedGroupId);
+      if (groupPath) {
+        const ancestorPath = groupPath.slice(0, -1);
+        setOpenAccordionItems((prev) => {
+          const newItems = new Set([...prev, ...ancestorPath]);
+          return Array.from(newItems);
+        });
+      }
+    }
+  }, [selectedGroupId, groups, version]);
 
   // Memoize handlers para evitar re-renderizações desnecessárias
   const handleAddChild = useCallback(onAddChild, [onAddChild]);
