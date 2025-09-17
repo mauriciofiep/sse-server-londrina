@@ -1,16 +1,9 @@
 import React from 'react';
-import { GroupFormMode } from '~/interfaces/group';
-import { BELONGS_TO_OTHER_GROUPS_SVG } from '../../../helpers/map-icons';
+import { LEGEND_ITEMS, MODE_LEGENDS } from '~/constants/groups';
+import { GroupFormMode, LegendItemProps } from '~/interfaces/group';
 
 interface LegendMapProps {
   type: GroupFormMode;
-}
-
-interface LegendItemProps {
-  label: string;
-  fillColor?: string;
-  borderColor?: string;
-  iconSvg?: string;
 }
 
 const LegendItem: React.FC<LegendItemProps> = ({ label, fillColor, borderColor, iconSvg }) => (
@@ -28,17 +21,14 @@ const LegendItem: React.FC<LegendItemProps> = ({ label, fillColor, borderColor, 
 );
 
 export const LegendMap = ({ type }: LegendMapProps) => {
-  if (type === GroupFormMode.LIST) return null;
+  const legends = MODE_LEGENDS[type] ?? [];
+
   return (
     <small className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2">
       <span className="me-1 font-bold">Legendas:</span>
-      <LegendItem label="Pertence ao grupo" fillColor="green" borderColor="darkgreen" />
-      <LegendItem
-        label="Pertencem aos subgrupos do grupo atual"
-        fillColor="orange"
-        borderColor="darkorange"
-      />
-      <LegendItem label="Pertence a outro grupo" iconSvg={BELONGS_TO_OTHER_GROUPS_SVG} />
+      {legends.map((key) => (
+        <LegendItem key={key} {...LEGEND_ITEMS[key]} />
+      ))}
     </small>
   );
 };
