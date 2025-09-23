@@ -1,4 +1,4 @@
-import { useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useState, useTransition } from 'react';
 import { listPendingParameters } from '~/app/actions/pending-parameters';
 import { useMessageDialog } from '~/contexts/MessageDialogContext';
 import { PaginationLinks, PaginationMeta } from '~/interfaces/pagination';
@@ -18,22 +18,25 @@ export function usePendingParametersData(
 
   const { showError } = useMessageDialog();
 
-  const loadData = async (currentFilters: PendingParametersFiltersProps) => {
-    try {
-      const response = await listPendingParameters(currentFilters);
+  const loadData = useCallback(
+    async (currentFilters: PendingParametersFiltersProps) => {
+      try {
+        const response = await listPendingParameters(currentFilters);
 
-      if (!response.success) {
-        throw new Error(response.error || 'Erro desconhecido');
+        if (!response.success) {
+          throw new Error(response.error || 'Erro desconhecido');
+        }
+
+        setParameters(response.data ?? []);
+        setMeta(response.meta ?? null);
+        setLinks(response.links ?? null);
+      } catch (error) {
+        console.error(error);
+        showError('Erro', ['Erro ao carregar os dados.']);
       }
-
-      setParameters(response.data ?? []);
-      setMeta(response.meta ?? null);
-      setLinks(response.links ?? null);
-    } catch (error) {
-      console.error(error);
-      showError('Erro', ['Erro ao carregar os dados.']);
-    }
-  };
+    },
+    [showError],
+  );
 
   useEffect(() => {
     if (!validateDateRange(filters.start_date ?? '', filters.end_date ?? '')) {
@@ -43,7 +46,7 @@ export function usePendingParametersData(
     startTransition(() => {
       loadData(filters);
     });
-  }, [filters, validateDateRange]);
+  }, [filters, loadData, validateDateRange]);
 
   const refetch = () => {
     if (validateDateRange(filters.start_date ?? '', filters.end_date ?? '')) {

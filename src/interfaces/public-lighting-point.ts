@@ -116,3 +116,25 @@ export interface ResponseShowBindToComponent {
   direction: string | null;
   pivot_luminaire_model_id?: number | null;
 }
+
+// Telemetrias de dados recebidos
+export interface PointTelemetryReceivedFilters extends DefaultFiltersProps {
+  mac?: string;
+  start_date?: string;
+  end_date?: string;
+}
+export interface PointTelemetryReceivedData {
+  id: string;
+  datetime: string;
+  mac: string;
+  state: 0 | 1;
+  firmware_version: string;
+  power_outage: boolean;
+  dimming: number | null;
+  current: number | null;
+  voltage: number | null;
+  active_power: number | null;
+  power_factor: number | null;
+  network_frequency: number | null;
+  rssi: number | null;
+}

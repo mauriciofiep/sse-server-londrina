@@ -16,4 +16,5 @@ export interface DefaultResponse<T> {
   };
   meta?: PaginationMeta;
   links?: PaginationLinks;
+  additional?: Record<string, unknown>;
 }
