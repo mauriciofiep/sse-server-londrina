@@ -11,11 +11,9 @@ import { listAction as listLuminairesAction } from '~/app/actions/luminaires';
 import { listLightingPointAction } from '~/app/actions/public-lighting-points';
 import { Column, DataTable } from '~/components/DataTable';
 import { Pagination } from '~/components/Pagination';
-import { SelectFilter } from '~/components/SelectFilter';
 import { ActionButton, LinkAction, LinkButton } from '~/components/actions';
 import { BadgeCase } from '~/components/badge';
-import { CardFilters } from '~/components/layout/card-filters';
-import { Card, Input } from '~/components/ui';
+import { Card } from '~/components/ui';
 import { config } from '~/configs/config';
 import { ROUTES } from '~/configs/routes';
 import { POINT_TYPE_BADGE_CASES } from '~/constants/point';
@@ -28,7 +26,8 @@ import { LightingPoint, LightingPointFilters } from '~/interfaces/public-lightin
 import { validateApiResponses } from '~/misc/api-error-handler';
 import { buildSelectOptions } from '~/misc/build-select-options';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
-import { basePointTypeOptions, baseRegionOptions } from './helpers/select-options';
+import LightingPointFiltersComponent from './components/lighting-point-filters';
+import DataReceivedModal from './components/telemetries/data-received';
 
 const MapPositionDirectionPicker = dynamic(
   () => import('./components/form-components/map-position-direction-picker'),
@@ -57,8 +56,15 @@ export default function PublicPointPage() {
   const [luminaireTypeOptions, setLuminaireTypeOptions] = useState<DefaultSelectOptions[]>([
     { label: 'Todos', value: '0' },
   ]);
+  const [showReceivedDataModal, setShowReceivedDataModal] = useState<boolean>(false);
+  const [selectedLightingPoint, setSelectedLightingPoint] = useState<LightingPoint | null>(null);
 
   const [isPending, startTransition] = useTransition();
+
+  const handleReceivedData = (data: LightingPoint) => {
+    setSelectedLightingPoint(data);
+    setShowReceivedDataModal(true);
+  };
 
   const columns = useMemo(
     (): Column<LightingPoint>[] => [
@@ -131,7 +137,7 @@ export default function PublicPointPage() {
                 icon={<TbCloudSearch />}
                 variant="actionLink"
                 onClick={() => {
-                  console.log('visualizar dados recebidos');
+                  handleReceivedData(item);
                 }}
                 className="p-0"
               />
@@ -212,118 +218,12 @@ export default function PublicPointPage() {
       {/* Card que envolve filtros, tabela e paginação */}
       <Card className="component-card">
         {/* Filtros */}
-        <CardFilters breakpoint="md">
-          {/* Filtro descrição */}
-          <div className="flex-1 md:min-w-[180px]">
-            <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="search">
-              Pesquisar Endereço
-            </label>
-            <Input
-              id="search"
-              placeholder="Buscar por endereço"
-              value={filters?.address}
-              onChange={(e) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  address: e.target.value,
-                  page: 1,
-                }));
-              }}
-              className="w-full"
-            />
-          </div>
-
-          <div className="flex-1 md:min-w-[180px]">
-            <label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="search">
-              Pesquisar Etiqueta
-            </label>
-            <Input
-              id="search"
-              placeholder="Buscar por Etiqueta"
-              value={filters?.tag}
-              onChange={(e) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  tag: e.target.value,
-                  page: 1,
-                }));
-              }}
-              className="w-full"
-            />
-          </div>
-
-          {/* Filtro de Tipo */}
-          <div className="flex-1 md:min-w-[180px]">
-            <SelectFilter
-              label="Tipo do ponto"
-              value={filters?.point_type ?? ''}
-              onChange={(val) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  point_type: val,
-                  page: 1,
-                }));
-              }}
-              options={[...[{ label: 'Todos', value: '0' }], ...basePointTypeOptions]}
-              defaultValue="0"
-              responsive
-            />
-          </div>
-
-          {/* Filtro de Região */}
-          <div className="flex-1 md:min-w-[180px]">
-            <SelectFilter
-              label="Região"
-              value={filters?.region ?? ''}
-              onChange={(val) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  region: val,
-                  page: 1,
-                }));
-              }}
-              options={[...[{ label: 'Todos', value: '0' }], ...baseRegionOptions]}
-              defaultValue="0"
-              responsive
-            />
-          </div>
-
-          {/* Filtro de Modelo */}
-          <div className="flex-1 md:min-w-[180px]">
-            <SelectFilter
-              label="Modelo da luminária"
-              value={filters?.type_luminaire ?? ''}
-              onChange={(val) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  type_luminaire: val,
-                  page: 1,
-                }));
-              }}
-              options={luminaireTypeOptions}
-              defaultValue="0"
-              responsive
-            />
-          </div>
-
-          {/* Filtro de grupo*/}
-          <div className="flex-1 md:min-w-[180px]">
-            <SelectFilter
-              label="Grupo"
-              value={filters?.group_id ?? ''}
-              onChange={(val) => {
-                setFilters((prev) => ({
-                  ...prev,
-                  group_id: val,
-                  page: 1,
-                }));
-              }}
-              options={groupOptions}
-              defaultValue="0"
-              responsive
-            />
-          </div>
-        </CardFilters>
+        <LightingPointFiltersComponent
+          filters={filters}
+          setFilters={setFilters}
+          luminaireTypeOptions={luminaireTypeOptions}
+          groupOptions={groupOptions}
+        />
 
         <DataTable<LightingPoint>
           columns={columns}
@@ -367,6 +267,11 @@ export default function PublicPointPage() {
           />
         )}
       </Modal>
+      <DataReceivedModal
+        show={showReceivedDataModal}
+        setShow={setShowReceivedDataModal}
+        pointId={selectedLightingPoint?.id ?? null}
+      />
     </PageLayout>
   );
 }

@@ -11,6 +11,8 @@ import {
   ComponentsProps,
   LightingPoint,
   LightingPointFilters,
+  PointTelemetryReceivedData,
+  PointTelemetryReceivedFilters,
   ResponseShowBindToComponent,
 } from '~/interfaces/public-lighting-point';
 import { BuildUrlParams } from '~/misc/build-url-params';
@@ -234,6 +236,26 @@ export async function storeBulkPointEdit(
     },
     body: JSON.stringify(payload),
   });
+
+  return result;
+}
+
+// Telemetrias de dados recebidos
+export async function listPointTelemetryReceivedData(
+  point_id: number,
+  params: PointTelemetryReceivedFilters = {},
+): Promise<DefaultResponse<PointTelemetryReceivedData[]>> {
+  const query = BuildUrlParams({ ...params });
+
+  const result = await api<PointTelemetryReceivedData[]>(
+    `${BASE_URL}/${point_id}/telemetries/received?${query}`,
+    {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    },
+  );
 
   return result;
 }

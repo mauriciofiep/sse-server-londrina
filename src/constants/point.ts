@@ -43,6 +43,16 @@ export const POINT_TYPE_LABELS = {
   [PointType.GENERIC]: 'Genérico',
 } as const;
 
+/**
+ * Retorna o label de exibição para uma direção
+ * @param direction - Código da direção (L, O, N, S, C, D)
+ * @returns Label de exibição ou o valor original se não encontrado
+ */
+export const getPointTypeLabel = (type?: string | null): string => {
+  if (!type) return '';
+  return POINT_TYPE_LABELS[type as PointType] || type;
+};
+
 // ===============================================
 // POINT TYPE HELPER FUNCTIONS
 // ===============================================
