@@ -1,8 +1,8 @@
 'use client ';
 import Modal from '~/components/Modal';
-import Identification from './components/Identification';
+import LightingPointInfo from '../components/lighting-point-info';
 import TelemetriesDataReceived from './components/telemetries';
-import { useTelemetryData } from './hooks/useTelemetryData';
+import { useTelemetryData } from './hooks/use-telemetry-data';
 import { DataReceivedModalProps } from './interfaces';
 
 const DataReceivedModal = ({ show, pointId, setShow }: DataReceivedModalProps) => {
@@ -12,7 +12,7 @@ const DataReceivedModal = ({ show, pointId, setShow }: DataReceivedModalProps) =
 
   return (
     <Modal open={show} onClose={() => setShow(false)} title={`Dados Recebidos`} size="full">
-      <Identification pointInfo={telemetryData.pointInfo} />
+      <LightingPointInfo pointInfo={telemetryData.pointInfo} />
       <TelemetriesDataReceived
         data={telemetryData.data}
         formFilters={telemetryData.formFilters}

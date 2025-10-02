@@ -8,7 +8,10 @@ import { Eye, FileUp, MapIcon, Pencil, Zap } from 'lucide-react';
 import { TbCloudSearch } from 'react-icons/tb';
 import { getGroupsAction } from '~/app/actions/group';
 import { listAction as listLuminairesAction } from '~/app/actions/luminaires';
-import { listLightingPointAction } from '~/app/actions/public-lighting-points';
+import {
+  getPointTelemetryConsumptionData,
+  listLightingPointAction,
+} from '~/app/actions/public-lighting-points';
 import { Column, DataTable } from '~/components/DataTable';
 import { Pagination } from '~/components/Pagination';
 import { ActionButton, LinkAction, LinkButton } from '~/components/actions';
@@ -27,6 +30,7 @@ import { validateApiResponses } from '~/misc/api-error-handler';
 import { buildSelectOptions } from '~/misc/build-select-options';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 import LightingPointFiltersComponent from './components/lighting-point-filters';
+import ConsumptionModal from './components/telemetries/consumption';
 import DataReceivedModal from './components/telemetries/data-received';
 
 const MapPositionDirectionPicker = dynamic(
@@ -57,6 +61,7 @@ export default function PublicPointPage() {
     { label: 'Todos', value: '0' },
   ]);
   const [showReceivedDataModal, setShowReceivedDataModal] = useState<boolean>(false);
+  const [showConsumptionModal, setShowConsumptionModal] = useState<boolean>(false);
   const [selectedLightingPoint, setSelectedLightingPoint] = useState<LightingPoint | null>(null);
 
   const [isPending, startTransition] = useTransition();
@@ -64,6 +69,25 @@ export default function PublicPointPage() {
   const handleReceivedData = (data: LightingPoint) => {
     setSelectedLightingPoint(data);
     setShowReceivedDataModal(true);
+  };
+
+  const handleConsumption = async (data: LightingPoint) => {
+    // Primeiro define o ponto selecionado SEM abrir a modal
+    setSelectedLightingPoint(data);
+
+    // Validar antes de abrir a modal
+    const response = await getPointTelemetryConsumptionData(data.id, {});
+
+    if (!response.success) {
+      const errorMessage =
+        response.error?.toLowerCase() || 'Erro desconhecido ao carregar dados de consumo.';
+      showError('Error', [errorMessage]);
+      setSelectedLightingPoint(null); // Limpar seleção
+      return;
+    }
+
+    // Se sucesso, AGORA abrir modal (dados já foram carregados)
+    setShowConsumptionModal(true);
   };
 
   const columns = useMemo(
@@ -147,7 +171,7 @@ export default function PublicPointPage() {
                 icon={<Zap />}
                 variant="actionLink"
                 onClick={() => {
-                  console.log('visualizar dados recebidos');
+                  handleConsumption(item);
                 }}
                 className="p-0"
               />
@@ -270,6 +294,11 @@ export default function PublicPointPage() {
       <DataReceivedModal
         show={showReceivedDataModal}
         setShow={setShowReceivedDataModal}
+        pointId={selectedLightingPoint?.id ?? null}
+      />
+      <ConsumptionModal
+        show={showConsumptionModal}
+        setShow={setShowConsumptionModal}
         pointId={selectedLightingPoint?.id ?? null}
       />
     </PageLayout>

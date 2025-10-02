@@ -17,6 +17,10 @@ import {
 } from '~/interfaces/public-lighting-point';
 import { BuildUrlParams } from '~/misc/build-url-params';
 import { bulkEditPointsFormData } from '~/validations/public-lighting-point';
+import {
+  ConsumptionData,
+  ConsumptionFormFilters,
+} from '../(admin)/public-lighting-points/components/telemetries/consumption/interfaces';
 
 const BASE_URL = '/public-lighting-points';
 
@@ -256,6 +260,23 @@ export async function listPointTelemetryReceivedData(
       },
     },
   );
+
+  return result;
+}
+
+// Telemetrias de dados consumo
+export async function getPointTelemetryConsumptionData(
+  point_id: number,
+  params: ConsumptionFormFilters = {},
+): Promise<DefaultResponse<ConsumptionData>> {
+  const query = BuildUrlParams({ ...params });
+
+  const result = await api<ConsumptionData>(`${BASE_URL}/${point_id}/power-consumption?${query}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+    },
+  });
 
   return result;
 }
