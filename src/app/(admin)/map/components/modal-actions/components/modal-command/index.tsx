@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { sendCommand, showCommandStatus } from '~/app/actions/command';
 import { showTemporaryPublicLightingPointsAction } from '~/app/actions/operation-modes-temporary';
@@ -35,6 +35,10 @@ export const ModalCommand = ({
   const [points, setPoints] = useState<TemporaryPublicLightingPoint[]>([]);
   const [singleModuleIds, setSingleModuleIds] = useState<number[]>([]);
   const [multipleModules, setMultipleModules] = useState<TemporaryPublicLightingPoint[]>([]);
+
+  // Ref para rastrear se os dados já foram carregados
+  const loadedPointIdsRef = useRef<string>('');
+  const hasLoadedRef = useRef(false);
 
   const form = useForm<CommandSendFormData>({
     resolver: zodResolver(commandsSendFormSchema),
@@ -99,20 +103,55 @@ export const ModalCommand = ({
   };
 
   useEffect(() => {
+    // Se não está aberta, resetar o estado de carregamento
+    if (!show) {
+      hasLoadedRef.current = false;
+      loadedPointIdsRef.current = '';
+      return;
+    }
+
+    // Se há status de comando, exibir modal de status
     if (!!status.length) {
       setCommandStatus(status);
       setShowModalStatusCommand(true);
       return;
     }
+
+    // Criar uma chave única dos pointIds para comparação
+    const currentPointIdsKey = pointIds.sort().join(',');
+
+    // Evitar re-fetch se já carregou os mesmos pontos
+    if (hasLoadedRef.current && loadedPointIdsRef.current === currentPointIdsKey) {
+      return;
+    }
+
+    // Marcar como carregado
+    hasLoadedRef.current = true;
+    loadedPointIdsRef.current = currentPointIdsKey;
+
     startTransition(async () => {
       try {
         const response = await showTemporaryPublicLightingPointsAction(pointIds);
         if (response.success && response.data) {
+          const allWithoutModules = response.data.every(
+            (point) => point.remote_management_modules.length === 0,
+          );
+
+          // Validação: Se nenhum ponto possui módulos
+          if (allWithoutModules) {
+            showError('Aviso', [
+              'Nenhum dos pontos selecionados possui módulos de telegestão vinculados.',
+              'Comandos não podem ser enviados para esses pontos.',
+            ]);
+            setShow(false);
+            return;
+          }
+
           const singleModulePoints = response.data.filter(
             (point) => point.remote_management_modules.length === 1,
           ) as TemporaryPublicLightingPoint[];
 
-          const multiples = response?.data.filter(
+          const multiples = response.data.filter(
             (point) => point.remote_management_modules.length > 1,
           ) as TemporaryPublicLightingPoint[];
 
@@ -124,13 +163,17 @@ export const ModalCommand = ({
             ),
           );
         } else {
-          console.error(response);
+          showError('Erro', ['Erro ao buscar dados dos pontos.']);
+          setShow(false);
         }
       } catch (error) {
         console.error(error);
+        const errorMessage = error instanceof Error ? error.message : 'Erro ao buscar os pontos.';
+        showError('Erro', [errorMessage]);
+        setShow(false);
       }
     });
-  }, [form, pointIds, status]);
+  }, [show, pointIds, status, showError, setShow]);
 
   return (
     <>

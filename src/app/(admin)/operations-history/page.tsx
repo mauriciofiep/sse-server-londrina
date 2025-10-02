@@ -202,6 +202,7 @@ const OperationsHistoryPage = () => {
       {
         key: 'details',
         header: 'Detalhes',
+        className: 'text-center',
         render: (item) => (
           <div className="text-center">
             <div className="inline-flex items-center space-x-2">
