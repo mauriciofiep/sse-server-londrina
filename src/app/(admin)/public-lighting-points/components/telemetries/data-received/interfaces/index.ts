@@ -3,15 +3,7 @@ import {
   PointTelemetryReceivedData,
   PointTelemetryReceivedFilters,
 } from '~/interfaces/public-lighting-point';
-
-export interface PointInfo {
-  id: number;
-  tag: string;
-  point_type: string;
-  region: string;
-  full_address: string;
-  group: string;
-}
+import { PointInfo } from '../../interfaces/point-info';
 
 export interface FormFilters {
   mac: string;

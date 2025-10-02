@@ -1,4 +1,3 @@
-import { SelectFilter } from '~/components/SelectFilter';
 import { Button, Input, Label } from '~/components/ui';
 import { FormFilters } from '../../interfaces';
 
@@ -12,18 +11,10 @@ interface TelemetryFiltersProps {
 
 const TelemetryFilters: React.FC<TelemetryFiltersProps> = ({
   formFilters,
-  availableMacs,
   onFiltersChange,
   onFilter,
   onReset,
 }) => {
-  const handleMacChange = (mac: string) => {
-    onFiltersChange({
-      ...formFilters,
-      mac,
-    });
-  };
-
   const handleStartDateChange = (start_date: string) => {
     onFiltersChange({
       ...formFilters,
@@ -40,23 +31,6 @@ const TelemetryFilters: React.FC<TelemetryFiltersProps> = ({
 
   return (
     <div className="flex gap-4 p-2 items-end">
-      <div className="w-[300px]">
-        <SelectFilter
-          label="Módulo IP"
-          value={formFilters.mac}
-          onChange={handleMacChange}
-          options={[
-            { label: 'Todos', value: '0' },
-            ...availableMacs.map((mac) => ({
-              label: `Módulo IP - ${mac}`,
-              value: mac,
-            })),
-          ]}
-          defaultValue="0"
-          responsive
-        />
-      </div>
-
       <div className="w-[150px]">
         <Label className="block text-sm font-medium mb-1 text-nowrap" htmlFor="startDate">
           Periodo inicial

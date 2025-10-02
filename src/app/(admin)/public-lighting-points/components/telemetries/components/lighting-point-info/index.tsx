@@ -1,12 +1,12 @@
 import InputFieldFake from '~/app/(admin)/firmware-test/components/input-fake';
 import { getDirectionLabel, getPointTypeLabel } from '~/constants/point';
-import { PointInfo } from '../../interfaces';
+import { PointInfo } from '../../interfaces/point-info';
 
-const Identification = ({ pointInfo }: { pointInfo: PointInfo | undefined }) => {
+const LightingPointInfo = ({ pointInfo }: { pointInfo: PointInfo | undefined }) => {
   return (
-    <>
+    <div className="space-y-2">
       <h3 className="text-base font-semibold border-b py-1 mb-3">Identificação</h3>
-      <div className="grid grid-cols-12 gap-4 space-y-2">
+      <div className="grid grid-cols-12 gap-4">
         <div className="col-span-12 md:col-span-6 lg:col-span-4">
           <InputFieldFake label="Etiqueta" value={pointInfo?.tag || '-'} />
         </div>
@@ -22,8 +22,8 @@ const Identification = ({ pointInfo }: { pointInfo: PointInfo | undefined }) => 
         <InputFieldFake label="Grupo" value={pointInfo?.group || '-'} />
         <InputFieldFake label="Endereço" value={pointInfo?.full_address || '-'} />
       </div>
-    </>
+    </div>
   );
 };
 
-export default Identification;
+export default LightingPointInfo;

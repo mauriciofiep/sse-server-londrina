@@ -6,7 +6,8 @@ import {
   PointTelemetryReceivedData,
   PointTelemetryReceivedFilters,
 } from '~/interfaces/public-lighting-point';
-import { FormFilters, PointInfo } from '../interfaces';
+import { PointInfo } from '../../interfaces/point-info';
+import { FormFilters } from '../interfaces';
 
 export const useTelemetryData = (pointId: number | null, isOpen: boolean) => {
   const [formFilters, setFormFilters] = useState<FormFilters>({
