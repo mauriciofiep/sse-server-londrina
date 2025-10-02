@@ -62,7 +62,7 @@ export default function ParameterPendingsPage() {
   const { selected, isSelectionEmpty, toggleSelectAll, toggleSelectOne, clearSelection } =
     usePendingParametersSelection(parameters);
 
-  const { handleDelete, handleResend, resendState } = usePendingParametersActions({
+  const { handleDelete, handleResend, resendState, deleteState } = usePendingParametersActions({
     selected,
     parameters,
     isSelectionEmpty,
@@ -175,10 +175,11 @@ export default function ParameterPendingsPage() {
             <Button
               type="button"
               onClick={handleDelete}
-              disabled={isSelectionEmpty || isPending}
+              disabled={deleteState.isDeleteDisabled || isPending}
               variant={'destructive'}
             >
               Excluir pendência de atualização dos parâmetros
+              {deleteState.deletableCount > 0 && ` (${deleteState.deletableCount})`}
             </Button>
           </Authorize>
 

@@ -19,73 +19,88 @@ export function usePendingParametersActions({
 }: UsePendingParametersActionsProps) {
   const { showError, showSuccess, showConfirmation } = useMessageDialog();
 
-  const getResendableItems = useCallback(() => {
+  // Função reutilizável para obter itens com erro (usada tanto para exclusão quanto reenvio)
+  const getErrorItems = useCallback(() => {
     const selectedItems = parameters.filter((item) => selected.includes(item.id));
-    const resendableItems = selectedItems.filter(
+    const errorItems = selectedItems.filter(
       (item) => item.status === PendingParameterStatus.APPLICATION_ERROR,
     );
-    return resendableItems;
+    return errorItems;
   }, [parameters, selected]);
 
   const resendState = useMemo(() => {
-    const resendableItems = getResendableItems();
+    const errorItems = getErrorItems();
     return {
-      canResend: resendableItems.length > 0,
-      resendableCount: resendableItems.length,
-      isResendDisabled: isSelectionEmpty || resendableItems.length === 0,
+      canResend: errorItems.length > 0,
+      resendableCount: errorItems.length,
+      isResendDisabled: isSelectionEmpty || errorItems.length === 0,
     };
-  }, [getResendableItems, isSelectionEmpty]);
+  }, [getErrorItems, isSelectionEmpty]);
+
+  const deleteState = useMemo(() => {
+    const errorItems = getErrorItems();
+    return {
+      canDelete: errorItems.length > 0,
+      deletableCount: errorItems.length,
+      isDeleteDisabled: isSelectionEmpty || errorItems.length === 0,
+    };
+  }, [getErrorItems, isSelectionEmpty]);
 
   const handleDelete = useCallback(() => {
-    if (isSelectionEmpty) {
-      showError('Aviso', ['Não foram selecionados itens para exclusão']);
+    const errorItems = getErrorItems();
+
+    if (errorItems.length === 0) {
+      showError('Aviso', [
+        'Nenhum item selecionado pode ser excluído. Apenas itens com erro podem ser excluídos.',
+      ]);
       return;
     }
 
-    const itemText = selected.length === 1 ? 'item' : 'itens';
+    const itemText = errorItems.length === 1 ? 'item' : 'itens';
+    const errorIds = errorItems.map((item) => item.id);
 
     showConfirmation(
       'Confirmar Exclusão',
-      [`Você tem certeza que deseja excluir ${selected.length} ${itemText}?`],
+      [`Você tem certeza que deseja excluir ${errorItems.length} ${itemText} com erro?`],
       async () => {
         try {
-          const response = await deletePendingParameters(selected);
+          const response = await deletePendingParameters(errorIds);
 
           if (!response.success) {
             throw new Error(response.error || 'Erro desconhecido');
           }
 
           showSuccess('Sucesso', ['Exclusão realizada com sucesso!']);
-          onSuccess?.(); // Callback para refresh e clear selection
+          onSuccess?.();
         } catch (error) {
           const errorMessage = (error as Error)?.message || 'Não foi possível excluir os itens';
           showError('Erro', [errorMessage]);
         }
       },
     );
-  }, [isSelectionEmpty, selected, showConfirmation, showError, showSuccess, onSuccess]);
+  }, [getErrorItems, showConfirmation, showError, showSuccess, onSuccess]);
 
   const handleResend = useCallback(() => {
-    const resendableItems = getResendableItems();
+    const errorItems = getErrorItems();
 
-    if (resendableItems.length === 0) {
+    if (errorItems.length === 0) {
       showError('Aviso', [
-        `Nenhum item selecionado pode ser reenviado. Apenas itens com erro ${PendingParameterStatus.APPLICATION_ERROR} podem ser reenviados.`,
+        'Nenhum item selecionado pode ser reenviado. Apenas itens com erro podem ser reenviados.',
       ]);
       return;
     }
 
-    const itemText = resendableItems.length === 1 ? 'item' : 'itens';
-    const resendableIds = resendableItems.map((item) => item.id);
+    const itemText = errorItems.length === 1 ? 'item' : 'itens';
+    const errorIds = errorItems.map((item) => item.id);
 
     showConfirmation(
       'Atenção: Confirmar Reenvio',
       [
-        `Tem certeza que deseja proseguir com o reenvio de atualização dos ${resendableItems.length} ${itemText} parãmentros?`,
+        `Tem certeza que deseja prosseguir com o reenvio de atualização dos ${errorItems.length} ${itemText} parâmetros?`,
       ],
       async () => {
         try {
-          const response = await resendPendingParameters(resendableIds);
+          const response = await resendPendingParameters(errorIds);
 
           if (!response.success) {
             throw new Error(response.error || 'Erro desconhecido');
@@ -99,11 +114,12 @@ export function usePendingParametersActions({
         }
       },
     );
-  }, [getResendableItems, showConfirmation, showError, showSuccess, onSuccess]);
+  }, [getErrorItems, showConfirmation, showError, showSuccess, onSuccess]);
 
   return {
     handleDelete,
     handleResend,
     resendState,
+    deleteState,
   };
 }
