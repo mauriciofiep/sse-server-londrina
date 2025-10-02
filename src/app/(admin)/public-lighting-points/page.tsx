@@ -1,6 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useState, useTransition } from 'react';
 import Modal from '~/components/Modal';
 import PageLayout from '~/components/layout/PageLayout';
 
@@ -71,24 +71,27 @@ export default function PublicPointPage() {
     setShowReceivedDataModal(true);
   };
 
-  const handleConsumption = async (data: LightingPoint) => {
-    // Primeiro define o ponto selecionado SEM abrir a modal
-    setSelectedLightingPoint(data);
+  const handleConsumption = useCallback(
+    async (data: LightingPoint) => {
+      // Primeiro define o ponto selecionado SEM abrir a modal
+      setSelectedLightingPoint(data);
 
-    // Validar antes de abrir a modal
-    const response = await getPointTelemetryConsumptionData(data.id, {});
+      // Validar antes de abrir a modal
+      const response = await getPointTelemetryConsumptionData(data.id, {});
 
-    if (!response.success) {
-      const errorMessage =
-        response.error?.toLowerCase() || 'Erro desconhecido ao carregar dados de consumo.';
-      showError('Error', [errorMessage]);
-      setSelectedLightingPoint(null); // Limpar seleção
-      return;
-    }
+      if (!response.success) {
+        const errorMessage =
+          response.error?.toLowerCase() || 'Erro desconhecido ao carregar dados de consumo.';
+        showError('Error', [errorMessage]);
+        setSelectedLightingPoint(null); // Limpar seleção
+        return;
+      }
 
-    // Se sucesso, AGORA abrir modal (dados já foram carregados)
-    setShowConsumptionModal(true);
-  };
+      // Se sucesso, AGORA abrir modal (dados já foram carregados)
+      setShowConsumptionModal(true);
+    },
+    [showError],
+  );
 
   const columns = useMemo(
     (): Column<LightingPoint>[] => [
@@ -181,7 +184,7 @@ export default function PublicPointPage() {
         className: 'text-center',
       },
     ],
-    [],
+    [handleConsumption],
   );
 
   useEffect(() => {
