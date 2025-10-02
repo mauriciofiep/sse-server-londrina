@@ -56,6 +56,8 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
     defaultValues: formattedInitialData,
   });
 
+  const considerDaylightDaving = form.watch('consider_daylight_saving');
+
   async function onSubmit(values: FormValues) {
     startTransition(async () => {
       const newValues = {
@@ -323,85 +325,93 @@ export function EditPlatformParametersForm({ initialData }: EditPlatformParamete
                 disabled={isPending}
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <FormField
-                  control={form.control}
-                  name="daylight_saving_start"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col space-y-2">
-                      <Label className="font-bold">Data do início do horário de verão</Label>
-                      <FormControl>
-                        <DatePicker
-                          value={field.value ?? undefined}
-                          onChange={field.onChange}
-                          disabled={isPending}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              {considerDaylightDaving && (
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <FormField
+                      control={form.control}
+                      name="daylight_saving_start"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col space-y-2">
+                          <Label className="font-bold">Data do início do horário de verão</Label>
+                          <FormControl>
+                            <DatePicker
+                              value={field.value ?? undefined}
+                              onChange={(date) => field.onChange(date ?? null)}
+                              disabled={isPending}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                <FormField
-                  control={form.control}
-                  name="daylight_saving_end"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col space-y-2">
-                      <Label className="font-bold">Data do fim do horário de verão</Label>
-                      <FormControl>
-                        <DatePicker
-                          value={field.value ?? undefined}
-                          onChange={field.onChange}
-                          disabled={isPending}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                    <FormField
+                      control={form.control}
+                      name="daylight_saving_end"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-col space-y-2">
+                          <Label className="font-bold">Data do fim do horário de verão</Label>
+                          <FormControl>
+                            <DatePicker
+                              value={field.value ?? undefined}
+                              onChange={(date) => field.onChange(date ?? null)}
+                              disabled={isPending}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-                <FormField
-                  control={form.control}
-                  name="light_on_time_summer"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">Horário para considerar ligada (Verão)</Label>
-                      <FormControl>
-                        <TimeInput
-                          className="max-w-24"
-                          value={field.value ?? undefined}
-                          disabled={isPending}
-                          onChange={field.onChange}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <FormField
+                      control={form.control}
+                      name="light_on_time_summer"
+                      render={({ field }) => (
+                        <FormItem>
+                          <Label className="font-bold">
+                            Horário para considerar ligada (Verão)
+                          </Label>
+                          <FormControl>
+                            <TimeInput
+                              className="max-w-24"
+                              value={field.value ?? undefined}
+                              disabled={isPending}
+                              onChange={field.onChange}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
-                <FormField
-                  control={form.control}
-                  name="light_off_time_summer"
-                  render={({ field }) => (
-                    <FormItem>
-                      <Label className="font-bold">Horário para considerar desligada (Verão)</Label>
-                      <FormControl>
-                        <TimeInput
-                          className="max-w-24"
-                          value={field.value ?? undefined}
-                          disabled={isPending}
-                          onChange={field.onChange}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+                    <FormField
+                      control={form.control}
+                      name="light_off_time_summer"
+                      render={({ field }) => (
+                        <FormItem>
+                          <Label className="font-bold">
+                            Horário para considerar desligada (Verão)
+                          </Label>
+                          <FormControl>
+                            <TimeInput
+                              className="max-w-24"
+                              value={field.value ?? undefined}
+                              disabled={isPending}
+                              onChange={field.onChange}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
-              <Separator className="my-4 flex-shrink-0" />
+                  <Separator className="my-4 flex-shrink-0" />
+                </>
+              )}
 
               {/* Gerenciamento de Anomalias e Alertas */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
