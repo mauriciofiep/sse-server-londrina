@@ -177,7 +177,7 @@ export const items: MenuItem[] = [
     ],
   },
   {
-    title: 'Histtórico de Operações',
+    title: 'Histórico de Operações',
     url: ROUTES.OPERATION_HISTORY,
     icon: BookText,
     permission: 'list_operation',
