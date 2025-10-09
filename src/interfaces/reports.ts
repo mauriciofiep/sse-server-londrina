@@ -2,25 +2,28 @@ import { DefaultFiltersProps } from './default-filters-props';
 
 export interface MeasurementsProps {
   id: number;
-  grandeur: string;
-  date: string;
-  value: string;
-  module: string;
-  point: string;
-  region: string;
-  group: string;
+  measurement_type: string;
+  measurement_unit: string;
+  measurement_value: number;
+  date_time_registration: string;
+  remote_management_module_mac: string;
+  public_lighting_point_tag: string;
+  public_lighting_point_type: string;
+  region_name: string;
+  group_name: string;
 }
 
 export interface MeasurementsFiltersProps extends DefaultFiltersProps {
+  date_start?: string;
+  date_end?: string;
+  public_lighting_point_type?: string;
+  measurement_type?: string;
+  comparison_criteria?: string;
+  value?: string;
+  value_max?: string;
   region?: string;
-  group?: string;
-  pointType?: string;
-  grandeur?: string;
-  criterion?: string;
-  startDate?: string;
-  endDate?: string;
-  minValue?: string;
-  maxValue?: string;
+  group_id?: string;
+  timezone?: string;
 }
 
 export interface QuantitativeReportItem {
