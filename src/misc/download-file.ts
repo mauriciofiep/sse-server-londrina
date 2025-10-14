@@ -45,9 +45,9 @@ export const downloadFile = async (endpoint: string, options?: DownloadOptions):
     const { filename, type = 'xlsx' } = options || {};
 
     const queryParams = new URLSearchParams({
-      endpoint: encodeURIComponent(endpoint),
+      endpoint,
       type,
-      ...(filename && { filename: encodeURIComponent(filename) }),
+      ...(filename && { filename }),
     });
 
     const response = await fetch(`/api/export?${queryParams}`, {
