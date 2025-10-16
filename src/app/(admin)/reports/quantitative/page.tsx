@@ -1,7 +1,18 @@
 'use client';
 
-import { useState } from 'react';
-import { FaDownload, FaFileExcel } from 'react-icons/fa6';
+import { useEffect, useState, useTransition } from 'react';
+import { FaFileExcel } from 'react-icons/fa6';
+import {
+  getColumnLabel,
+  getTotalPercentage,
+  getTotalValue,
+  isTheftAlertReport,
+} from '~/app/(admin)/reports/quantitative/helpers/report-utils';
+import { transformApiResponsesToReports } from '~/app/(admin)/reports/quantitative/helpers/transform-quantitative-reports';
+import {
+  getQuantitativeReport,
+  QuantitativeReportEndpoint,
+} from '~/app/actions/quantitative-report';
 import PageLayout from '~/components/layout/PageLayout';
 import {
   Button,
@@ -18,82 +29,91 @@ import {
   TableRow,
 } from '~/components/ui';
 import { ROUTES } from '~/configs/routes';
-import { QuantitativeReport } from '~/interfaces/reports';
+import { REPORTS_ORDER } from '~/constants/reports';
+import { useMessageDialog } from '~/contexts/MessageDialogContext';
+import { QuantitativeReport, QuantitativeReportTotal } from '~/interfaces/reports';
+import { downloadFile } from '~/misc/download-file';
 
 const QuantitativePage = () => {
-  const [reports] = useState<QuantitativeReport[]>([
-    {
-      title: 'Relatório quantitativo de Pontos IP',
-      items: [
-        { name: 'Viário', quantity: 57343 },
-        { name: 'Ornamental', quantity: 1321 },
-        { name: 'Comando', quantity: 305 },
-      ],
-      total: 61075,
-    },
-    {
-      title: 'Relatório quantitativo de Luminárias',
-      items: [
-        { name: 'LUMINÁRIA LED LG 4 - BRIGHTFLUX', quantity: 1300 },
-        { name: 'LUMINÁRIA LED LG 2 SOHARES', quantity: 5800 },
-        { name: 'LUMINÁRIA LED LG 3 PHILIPS', quantity: 10350 },
-      ],
-      total: 17450,
-    },
-    {
-      title: 'Relatório quantitativo de Gateways',
-      items: [{ name: 'Gateway', quantity: 542 }],
-      total: 0,
-    },
-    {
-      title: 'Relatório quantitativo de Módulos de Telegestão',
-      items: [{ name: 'Módulos de Telegestão', quantity: 74530 }],
-      total: 0,
-    },
-    {
-      title: 'Relatório de alertas de furto de fiação',
-      items: [
-        { name: 'Não verificado', quantity: 11 },
-        { name: 'Furto constatado e mitigado', quantity: 7 },
-        { name: 'Furto constatado e não mitigado', quantity: 2 },
-      ],
-      total: 20,
-    },
-    {
-      title: 'Relatório de oscilações',
-      items: [
-        { name: 'Tensão', quantity: 57345 },
-        { name: 'Corrente', quantity: 1421 },
-      ],
-      total: 61975,
-    },
-  ]);
+  const [isPending, startTransition] = useTransition();
+  const { showError } = useMessageDialog();
 
-  const handleGenerateReport = (title: string) => {
-    console.log(`Gerando relatório: ${title}`);
+  const [reports, setReports] = useState<QuantitativeReport[]>([]);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    loadAllReports();
+  }, []);
+
+  const loadAllReports = async () => {
+    startTransition(async () => {
+      try {
+        setError(null);
+
+        const promises = REPORTS_ORDER.map((endpoint) => getQuantitativeReport(endpoint));
+        const responses = await Promise.all(promises);
+
+        const hasError = responses.some((response) => !response.success);
+        if (hasError) {
+          throw new Error('Erro ao carregar alguns relatórios');
+        }
+
+        const data = responses.map((response) => response.data!);
+
+        const transformedReports = transformApiResponsesToReports(data);
+
+        setReports(transformedReports);
+      } catch (err) {
+        console.error('Erro ao carregar relatórios:', err);
+        setError('Erro ao carregar os relatórios. Tente novamente mais tarde.');
+      }
+    });
   };
 
-  const handleExportData = (title: string) => {
-    console.log(`Exportando dados: ${title}`);
+  const handleExportData = async (type: QuantitativeReportEndpoint, title: string) => {
+    console.log(`Exportando dados: ${type}`);
+
+    const endpoint = `/reports/quantity/${type}/export`;
+    await downloadFile(endpoint, {
+      type: 'xlsx',
+      filename: `${title}.xlsx`,
+      onError: (error) => {
+        showError('Erro', [`Falha ao exportar dados: ${error.message}`]);
+      },
+    });
   };
+
+  if (isPending && reports.length === 0) {
+    return (
+      <PageLayout routeKey={ROUTES.REPORTS_QUANTITATIVE} title="Relatórios Quantitativos">
+        <div className="flex justify-center items-center min-h-[400px]">
+          <p className="text-gray-500">Carregando relatórios...</p>
+        </div>
+      </PageLayout>
+    );
+  }
+
+  if (error && reports.length === 0) {
+    return (
+      <PageLayout routeKey={ROUTES.REPORTS_QUANTITATIVE} title="Relatórios Quantitativos">
+        <div className="flex flex-col justify-center items-center min-h-[400px] gap-4">
+          <p className="text-red-500">{error}</p>
+          <Button onClick={loadAllReports} variant="outline">
+            Tentar novamente
+          </Button>
+        </div>
+      </PageLayout>
+    );
+  }
 
   return (
-    <PageLayout routeKey={ROUTES.REPORTS_QUANTITATIVE} title="Relatórios quantitativo de Pontos IP">
+    <PageLayout routeKey={ROUTES.REPORTS_QUANTITATIVE} title="Relatórios Quantitativos">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {reports.map((report, index) => (
           <Card key={index} className="h-fit">
             <CardHeader className="pb-4">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-lg font-semibold">{report.title}</CardTitle>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleGenerateReport(report.title)}
-                  className="text-green-600 border-green-600 hover:bg-green-50"
-                >
-                  <FaDownload className="w-4 h-4 mr-2" />
-                  Gerar relatório
-                </Button>
               </div>
             </CardHeader>
 
@@ -103,20 +123,10 @@ const QuantitativePage = () => {
                   <TableHeader>
                     <TableRow className="bg-gray-50">
                       <TableHead className="font-semibold">
-                        {report.title.includes('Pontos IP')
-                          ? 'Período'
-                          : report.title.includes('Luminárias')
-                            ? 'Tipo'
-                            : report.title.includes('Gateways')
-                              ? 'Tipo'
-                              : report.title.includes('Módulos')
-                                ? 'Tipo'
-                                : report.title.includes('alertas')
-                                  ? 'Status'
-                                  : 'Tipo da oscilação'}
+                        {getColumnLabel(report.title)}
                       </TableHead>
                       <TableHead className="font-semibold text-right">Quantidade</TableHead>
-                      {report.title.includes('alertas') && (
+                      {isTheftAlertReport(report.title) && (
                         <TableHead className="font-semibold text-right">Percentual</TableHead>
                       )}
                     </TableRow>
@@ -128,24 +138,27 @@ const QuantitativePage = () => {
                         <TableCell className="text-right">
                           {item.quantity.toLocaleString()}
                         </TableCell>
-                        {report.title.includes('alertas') && (
+                        {isTheftAlertReport(report.title) && (
                           <TableCell className="text-right">
-                            {((item.quantity / report.total) * 100).toFixed(0)}%
+                            {item.percentage ? `${item.percentage.toFixed(0)}%` : '-'}
                           </TableCell>
                         )}
                       </TableRow>
                     ))}
                   </TableBody>
-                  {report.total > 0 && (
+                  {getTotalValue(report.total) > 0 && (
                     <TableFooter>
                       <TableRow className="bg-green-50">
                         <TableCell className="font-bold">TOTAL</TableCell>
                         <TableCell className="text-right font-bold">
-                          {report.total.toLocaleString()}
+                          {getTotalValue(report.total).toLocaleString()}
                         </TableCell>
 
-                        {report.title.includes('alertas') && (
-                          <TableCell className="text-right font-bold">100%</TableCell>
+                        {isTheftAlertReport(report.title) && (
+                          <TableCell className="text-right font-bold">
+                            {getTotalPercentage(report.total as QuantitativeReportTotal).toFixed(0)}
+                            %
+                          </TableCell>
                         )}
                       </TableRow>
                     </TableFooter>
@@ -156,7 +169,7 @@ const QuantitativePage = () => {
               <div className="mt-4 flex justify-center">
                 <Button
                   variant="outline"
-                  onClick={() => handleExportData(report.title)}
+                  onClick={() => handleExportData(report.type, report.title)}
                   className="text-green-600 border-green-600 hover:bg-green-50"
                 >
                   <FaFileExcel className="w-4 h-4 mr-2" />
