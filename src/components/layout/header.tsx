@@ -14,13 +14,10 @@ import { ROUTES } from '~/configs/routes';
 import { HeaderProps } from '~/interfaces/header';
 import Link from 'next/link';
 import { NotificationBell } from '~/app/(admin)/alerts/components/notification-bell';
-import { useNotifications } from '~/app/(admin)/alerts/context/NotificationContext';
 
 export function Header({ user }: HeaderProps) {
   const userName = user?.name || 'Usuário';
   const profileName = user?.profile || 'Perfil';
-
-  const { notifications, loading } = useNotifications();
 
   return (
     <header className="flex items-center justify-between p-1 bg-white border-b border-gray-200">
@@ -39,7 +36,7 @@ export function Header({ user }: HeaderProps) {
       {/* Lado direito do header */}
       <div className="flex items-center space-x-3">
         {/* Alerta */}
-        <NotificationBell notifications={notifications} loading={loading} />
+        <NotificationBell />
 
         {/* Perfil */}
         <DropdownMenu>

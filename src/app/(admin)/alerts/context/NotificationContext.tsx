@@ -10,13 +10,16 @@ import React, {
 } from 'react';
 import { getAlertsAction } from '~/app/actions/alerts';
 import { Status } from '~/constants/status';
+import { SSEStatus, useSSE } from '~/hooks/useSSE';
 import { AlertProps } from '~/interfaces/alerts';
+import { NotificationEventType } from '~/lib/event-bus';
 
 interface NotificationContextType {
   notifications: AlertProps[];
   loading: boolean;
   error: string | null;
   refreshNotifications: () => void;
+  sseStatus: SSEStatus;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -29,6 +32,9 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   const [notifications, setNotifications] = useState<AlertProps[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Hook SSE para receber notificações em tempo real
+  const { status: sseStatus, lastEvent, error: sseError } = useSSE('/api/notifications/stream');
 
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
@@ -47,23 +53,40 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     }
   }, []);
 
+  // 1. Buscar notificações iniciais apenas uma vez (quando usuário entra no sistema)
   useEffect(() => {
     fetchNotifications();
-    const intervalTime = Number(process.env.NEXT_PUBLIC_NOTIFICATIONS_INTERVAL_MS) || 30000;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Dependências vazias = executa apenas no mount
 
-    const interval = setInterval(() => {
+  // 2. Quando receber evento SSE do Laravel: fazer refresh da lista
+  useEffect(() => {
+    if (lastEvent && lastEvent.type === NotificationEventType.NEW_ALERT) {
+      console.log('[NotificationContext] Novo alerta recebido via SSE');
+      console.log('[NotificationContext] Disparando refresh para buscar dados atualizados...');
+
+      // Fazer refresh da lista de notificações
       fetchNotifications();
-    }, intervalTime); // atualiza a cada 3seg
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastEvent]); // Apenas lastEvent como dependência
 
-    return () => clearInterval(interval);
-  }, [fetchNotifications]);
+  // Atualizar erro se houver problema no SSE
+  useEffect(() => {
+    if (sseError) {
+      setError(sseError);
+    }
+  }, [sseError]);
 
+  // 3. Refresh manual: quando usuário clica no sino
   const refreshNotifications = () => {
     fetchNotifications();
   };
 
   return (
-    <NotificationContext.Provider value={{ notifications, loading, error, refreshNotifications }}>
+    <NotificationContext.Provider
+      value={{ notifications, loading, error, refreshNotifications, sseStatus }}
+    >
       {children}
     </NotificationContext.Provider>
   );

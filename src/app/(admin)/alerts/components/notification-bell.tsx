@@ -1,35 +1,37 @@
 'use client';
 
-import { BellRing } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { AlertProps } from '~/interfaces/alerts';
-import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { BellRing } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { hasPermission } from '~/misc/permissions';
+import { useNotifications } from '~/app/(admin)/alerts/context/NotificationContext';
 import { useProfile } from '~/contexts/ProfileContext';
+import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
+import { hasPermission } from '~/misc/permissions';
 
-export const NotificationBell = ({
-  notifications,
-  loading = false,
-  permission = 'view_alert',
-}: {
-  notifications: AlertProps[];
-  loading: boolean;
-  permission?: string;
-}) => {
+export const NotificationBell = ({ permission = 'view_alert' }: { permission?: string }) => {
   const router = useRouter();
   const profile = useProfile();
+  const { notifications, loading, refreshNotifications } = useNotifications();
 
   const [open, setOpen] = useState<boolean>(false);
 
   const unreadCount = notifications.filter((alert) => alert.status === 1).length;
+
+  // Quando abrir o dropdown, fazer refresh
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (isOpen) {
+      console.log('[NotificationBell] Dropdown aberto, disparando refresh...');
+      refreshNotifications();
+    }
+  };
 
   const handleClick = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
@@ -42,7 +44,7 @@ export const NotificationBell = ({
   }
 
   return (
-    <DropdownMenu open={open} onOpenChange={setOpen}>
+    <DropdownMenu open={open} onOpenChange={handleOpenChange}>
       <DropdownMenuTrigger asChild>
         <div className="relative cursor-pointer me-4">
           <BellRing className={`w-4 h-4 ${unreadCount ? 'text-red-500' : 'text-primary'}`} />
@@ -58,6 +60,12 @@ export const NotificationBell = ({
       </DropdownMenuTrigger>
 
       <DropdownMenuContent className="w-[430px]">
+        {loading && (
+          <DropdownMenuItem>
+            <div className="w-full text-center text-xs text-muted-foreground">Carregando...</div>
+          </DropdownMenuItem>
+        )}
+
         {!loading && unreadCount === 0 && (
           <DropdownMenuItem>
             <div className="w-full text-center text-xs text-muted-foreground">
@@ -65,6 +73,7 @@ export const NotificationBell = ({
             </div>
           </DropdownMenuItem>
         )}
+
         {!loading &&
           notifications.map((alert) => {
             const href = `/alerts/${alert.id}`;
