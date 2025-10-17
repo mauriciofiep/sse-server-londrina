@@ -46,24 +46,24 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <ProfileProvider profile={profile}>
-      <div className="flex h-screen overflow-hidden">
-        <SidebarProvider>
-          <AppSidebar />
-          <div className="flex flex-col w-full">
-            {/* Cabeçalho */}
-            <NotificationProvider>
+      <NotificationProvider>
+        <div className="flex h-screen overflow-hidden">
+          <SidebarProvider>
+            <AppSidebar />
+            <div className="flex flex-col w-full">
+              {/* Cabeçalho */}
               <Header user={user} />
               <CriticalAlertManager />
-            </NotificationProvider>
 
-            {/* Conteúdo principal */}
-            <main className="min-h-[calc(100vh-65px)] w-full overflow-y-auto text-[0.9rem] bg-bg-main transition-all duration-300 ease-in-out px-4 pt-2">
-              <DynamicBreadcrumb />
-              <div className="w-full max-w-full pb-3 pt-2">{children}</div>
-            </main>
-          </div>
-        </SidebarProvider>
-      </div>
+              {/* Conteúdo principal */}
+              <main className="min-h-[calc(100vh-65px)] w-full overflow-y-auto text-[0.9rem] bg-bg-main transition-all duration-300 ease-in-out px-4 pt-2">
+                <DynamicBreadcrumb />
+                <div className="w-full max-w-full pb-3 pt-2">{children}</div>
+              </main>
+            </div>
+          </SidebarProvider>
+        </div>
+      </NotificationProvider>
     </ProfileProvider>
   );
 }

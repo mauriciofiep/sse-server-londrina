@@ -1,58 +1,87 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSSE } from '~/hooks/useSSE';
 import { AlertProps } from '~/interfaces/alerts';
-import { NotificationEventType } from '~/lib/event-bus';
 import { CriticalAlertModal } from './critical-alert-modal';
 
 /**
  * Componente que gerencia a abertura automática do modal de alertas críticos
- * APENAS quando um novo alerta é recebido via SSE em tempo real (Laravel notifica)
  *
- * NÃO abre modal ao entrar no sistema ou recarregar página
+ * Conecta-se ao SSE Service (singleton) para receber notificações em tempo real.
+ * Quando o Laravel notifica sobre um novo alerta com status = 1 (não verificado),
+ * o modal é exibido automaticamente.
+ *
+ * A conexão SSE persiste através de:
+ * - Hot reload (salvando arquivos)
+ * - Navegação entre páginas
+ * - Remontagem deste componente
  */
 export const CriticalAlertManager = () => {
   const [criticalAlert, setCriticalAlert] = useState<AlertProps | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const shownAlertIdsRef = useRef<Set<number>>(new Set());
 
-  // Escutar eventos SSE diretamente (em tempo real)
-  const { lastEvent } = useSSE('/api/notifications/stream');
+  // Conectar ao SSE Service e escutar eventos
+  const { lastEvent, status, isConnected } = useSSE('/api/notifications/stream');
 
+  // Processar eventos recebidos via SSE
   useEffect(() => {
-    // APENAS abrir modal se:
-    // 1. Evento SSE de novo alerta recebido
-    // 2. Alerta com status = 1 (não verificado)
-    // 3. Ainda não foi mostrado
-    if (lastEvent && lastEvent.type === NotificationEventType.NEW_ALERT) {
-      const newAlert = lastEvent.data as AlertProps;
+    // Ignorar se não houver evento
+    if (!lastEvent) {
+      console.log('[CriticalAlertManager] 💤 Nenhum evento ainda');
+      return;
+    }
 
-      console.log('[CriticalAlertManager] Evento SSE recebido:', {
-        id: newAlert.id,
-        status: newAlert.status,
-        jaFoiMostrado: shownAlertIdsRef.current.has(newAlert.id),
-      });
+    // Processar apenas eventos de tipo "new-alert"
+    if (lastEvent.type !== 'new-alert') {
+      console.log('[CriticalAlertManager] ⏭️ Ignorando evento tipo:', lastEvent.type);
+      return;
+    }
 
-      // Verificar se é alerta crítico (status = 1) e não foi mostrado
-      if (newAlert.status === 1 && !shownAlertIdsRef.current.has(newAlert.id)) {
-        console.log('[CriticalAlertManager] ✅ Abrindo modal para alerta crítico:', newAlert.id);
+    const newAlert = lastEvent.data as AlertProps;
 
-        setCriticalAlert(newAlert);
-        setModalOpen(true);
+    console.log('[CriticalAlertManager] 📩 Processando novo alerta:', {
+      id: newAlert.id,
+      status: newAlert.status,
+      timestamp: lastEvent.timestamp,
+    });
 
-        // Marcar como mostrado para não abrir novamente
-        shownAlertIdsRef.current.add(newAlert.id);
-      } else {
-        console.log('[CriticalAlertManager] ⏭️ Alerta ignorado (status != 1 ou já foi mostrado)');
-      }
+    // Mostrar modal APENAS se status = 1 (não verificado)
+    if (newAlert.status === 1) {
+      console.log('[CriticalAlertManager] ✅ Abrindo modal para alerta crítico ID:', newAlert.id);
+      setCriticalAlert(newAlert);
+      setModalOpen(true);
+    } else {
+      console.log('[CriticalAlertManager] ⏭️ Alerta ignorado - status não é 1 (atual:', newAlert.status, ')');
     }
   }, [lastEvent]);
 
   const handleClose = () => {
+    console.log('[CriticalAlertManager] 🚪 Modal fechado pelo usuário');
     setModalOpen(false);
     setCriticalAlert(null);
   };
 
-  return <CriticalAlertModal alert={criticalAlert} open={modalOpen} onClose={handleClose} />;
+  return (
+    <>
+      {/* Indicador de status da conexão (apenas em desenvolvimento) */}
+      {process.env.NODE_ENV === 'development' && !isConnected && (
+        <div
+          className="fixed bottom-4 right-4 bg-yellow-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
+          <span className="text-sm font-medium">
+            {status === 'connecting' && '🔄 Conectando ao servidor...'}
+            {status === 'disconnected' && '❌ Desconectado'}
+            {status === 'error' && '⚠️ Erro - Tentando reconectar...'}
+          </span>
+        </div>
+      )}
+
+      {/* Modal de alerta crítico */}
+      <CriticalAlertModal alert={criticalAlert} open={modalOpen} onClose={handleClose} />
+    </>
+  );
 };

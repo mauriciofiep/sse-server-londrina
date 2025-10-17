@@ -30,11 +30,21 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
     }
   };
 
-  if (!alert) return null;
+  const handleOpenChange = (isOpen: boolean) => {
+    if (!isOpen) {
+      onClose();
+    }
+  };
 
+  // Renderizar Dialog sempre, mas só mostrar quando open=true E alert existe
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-md">
+    <Dialog open={open && alert !== null} onOpenChange={handleOpenChange}>
+      <DialogContent
+        className="max-w-md"
+        onEscapeKeyDown={(e) => e.preventDefault()} // Desabilita fechar com ESC
+        onPointerDownOutside={(e) => e.preventDefault()} // Desabilita fechar ao clicar fora
+        onInteractOutside={(e) => e.preventDefault()} // Desabilita interações fora do modal
+      >
         <DialogHeader>
           <div className="flex items-start gap-3">
             <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-red-100">
