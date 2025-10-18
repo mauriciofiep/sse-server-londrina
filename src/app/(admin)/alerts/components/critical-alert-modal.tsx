@@ -11,8 +11,10 @@ import {
 } from '@/components/ui/dialog';
 import { AlertTriangle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { ROUTES } from '~/configs/routes';
 import { AlertProps } from '~/interfaces/alerts';
+import { logger } from '~/lib/logger';
 
 interface CriticalAlertModalProps {
   alert: AlertProps | null;
@@ -22,6 +24,91 @@ interface CriticalAlertModalProps {
 
 export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalProps) => {
   const router = useRouter();
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const hasPlayedRef = useRef<boolean>(false);
+
+  /**
+   * Toca som de alerta usando Web Audio API
+   * Som: 3 beeps curtos (tipo alarme de notificação)
+   */
+  const playAlertSound = () => {
+    try {
+      // Criar AudioContext se ainda não existe
+      if (!audioContextRef.current) {
+        const AudioContextClass =
+          window.AudioContext ||
+          (window as Window & typeof globalThis & { webkitAudioContext: typeof AudioContext })
+            .webkitAudioContext;
+        audioContextRef.current = new AudioContextClass();
+      }
+
+      const audioContext = audioContextRef.current;
+      const currentTime = audioContext.currentTime;
+
+      // Configuração dos beeps
+      const beepCount = 3;
+      const beepDuration = 0.1; // 100ms
+      const beepFrequency = 800; // Hz (tom médio-alto)
+      const beepGap = 0.15; // 150ms entre beeps
+
+      for (let i = 0; i < beepCount; i++) {
+        // Criar oscilador (gera o som)
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        // Configurar tom (onda senoidal = som suave)
+        oscillator.type = 'sine';
+        oscillator.frequency.value = beepFrequency;
+
+        // Configurar volume com fade in/out suave
+        const startTime = currentTime + i * (beepDuration + beepGap);
+        const endTime = startTime + beepDuration;
+
+        gainNode.gain.setValueAtTime(0, startTime);
+        gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.01); // Fade in rápido
+        gainNode.gain.linearRampToValueAtTime(0, endTime); // Fade out
+
+        // Tocar beep
+        oscillator.start(startTime);
+        oscillator.stop(endTime);
+      }
+
+      logger.info('[CriticalAlertModal] 🔊 Som de alerta tocado');
+    } catch (error) {
+      logger.error('[CriticalAlertModal] ❌ Erro ao tocar som de alerta:', error);
+    }
+  };
+
+  /**
+   * Tocar som quando modal abrir (apenas uma vez por alerta)
+   */
+  useEffect(() => {
+    if (open && alert && !hasPlayedRef.current) {
+      logger.debug('[CriticalAlertModal] 🔔 Modal aberto, tocando som...');
+      playAlertSound();
+      hasPlayedRef.current = true;
+    }
+
+    // Reset quando modal fechar
+    if (!open) {
+      hasPlayedRef.current = false;
+    }
+  }, [open, alert]);
+
+  /**
+   * Cleanup: fechar AudioContext quando componente desmontar
+   */
+  useEffect(() => {
+    return () => {
+      if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+        audioContextRef.current.close();
+        logger.debug('[CriticalAlertModal] 🔇 AudioContext fechado');
+      }
+    };
+  }, []);
 
   const handleViewDetails = () => {
     if (alert) {

@@ -51,10 +51,10 @@ src/app/(admin)/alerts/
 **SSE Infrastructure:**
 
 - `src/lib/event-bus.ts` - Event Bus (Pub/Sub) para broadcasting de eventos
-- `src/lib/notification-events.ts` - Helpers para publicar eventos SSE
+- `src/services/sse-service.ts` - Serviço singleton para gerenciar conexão SSE
 - `src/app/api/notifications/stream/route.ts` - Endpoint SSE (GET)
 - `src/app/api/notifications/notify/route.ts` - Endpoint para receber notificações do Laravel (POST)
-- `src/hooks/useSSE.ts` - Hook React para gerenciar conexão SSE
+- `src/hooks/useSSE.ts` - Hook React para conectar ao SSE Service
 
 ---
 
@@ -64,12 +64,19 @@ src/app/(admin)/alerts/
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
+│                 SSE Service (Singleton Global)              │
+│  • 1 EventSource para toda aplicação                        │
+│  • Persiste através de HMR, navegação, remontagens          │
+│  • Reconexão automática (máx 5 tentativas)                  │
+│  • EventEmitter com suporte a 100 listeners                 │
+└─────────────────────────────────────────────────────────────┘
+         ↕ (useSSE hook - múltiplos componentes conectam)
+┌─────────────────────────────────────────────────────────────┐
 │                    Admin Layout                             │
 │  ┌───────────────────────────────────────────────────────┐  │
 │  │           NotificationProvider                        │  │
-│  │  • Conexão SSE em tempo real                         │  │
-│  │  • useSSE('/api/notifications/stream')               │  │
-│  │  • Refresh automático ao receber evento SSE          │  │
+│  │  • Conecta ao SSE Service via useSSE()               │  │
+│  │  • Refresh automático ao receber evento 'new-alert'  │  │
 │  │  ┌─────────────────────────────────────────────────┐  │  │
 │  │  │              Header                             │  │  │
 │  │  │  ┌──────────────────────────────────────────┐   │  │  │
@@ -82,9 +89,10 @@ src/app/(admin)/alerts/
 │  │                                                       │  │
 │  │  ┌─────────────────────────────────────────────────┐  │  │
 │  │  │      CriticalAlertManager                       │  │  │
-│  │  │  • Escuta eventos SSE de novos alertas         │  │  │
-│  │  │  • Abre modal automaticamente (status=1)       │  │  │
-│  │  │  └─> CriticalAlertModal (visual only)          │  │  │
+│  │  │  • Conecta ao SSE Service via useSSE()          │  │  │
+│  │  │  • Escuta eventos 'new-alert'                   │  │  │
+│  │  │  • Abre modal automaticamente (status=1)        │  │  │
+│  │  │  └─> CriticalAlertModal (visual only)           │  │  │
 │  │  └─────────────────────────────────────────────────┘  │  │
 │  └───────────────────────────────────────────────────────┘  │
 │                                                             │
@@ -124,6 +132,7 @@ src/app/(admin)/alerts/
 │  GET    /api/alerts              → Listar com filtros      │
 │  GET    /api/alerts/{id}         → Detalhes do alerta      │
 │  PATCH  /api/alerts/{id}/analysis → Atualizar status       │
+│  POST   /api/notifications/notify → Notificar Next.js      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -244,6 +253,7 @@ src/app/(admin)/alerts/
 - Exibir modal visual para alertas críticos (status=1)
 - Mostrar informações básicas do alerta
 - Permitir fechar ou navegar para detalhes
+- **Tocar som de alerta** para chamar atenção do usuário
 
 **Props:**
 
@@ -265,12 +275,62 @@ interface CriticalAlertModalProps {
   - **Fechar** (outline) → Fecha modal
   - **Ver Detalhes** (vermelho) → Navega para `/alerts/{id}`
 
+**Sistema de Som de Alerta:**
+
+- ✅ **Web Audio API** - Som gerado programaticamente (sem arquivos)
+- ✅ **3 beeps curtos** - 800 Hz, 100ms cada, 150ms de intervalo
+- ✅ **Fade in/out suave** - Volume 0 → 0.3 → 0 (sem cliques)
+- ✅ **Toca apenas uma vez** por alerta (via `useRef`)
+- ✅ **Cleanup automático** - AudioContext fechado ao desmontar
+
+**Implementação do Som:**
+
+```typescript
+const playAlertSound = () => {
+  const audioContext = new AudioContext();
+  const beepCount = 3;
+  const beepDuration = 0.1; // 100ms
+  const beepFrequency = 800; // Hz
+  const beepGap = 0.15; // 150ms entre beeps
+
+  for (let i = 0; i < beepCount; i++) {
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    oscillator.type = 'sine'; // Som suave
+    oscillator.frequency.value = beepFrequency;
+
+    // Fade in/out
+    const startTime = currentTime + i * (beepDuration + beepGap);
+    gainNode.gain.setValueAtTime(0, startTime);
+    gainNode.gain.linearRampToValueAtTime(0.3, startTime + 0.01);
+    gainNode.gain.linearRampToValueAtTime(0, startTime + beepDuration);
+
+    oscillator.start(startTime);
+    oscillator.stop(startTime + beepDuration);
+  }
+};
+
+// Tocar som quando modal abrir
+useEffect(() => {
+  if (open && alert && !hasPlayedRef.current) {
+    playAlertSound();
+    hasPlayedRef.current = true;
+  }
+}, [open, alert]);
+```
+
 **Comportamento:**
 
 - Modal controlado por props `open` e `onClose`
-- Não reproduz som (removido)
+- **Som toca automaticamente** quando modal abre (primeira vez)
+- Som NÃO toca se mesmo alerta já foi exibido (controle via `hasPlayedRef`)
 - Usa Shadcn/ui Dialog component
 - Botão X no canto superior direito para fechar
+- AudioContext é fechado quando componente desmonta (evita memory leak)
 
 **Exemplo de Uso:**
 
@@ -553,10 +613,13 @@ function MyComponent() {
 | Aspecto | Polling (Antigo) | SSE (Atual) |
 |---------|------------------|-------------|
 | Latência | ~30s | < 1s |
-| Requisições | 1 a cada 30s | 1 inicial + refresh sob demanda |
-| Conexões | HTTP curtas | HTTP long-lived |
+| Requisições | 1 a cada 30s | 1 inicial + heartbeat 30s |
+| Conexões | HTTP curtas (múltiplas) | 1 HTTP long-lived (singleton) |
 | Consumo | Alto (polling constante) | Baixo (eventos apenas quando necessário) |
 | Tempo real | ❌ Não | ✅ Sim |
+| Persistência | ❌ Perde em navegação | ✅ Mantém (debounce 15s) |
+| Buffer | ❌ Não | ✅ Sim (últimos 30s) |
+| Reconexão | ❌ Manual | ✅ Automática (máx 5x) |
 
 ---
 
@@ -774,13 +837,107 @@ export const eventBus = NotificationEventBus.getInstance();
 
 ---
 
-### 2. Notification Events (`src/lib/notification-events.ts`)
+### 2. SSE Service (`src/services/sse-service.ts`)
 
-**Descrição:** Helper functions para publicar eventos no Event Bus.
+**Descrição:** Serviço singleton para gerenciar uma única conexão SSE persistente em toda a aplicação.
+
+**Padrão:** Singleton Pattern
+
+**Características:**
+
+- ✅ **Uma única conexão EventSource** para toda a aplicação
+- ✅ **Persiste através de HMR** (Hot Module Replacement)
+- ✅ **Persiste através de navegação** entre páginas
+- ✅ **Reconexão automática** com backoff exponencial
+- ✅ **Suporte a múltiplos listeners** (até 100 simultâneos)
+
+**Implementação:**
+
+```typescript
+class SSEService extends EventEmitter {
+  private static instance: SSEService;
+  private eventSource: EventSource | null = null;
+  private status: SSEStatus = 'disconnected';
+  private reconnectAttempts = 0;
+  private maxReconnectAttempts = 5;
+  private reconnectDelay = 3000; // 3 segundos
+
+  static getInstance(): SSEService {
+    if (!SSEService.instance) {
+      SSEService.instance = new SSEService();
+    }
+    return SSEService.instance;
+  }
+
+  // Conectar (reutiliza conexão existente se já estiver conectado)
+  connect(url: string): void;
+
+  // Desconectar (usado em logout)
+  disconnect(resetReconnectAttempts = true): void;
+
+  // Retorna status atual
+  getStatus(): SSEStatus;
+
+  // Verifica se está conectado
+  isConnected(): boolean;
+
+  // Conta listeners ativos
+  getListenerCount(): number;
+}
+
+export const sseService = SSEService.getInstance();
+```
+
+**Eventos Emitidos:**
+
+```typescript
+// Mudança de status
+sseService.on('status-change', (status: SSEStatus) => {
+  // 'connecting' | 'connected' | 'disconnected' | 'error'
+});
+
+// Novo alerta recebido
+sseService.on('new-alert', (eventData: unknown) => {
+  // eventData contém: { type, timestamp, data: AlertProps }
+});
+
+// Heartbeat (keep-alive)
+sseService.on('heartbeat', (eventData: unknown) => {
+  // eventData contém: { type, timestamp, data: { message } }
+});
+
+// Falha ao reconectar (após todas tentativas)
+sseService.on('reconnect-failed', () => {
+  // Conexão não pôde ser restabelecida
+});
+```
+
+**Ciclo de Vida:**
+
+```
+1. App inicia → sseService.connect('/api/notifications/stream')
+2. EventSource criado → status: 'connecting'
+3. Conexão estabelecida → status: 'connected'
+4. Erro de rede → status: 'error' → Tenta reconectar (máx 5x)
+5. Reconexão bem-sucedida → status: 'connected'
+6. Logout → sseService.disconnect() → status: 'disconnected'
+```
+
+**Vantagens do Singleton:**
+
+- 📉 **Menor consumo de recursos** (1 conexão vs N conexões)
+- 🔄 **Persistência entre navegações** (não perde eventos)
+- 🚀 **Mais rápido** (não reconecta a cada mudança de página)
+- 🎯 **Centralizado** (gerenciamento único de reconexão)
+
+---
+
+### 3. Event Bus - Tipos e Helpers
 
 **Tipos de Eventos:**
 
 ```typescript
+// src/lib/event-bus.ts
 export enum NotificationEventType {
   NEW_ALERT = 'new-alert',
   HEARTBEAT = 'heartbeat',
@@ -789,36 +946,33 @@ export enum NotificationEventType {
 export interface NotificationEvent {
   type: NotificationEventType;
   timestamp: number;
-  data?: AlertProps;
+  data: AlertProps | { message: string; sessionId?: string; isReconnection?: boolean };
 }
 ```
 
-**Funções:**
+**Publicação de Eventos:**
+
+Os eventos são publicados diretamente no código do endpoint `/api/notifications/notify`:
 
 ```typescript
 // Publicar novo alerta
-export function publishNewAlert(alert: AlertProps): void {
-  const event: NotificationEvent = {
-    type: NotificationEventType.NEW_ALERT,
-    timestamp: Date.now(),
-    data: alert,
-  };
-  eventBus.publish(event);
-}
+eventBus.publish({
+  type: NotificationEventType.NEW_ALERT,
+  timestamp: Date.now(),
+  data: alert,
+});
 
-// Publicar heartbeat (keep-alive)
-export function publishHeartbeat(): void {
-  const event: NotificationEvent = {
-    type: NotificationEventType.HEARTBEAT,
-    timestamp: Date.now(),
-  };
-  eventBus.publish(event);
-}
+// Publicar heartbeat
+eventBus.publish({
+  type: NotificationEventType.HEARTBEAT,
+  timestamp: Date.now(),
+  data: { message: 'ping' },
+});
 ```
 
 ---
 
-### 3. POST Endpoint - Notify (`src/app/api/notifications/notify/route.ts`)
+### 4. POST Endpoint - Notify (`src/app/api/notifications/notify/route.ts`)
 
 **Descrição:** Recebe notificações do Laravel backend e publica no Event Bus.
 
@@ -883,7 +1037,11 @@ export async function POST(request: NextRequest) {
 
   // 3. Publicar no Event Bus
   if (type === 'new-alert') {
-    publishNewAlert(data as AlertProps);
+    eventBus.publish({
+      type: NotificationEventType.NEW_ALERT,
+      timestamp: Date.now(),
+      data: data as AlertProps,
+    });
     return NextResponse.json({
       success: true,
       message: 'Notification sent to all connected clients',
@@ -913,7 +1071,7 @@ curl -X POST http://localhost:3000/api/notifications/notify \
 
 ---
 
-### 4. GET Endpoint - SSE Stream (`src/app/api/notifications/stream/route.ts`)
+### 5. GET Endpoint - SSE Stream (`src/app/api/notifications/stream/route.ts`)
 
 **Descrição:** Endpoint SSE que mantém conexão persistente com clientes e envia eventos em tempo real.
 
@@ -940,9 +1098,25 @@ event: heartbeat
 data: {"type":"heartbeat","timestamp":1697456790}
 ```
 
+**Características Especiais:**
+
+- ✅ **Gerenciamento de Sessões** com Map persistente (globalThis)
+- ✅ **Session ID baseado em hash do token** (reconexões mantêm mesma sessão)
+- ✅ **Debounce de 15 segundos** para cleanup (permite navegação entre páginas)
+- ✅ **Buffer de eventos recentes** (últimos 30s são reenviados em reconexões)
+- ✅ **Limpeza automática** de sessões inativas (a cada 5 minutos)
+
 **Implementação:**
 
 ```typescript
+// Map persistente através de HMR usando globalThis
+const activeSessions: Map<string, SSESession> = globalForSessions.sseSessions ?? new Map();
+
+// Gerar session ID estável baseado no token
+function generateSessionId(token: string): string {
+  return createHash('md5').update(token.trim()).digest('hex').substring(0, 16);
+}
+
 export async function GET(request: NextRequest) {
   // 1. Verificar autenticação
   const cookieStore = await cookies();
@@ -951,38 +1125,92 @@ export async function GET(request: NextRequest) {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const encoder = new TextEncoder();
+  // 2. Gerar session ID estável
+  const sessionId = generateSessionId(token);
+  let session = activeSessions.get(sessionId);
+  let isReconnection = false;
 
-  // 2. Criar ReadableStream
+  // 3. Detectar reconexão
+  if (session && session.token === token) {
+    isReconnection = true;
+    if (session.cleanupTimeout) {
+      clearTimeout(session.cleanupTimeout); // Cancelar cleanup pendente
+    }
+    session.lastActivity = Date.now();
+  }
+
+  // 4. Criar ReadableStream
   const stream = new ReadableStream({
     start(controller) {
-      // Helper para enviar eventos
       const sendEvent = (event: NotificationEvent) => {
-        const sseData = `event: ${event.type}\ndata: ${JSON.stringify(event)}\n\n`;
+        const sseData = `event: ${event.type}\ndata: ${JSON.stringify(event)}\nid: ${Date.now()}\n\n`;
         controller.enqueue(encoder.encode(sseData));
       };
 
-      // Subscribe no Event Bus
-      const unsubscribeNewAlert = eventBus.subscribe(NotificationEventType.NEW_ALERT, sendEvent);
+      // Enviar evento de conexão estabelecida
+      sendEvent({
+        type: NotificationEventType.HEARTBEAT,
+        timestamp: Date.now(),
+        data: { message: 'connected', sessionId, isReconnection },
+      });
 
-      const unsubscribeHeartbeat = eventBus.subscribe(NotificationEventType.HEARTBEAT, sendEvent);
+      // CRÍTICO: Sempre criar novos listeners (não reutilizar)
+      if (isReconnection && session) {
+        session.unsubscribeNewAlert();
+        session.unsubscribeHeartbeat();
+      }
 
-      // Heartbeat a cada 30s (keep-alive)
+      const wrapSendEvent = (event: NotificationEvent) => sendEvent(event);
+
+      const unsubscribeNewAlert = eventBus.subscribe(
+        NotificationEventType.NEW_ALERT,
+        wrapSendEvent,
+      );
+      const unsubscribeHeartbeat = eventBus.subscribe(
+        NotificationEventType.HEARTBEAT,
+        wrapSendEvent,
+      );
+
+      // Atualizar/criar sessão
+      session = { token, unsubscribeNewAlert, unsubscribeHeartbeat, lastActivity: Date.now() };
+      activeSessions.set(sessionId, session);
+
+      // Reenviar eventos recentes do buffer (últimos 30s)
+      const recentEvents = eventBus.getRecentEvents(30000);
+      if (recentEvents.length > 0) {
+        setTimeout(() => recentEvents.forEach(sendEvent), 100);
+      }
+
+      // Heartbeat a cada 30s
       const heartbeatInterval = setInterval(() => {
-        publishHeartbeat();
+        sendEvent({
+          type: NotificationEventType.HEARTBEAT,
+          timestamp: Date.now(),
+          data: { message: 'ping' },
+        });
       }, 30000);
 
-      // Cleanup quando cliente desconecta
-      request.signal.addEventListener('abort', () => {
+      // Cleanup com debounce de 15s
+      const cleanup = () => {
         clearInterval(heartbeatInterval);
-        unsubscribeNewAlert();
-        unsubscribeHeartbeat();
         try {
           controller.close();
-        } catch (err) {
-          // Já fechado
+        } catch {}
+
+        const currentSession = activeSessions.get(sessionId);
+        if (currentSession) {
+          currentSession.cleanupTimeout = setTimeout(() => {
+            const sessionToCleanup = activeSessions.get(sessionId);
+            if (sessionToCleanup) {
+              sessionToCleanup.unsubscribeNewAlert();
+              sessionToCleanup.unsubscribeHeartbeat();
+              activeSessions.delete(sessionId);
+            }
+          }, 15000); // 15 segundos de debounce
         }
-      });
+      };
+
+      request.signal.addEventListener('abort', cleanup);
     },
   });
 
@@ -997,18 +1225,24 @@ export async function GET(request: NextRequest) {
 }
 ```
 
-**Características:**
+**Por que Debounce de 15s?**
 
-- ✅ Reconexão automática (gerenciada pelo `EventSource`)
-- ✅ Heartbeat a cada 30s para manter conexão viva
-- ✅ Cleanup automático quando cliente desconecta
-- ✅ Suporte a múltiplos clientes simultâneos
+Permite navegação entre páginas sem perder conexão:
+
+1. User navega de `/alerts` → `/dashboard` (conexão fecha)
+2. Timeout de 15s é agendado
+3. User navega de volta para `/alerts` antes dos 15s
+4. Nova conexão detecta sessionId existente (reconexão)
+5. Timeout é cancelado → sessão mantida
+6. Nenhum evento foi perdido (buffer reenvia últimos 30s)
 
 ---
 
-### 5. Hook useSSE (`src/hooks/useSSE.ts`)
+### 6. Hook useSSE (`src/hooks/useSSE.ts`)
 
-**Descrição:** Custom React Hook para gerenciar conexão SSE com EventSource.
+**Descrição:** Custom React Hook para conectar ao SSE Service singleton e receber eventos em tempo real.
+
+**⚠️ IMPORTANTE:** Este hook **NÃO cria** uma nova conexão EventSource. Ele apenas **conecta** ao serviço singleton que gerencia **uma única conexão global** para toda a aplicação.
 
 **Assinatura:**
 
@@ -1019,6 +1253,7 @@ interface UseSSEReturn {
   status: SSEStatus;
   lastEvent: NotificationEvent | null;
   error: string | null;
+  isConnected: boolean;
 }
 
 type SSEStatus = 'disconnected' | 'connecting' | 'connected' | 'error';
@@ -1033,50 +1268,86 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Verifica se SSE está habilitado
+    // Verificar se SSE está habilitado
     if (!enabled || process.env.NEXT_PUBLIC_USE_SSE !== 'true') {
       setStatus('disconnected');
       return;
     }
 
-    setStatus('connecting');
+    // ═══════════════════════════════════════════════════════════
+    // CONECTAR AO SERVIÇO SINGLETON (reutiliza conexão existente)
+    // ═══════════════════════════════════════════════════════════
+    sseService.connect(url);
 
-    // Criar EventSource
-    const eventSource = new EventSource(url, { withCredentials: true });
+    // ═══════════════════════════════════════════════════════════
+    // REGISTRAR LISTENERS
+    // ═══════════════════════════════════════════════════════════
 
-    eventSource.onopen = () => {
-      console.log('[useSSE] Conexão SSE estabelecida');
-      setStatus('connected');
+    const handleStatusChange = (newStatus: SSEStatus) => {
+      setStatus(newStatus);
       setError(null);
     };
 
-    // Escutar eventos específicos
-    eventSource.addEventListener(NotificationEventType.NEW_ALERT, (event: MessageEvent) => {
-      console.log('[useSSE] Evento recebido:', event.type);
-      const data: NotificationEvent = JSON.parse(event.data);
-      setLastEvent(data);
-    });
-
-    eventSource.addEventListener(NotificationEventType.HEARTBEAT, (event: MessageEvent) => {
-      // Apenas mantém conexão viva
-      console.log('[useSSE] Heartbeat recebido');
-    });
-
-    eventSource.onerror = (err) => {
-      console.error('[useSSE] Erro na conexão SSE:', err);
-      setStatus('error');
-      setError('Erro na conexão SSE');
-      eventSource.close();
+    const handleNewAlert = (eventData: unknown) => {
+      const data = eventData as { data?: { id?: number }; timestamp?: number };
+      setLastEvent({
+        type: 'new-alert',
+        timestamp: data.timestamp || Date.now(),
+        data: data.data || eventData,
+      });
     };
 
-    // Cleanup
+    const handleHeartbeat = (eventData: unknown) => {
+      const data = eventData as { data?: unknown; timestamp?: number };
+      setLastEvent({
+        type: 'heartbeat',
+        timestamp: data.timestamp || Date.now(),
+        data: data.data || eventData,
+      });
+    };
+
+    const handleReconnectFailed = () => {
+      setError('Não foi possível reconectar ao servidor. Verifique sua conexão.');
+      setStatus('error');
+    };
+
+    // Adicionar listeners ao serviço
+    sseService.on('status-change', handleStatusChange);
+    sseService.on('new-alert', handleNewAlert);
+    sseService.on('heartbeat', handleHeartbeat);
+    sseService.on('reconnect-failed', handleReconnectFailed);
+
+    // Atualizar status inicial
+    setStatus(sseService.getStatus());
+
+    // ═══════════════════════════════════════════════════════════
+    // CLEANUP: REMOVER LISTENERS (NÃO DESCONECTAR!)
+    // ═══════════════════════════════════════════════════════════
+
     return () => {
-      console.log('[useSSE] Fechando conexão SSE');
-      eventSource.close();
+      sseService.off('status-change', handleStatusChange);
+      sseService.off('new-alert', handleNewAlert);
+      sseService.off('heartbeat', handleHeartbeat);
+      sseService.off('reconnect-failed', handleReconnectFailed);
+
+      // ⚠️ IMPORTANTE: NÃO chamar sseService.disconnect() aqui!
+      // A conexão deve persistir através de:
+      // - Remontagens de componentes
+      // - Navegação entre páginas
+      // - Hot reload (HMR)
+      //
+      // A conexão só deve ser fechada:
+      // - No logout do usuário
+      // - Ao fechar aba/navegador (automático)
     };
   }, [url, enabled]);
 
-  return { status, lastEvent, error };
+  return {
+    status,
+    lastEvent,
+    error,
+    isConnected: status === 'connected',
+  };
 }
 ```
 
@@ -1084,10 +1355,10 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
 
 ```typescript
 function MyComponent() {
-  const { status, lastEvent, error } = useSSE('/api/notifications/stream');
+  const { status, lastEvent, error, isConnected } = useSSE('/api/notifications/stream');
 
   useEffect(() => {
-    if (lastEvent && lastEvent.type === NotificationEventType.NEW_ALERT) {
+    if (lastEvent && lastEvent.type === 'new-alert') {
       console.log('Novo alerta recebido:', lastEvent.data);
       // Fazer algo com o alerta...
     }
@@ -1095,51 +1366,99 @@ function MyComponent() {
 
   if (error) return <div>Erro: {error}</div>;
   if (status === 'connecting') return <div>Conectando...</div>;
-  if (status === 'disconnected') return <div>Desconectado</div>;
+  if (!isConnected) return <div>Desconectado</div>;
 
   return <div>Conectado ao SSE ✅</div>;
 }
 ```
+
+**Diferença vs Implementação Tradicional:**
+
+| Aspecto                 | Tradicional (EventSource direto) | Atual (SSE Service Singleton)       |
+| ----------------------- | -------------------------------- | ----------------------------------- |
+| Conexões                | N conexões (1 por componente)    | 1 conexão global                    |
+| Persistência HMR        | ❌ Perde conexão                 | ✅ Mantém conexão                   |
+| Navegação entre páginas | ❌ Reconecta sempre              | ✅ Reutiliza conexão (debounce 15s) |
+| Consumo de recursos     | Alto (múltiplas conexões)        | Baixo (conexão única)               |
+| Gerenciamento           | Descentralizado                  | Centralizado                        |
+| Reconexão               | Por componente                   | Global (1 vez para todos)           |
 
 ---
 
 ### Fluxo Completo SSE
 
 ```
-┌────────────────────────────────────────────────────────────────┐
-│ 1. Cliente conecta ao sistema                                  │
-│    → useSSE('/api/notifications/stream') inicia EventSource    │
-│    → Conexão SSE estabelecida                                   │
-│    → Status: 'connected'                                        │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│ 1. Cliente conecta ao sistema                                   │
+│    → useSSE('/api/notifications/stream')                        │
+│    → sseService.connect(url) (singleton)                        │
+│    → EventSource criado (1 conexão global)                      │
+│    → Conexão SSE estabelecida                                    │
+│    → Status: 'connected'                                         │
+│    → Session ID gerado (hash MD5 do token)                      │
+│    → Sessão armazenada no Map (globalThis)                      │
+└─────────────────────────────────────────────────────────────────┘
          ↓
-┌────────────────────────────────────────────────────────────────┐
-│ 2. Laravel cria alerta                                         │
-│    → POST /api/notifications/notify                             │
-│    → Headers: x-api-key: INTERNAL_API_KEY                       │
-│    → Body: { type: 'new-alert', data: AlertProps }             │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│ 2. Laravel cria alerta                                          │
+│    → POST /api/notifications/notify                              │
+│    → Headers: x-api-key: INTERNAL_API_KEY                        │
+│    → Body: { type: 'new-alert', data: AlertProps }              │
+└─────────────────────────────────────────────────────────────────┘
          ↓
-┌────────────────────────────────────────────────────────────────┐
-│ 3. Event Bus (Next.js)                                         │
-│    → publishNewAlert(data)                                      │
-│    → eventBus.emit('new-alert', event)                          │
-│    → Broadcast para TODOS os clientes conectados               │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│ 3. Event Bus (Next.js)                                          │
+│    → eventBus.publish({ type: 'new-alert', data, timestamp })   │
+│    → eventBus.emit('new-alert', event)                           │
+│    → Evento armazenado no buffer (últimos 5 min)                │
+│    → Broadcast para TODOS os clientes conectados via SSE         │
+└─────────────────────────────────────────────────────────────────┘
          ↓
-┌────────────────────────────────────────────────────────────────┐
-│ 4. Clientes SSE recebem evento                                 │
-│    → EventSource dispara evento 'new-alert'                     │
-│    → useSSE hook atualiza lastEvent                             │
-│    → lastEvent = { type: 'new-alert', data: {...} }            │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│ 4. SSE Stream envia para clientes                               │
+│    → Todas sessões ativas recebem evento                         │
+│    → sendEvent() → controller.enqueue(sseData)                   │
+│    → Formato: event: new-alert\ndata: {...}\nid: timestamp\n\n  │
+└─────────────────────────────────────────────────────────────────┘
          ↓
-┌────────────────────────────────────────────────────────────────┐
-│ 5. Componentes React reagem                                    │
-│    → NotificationContext: fetchNotifications() (refresh lista)  │
-│    → CriticalAlertManager: Abre modal se status=1              │
-│    → Badge atualiza automaticamente                             │
-└────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│ 5. SSE Service (Frontend Singleton)                             │
+│    → EventSource dispara evento 'new-alert'                      │
+│    → sseService.emit('new-alert', eventData)                     │
+│    → Todos listeners registrados recebem evento                  │
+└─────────────────────────────────────────────────────────────────┘
+         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ 6. useSSE hook atualiza estado                                  │
+│    → handleNewAlert(eventData) executado                         │
+│    → setLastEvent({ type: 'new-alert', data, timestamp })       │
+│    → Componente re-renderiza                                     │
+└─────────────────────────────────────────────────────────────────┘
+         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ 7. Componentes React reagem                                     │
+│    → NotificationContext: fetchNotifications() (refresh lista)   │
+│    → CriticalAlertManager: Abre modal se status=1               │
+│    → NotificationBell: Badge atualiza automaticamente            │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+**Fluxo de Navegação Entre Páginas (sem perder eventos):**
+
+```
+1. User em /alerts (conexão SSE ativa)
+2. User navega para /dashboard
+   → Componente desmonta
+   → useSSE cleanup: remove listeners (NÃO desconecta)
+   → SSE Service mantém conexão ativa
+   → Backend: timeout de 15s agendado para cleanup
+3. User navega de volta para /alerts (antes de 15s)
+   → useSSE mount: sseService.connect() (reutiliza conexão)
+   → useSSE registra novos listeners
+   → Backend: reconexão detectada (mesmo sessionId)
+   → Backend: timeout de 15s cancelado
+   → Backend: reenvia eventos do buffer (últimos 30s)
+4. ZERO eventos perdidos ✅
 ```
 
 ---
@@ -1421,23 +1740,40 @@ export const ROUTES = {
 ### Fluxo 1: Receber Notificação via SSE
 
 ```
-1. User está navegando no sistema (conexão SSE ativa)
+1. User está navegando no sistema
+   → SSE Service conectado (singleton global)
+   → Status: 'connected'
 2. Laravel cria novo alerta (status=1)
 3. Laravel envia POST /api/notifications/notify
-4. Event Bus → Broadcast via SSE para todos os clientes conectados
-5. NotificationContext recebe evento SSE:
-   - Dispara fetchNotifications() automaticamente
-   - Atualiza lista de alertas
-6. CriticalAlertManager detecta alerta crítico (status=1):
-   - Abre CriticalAlertModal automaticamente
-   - User vê modal instantaneamente (< 1s)
-7. NotificationBell atualiza automaticamente:
-   - Badge vermelho aparece com contagem
-   - Animação de ping chama atenção
-8. User pode:
-   - Ver detalhes no modal (botão "Ver Detalhes")
-   - Clicar no sino para ver lista completa
-   - Navegação para /alerts/{id}
+   → Headers: x-api-key: INTERNAL_API_KEY
+   → Body: { type: 'new-alert', data: AlertProps }
+4. Next.js /api/notifications/notify
+   → Valida x-api-key
+   → Event Bus → publish({ type: 'new-alert', data })
+   → Evento armazenado no buffer (últimos 5 min)
+5. Event Bus → Broadcast via SSE
+   → Todas sessões ativas recebem evento
+   → sendEvent() → controller.enqueue()
+6. SSE Service (Frontend Singleton)
+   → EventSource dispara evento 'new-alert'
+   → sseService.emit('new-alert', eventData)
+7. Componentes React recebem evento:
+   A) NotificationContext:
+      - useSSE detecta lastEvent.type === 'new-alert'
+      - Dispara fetchNotifications() automaticamente
+      - Atualiza lista de alertas
+   B) CriticalAlertManager:
+      - useSSE detecta lastEvent.type === 'new-alert'
+      - Se alert.status === 1 (crítico)
+      - Abre CriticalAlertModal automaticamente
+      - User vê modal instantaneamente (< 1s)
+8. NotificationBell atualiza automaticamente:
+   → Badge vermelho aparece com contagem
+   → Animação de ping chama atenção
+9. User pode:
+   → Ver detalhes no modal (botão "Ver Detalhes")
+   → Clicar no sino para ver lista completa
+   → Navegação para /alerts/{id}
 ```
 
 ### Fluxo 2: Analisar Alerta
@@ -1563,6 +1899,58 @@ const handleUpdateStatus = async (status: number) => {
 
 ---
 
+## Sistema de Logs
+
+O sistema de alertas utiliza um **logger condicional** que só exibe logs em desenvolvimento (`NODE_ENV === 'development'`).
+
+**Arquivo:** `src/lib/logger.ts`
+
+**Métodos Disponíveis:**
+
+```typescript
+import { logger } from '~/lib/logger';
+
+// Logs apenas em desenvolvimento
+logger.debug('[ComponentName] Mensagem de debug');
+logger.info('[ComponentName] Mensagem informativa');
+logger.warn('[ComponentName] Aviso');
+logger.error('[ComponentName] Erro');
+```
+
+**Componentes que Usam Logger:**
+
+- `NotificationContext` - Logs de refresh e eventos SSE
+- `CriticalAlertManager` - Logs de processamento de alertas críticos
+- `useSSE` - Logs de conexão e eventos recebidos
+- `sse-service.ts` - Logs detalhados de conexão e reconexão
+- `event-bus.ts` - Logs de publicação e subscrição de eventos
+- `/api/notifications/stream/route.ts` - Logs de gerenciamento de sessões
+- `/api/notifications/notify/route.ts` - Logs de recebimento de notificações
+
+**Exemplo de Log em Desenvolvimento:**
+
+```
+[SSE Service] 🏗️ Criando instância singleton
+[SSE Service] 🔌 Conectando a: /api/notifications/stream
+[SSE Service] ✅ Conexão estabelecida com sucesso
+[useSSE] 🚨 Novo alerta recebido no hook: { id: 123, status: 1 }
+[NotificationContext] Novo alerta recebido via SSE
+[NotificationContext] Disparando refresh para buscar dados atualizados...
+[CriticalAlertManager] 📩 Processando novo alerta: { id: 123, status: 1 }
+[CriticalAlertManager] ✅ Abrindo modal para alerta crítico ID: 123
+[EventBus] Evento publicado: new-alert (listeners: 3)
+[SSE] 📤 Evento enviado: new-alert para sessão: a3f8b2c9d4e5...
+```
+
+**Benefícios:**
+
+- ✅ Debug facilitado em desenvolvimento
+- ✅ Zero overhead em produção
+- ✅ Rastreamento completo do fluxo SSE
+- ✅ Identificação rápida de problemas
+
+---
+
 ## Troubleshooting
 
 ### Notificações não aparecem
@@ -1578,11 +1966,31 @@ const handleUpdateStatus = async (status: number) => {
 **Debug:**
 
 ```tsx
+// Verificar status da conexão SSE
+const { status, isConnected, error } = useSSE('/api/notifications/stream');
+console.log('SSE Status:', status);
+console.log('Is Connected:', isConnected);
+console.log('SSE Error:', error);
+
+// Verificar logs do SSE Service (em desenvolvimento)
+// Abrir DevTools Console e procurar por:
+// [SSE Service] ✅ Conexão estabelecida com sucesso
+// [useSSE] 🚨 Novo alerta recebido no hook
+// [NotificationContext] Disparando refresh...
+
 // Adicionar logs no NotificationContext
 console.log('Fetching notifications...', { filters });
 console.log('Response:', response);
 console.log('Notifications:', notifications);
 ```
+
+**Verificações:**
+
+1. Variável de ambiente: `NEXT_PUBLIC_USE_SSE=true`
+2. SSE Service está conectado: verificar logs no console
+3. Endpoint `/api/notifications/stream` está respondendo 200
+4. Laravel está enviando notificações para `/api/notifications/notify`
+5. INTERNAL_API_KEY está configurado corretamente
 
 ### Mapa não carrega pontos do alerta
 
@@ -1626,6 +2034,246 @@ console.log('Is map view:', isMapView);
 
 ---
 
+### SSE não conecta ou desconecta frequentemente
+
+**Sintomas:** Status permanece em 'connecting' ou 'error'
+
+**Possíveis Causas:**
+
+1. `NEXT_PUBLIC_USE_SSE` não está como `'true'` (string)
+2. Cookie de autenticação não está sendo enviado
+3. Proxy/firewall bloqueando conexões SSE
+4. Nginx com buffer ativo (precisa X-Accel-Buffering: no)
+
+**Debug:**
+
+```tsx
+// 1. Verificar variável de ambiente
+console.log('USE_SSE:', process.env.NEXT_PUBLIC_USE_SSE);
+
+// 2. Verificar cookie
+document.cookie.split(';').forEach((c) => console.log(c.trim()));
+
+// 3. Testar endpoint SSE manualmente
+// Abrir em nova aba: http://localhost:3000/api/notifications/stream
+// Deve aparecer: event: heartbeat
+
+// 4. Verificar logs do SSE Service
+// Procurar por erros no console:
+// [SSE Service] 💥 Erro na conexão SSE
+// [SSE Service] 🔄 Tentando reconectar (1/5)...
+
+// 5. Verificar reconexão automática
+const { status } = useSSE('/api/notifications/stream');
+console.log('Tentativas de reconexão:', sseService.reconnectAttempts);
+```
+
+**Soluções:**
+
+```bash
+# 1. Verificar .env.local
+NEXT_PUBLIC_USE_SSE=true  # ✅ String 'true'
+# NÃO use: NEXT_PUBLIC_USE_SSE=1 ou true (sem aspas)
+
+# 2. Nginx - adicionar ao location /
+proxy_set_header Connection '';
+proxy_http_version 1.1;
+chunked_transfer_encoding off;
+proxy_buffering off;
+proxy_cache off;
+```
+
+---
+
+### Eventos SSE duplicados ou não chegam
+
+**Sintomas:** Modal aparece 2x para mesmo alerta ou eventos não chegam
+
+**Possíveis Causas:**
+
+1. Múltiplas instâncias do SSE Service (erro de implementação)
+2. Listeners não foram removidos corretamente
+3. Buffer do Event Bus não está funcionando
+
+**Debug:**
+
+```tsx
+// 1. Verificar número de listeners
+console.log('Listeners ativos:', sseService.getListenerCount());
+// Deve ser: 2 por componente usando useSSE (new-alert + heartbeat)
+
+// 2. Verificar Event Bus
+import { eventBus } from '~/lib/event-bus';
+console.log('Listeners new-alert:', eventBus.getListenerCount(NotificationEventType.NEW_ALERT));
+console.log('Listeners heartbeat:', eventBus.getListenerCount(NotificationEventType.HEARTBEAT));
+console.log('Total listeners:', eventBus.getTotalListeners());
+
+// 3. Verificar buffer de eventos
+console.log('Eventos recentes:', eventBus.getRecentEvents(30000));
+
+// 4. Verificar sessões ativas no backend
+// Logs: [SSE] 📊 Total de sessões ativas: X
+```
+
+**Soluções:**
+
+- Se listeners > esperado: Verificar cleanup do useEffect
+- Se eventos duplicados: Verificar se CriticalAlertManager não está usando Set para controle
+- Se buffer vazio: Event Bus pode ter sido reiniciado (HMR excessivo)
+
+---
+
+### Modal crítico não abre automaticamente
+
+**Sintomas:** Alerta criado mas modal não aparece
+
+**Possíveis Causas:**
+
+1. `alert.status !== 1` (não é crítico)
+2. CriticalAlertManager não está montado no layout
+3. Evento SSE não está chegando
+4. Alerta já foi exibido anteriormente (Set de IDs mostrados)
+
+**Debug:**
+
+```tsx
+// 1. Verificar dados do alerta no evento SSE
+// Procurar nos logs:
+// [CriticalAlertManager] 📩 Processando novo alerta: { id: 123, status: 1 }
+
+// 2. Se não aparecer, verificar:
+const { lastEvent } = useSSE('/api/notifications/stream');
+console.log('Último evento:', lastEvent);
+
+// 3. Verificar se alerta é crítico
+if (lastEvent?.type === 'new-alert') {
+  const alert = lastEvent.data as AlertProps;
+  console.log('Status do alerta:', alert.status);
+  console.log('É crítico?', alert.status === 1);
+}
+
+// 4. Verificar se CriticalAlertManager está renderizado
+// Buscar no HTML: <div role="dialog"> (quando modal aberto)
+```
+
+**Soluções:**
+
+- Garantir que `CriticalAlertManager` está dentro de `NotificationProvider` no layout
+- Verificar se Laravel está enviando `status: 1` no payload
+- Limpar Set de alertas mostrados (recarregar página)
+
+---
+
+### Som de alerta não toca
+
+**Sintomas:** Modal aparece mas não há som
+
+**Possíveis Causas:**
+
+1. **Autoplay bloqueado pelo navegador** (política de segurança)
+2. Volume do sistema está mudo
+3. Erro ao criar AudioContext
+4. Som já tocou anteriormente (hasPlayedRef = true)
+
+**Debug:**
+
+```tsx
+// 1. Verificar logs no console
+// Procurar por:
+// [CriticalAlertModal] 🔔 Modal aberto, tocando som...
+// [CriticalAlertModal] 🔊 Som de alerta tocado
+// [CriticalAlertModal] ❌ Erro ao tocar som de alerta
+
+// 2. Testar Web Audio API manualmente
+const testAudio = () => {
+  const audioContext = new AudioContext();
+  const oscillator = audioContext.createOscillator();
+  const gainNode = audioContext.createGain();
+
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+
+  oscillator.frequency.value = 800;
+  gainNode.gain.value = 0.3;
+
+  oscillator.start();
+  oscillator.stop(audioContext.currentTime + 0.5);
+
+  console.log('AudioContext state:', audioContext.state);
+};
+
+// Executar no console do navegador
+testAudio();
+
+// 3. Verificar permissões de áudio
+navigator.permissions
+  .query({ name: 'microphone' as PermissionName })
+  .then((result) => console.log('Audio permission:', result.state));
+```
+
+**Soluções:**
+
+**1. Problema: Autoplay bloqueado (Chrome, Firefox, Safari)**
+
+O navegador bloqueia áudio automático até que haja interação do usuário.
+
+```tsx
+// Solução A: Garantir que som só toca após interação
+// O modal já está sendo aberto por ação do sistema (SSE)
+// mas o navegador pode ainda assim bloquear.
+
+// Solução B: Pedir permissão de áudio na primeira interação
+const requestAudioPermission = async () => {
+  try {
+    const audioContext = new AudioContext();
+    await audioContext.resume(); // Requer interação do usuário
+    console.log('AudioContext habilitado');
+  } catch (error) {
+    console.error('Erro ao habilitar áudio:', error);
+  }
+};
+
+// Chamar em um botão de "Habilitar Notificações"
+<Button onClick={requestAudioPermission}>Habilitar Notificações Sonoras</Button>;
+```
+
+**2. Problema: AudioContext suspendido**
+
+```tsx
+// Verificar estado do AudioContext
+useEffect(() => {
+  if (audioContextRef.current?.state === 'suspended') {
+    audioContextRef.current
+      .resume()
+      .then(() => console.log('AudioContext resumed'))
+      .catch((err) => console.error('Erro ao resumir:', err));
+  }
+}, []);
+```
+
+**3. Configurações do Navegador:**
+
+- **Chrome:** chrome://settings/content/sound → Permitir sites reproduzirem som
+- **Firefox:** about:preferences#privacy → Permissões → Autoplay → Permitir áudio
+- **Safari:** Preferências → Sites → Reprodução Automática → Permitir
+
+**4. Volume muito baixo?**
+
+Ajustar volume no código (linha 68 do `critical-alert-modal.tsx`):
+
+```typescript
+// Mudar de 0.3 para 0.5 (50% do volume máximo)
+gainNode.gain.linearRampToValueAtTime(0.5, startTime + 0.01);
+```
+
+**5. Testar em navegador diferente:**
+
+- Chrome/Edge: Melhor suporte a Web Audio API
+- Firefox: Boa compatibilidade
+- Safari: Pode ter restrições mais rígidas
+
+---
+
 ## Referências
 
 - [Next.js App Router](https://nextjs.org/docs/app)
@@ -1633,9 +2281,70 @@ console.log('Is map view:', isMapView);
 - [Leaflet Documentation](https://leafletjs.com/)
 - [GeoServer WFS Reference](https://docs.geoserver.org/stable/en/user/services/wfs/reference.html)
 - [Server-Sent Events (SSE)](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events)
+- [Web Audio API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API)
+- [AudioContext Interface](https://developer.mozilla.org/en-US/docs/Web/API/AudioContext)
+- [OscillatorNode](https://developer.mozilla.org/en-US/docs/Web/API/OscillatorNode)
 
 ---
 
-**Última atualização:** 2025-10-16
-**Versão:** 1.0
-**Autor:** Sistema de Documentação Automática
+## Arquitetura Técnica - Resumo
+
+### Frontend (Next.js)
+
+**SSE Client-Side:**
+
+- **SSE Service Singleton** (`sse-service.ts`) - 1 conexão EventSource global
+- **Hook useSSE** - Conecta componentes ao serviço singleton
+- **Persistência** - Conexão sobrevive a HMR, navegação e remontagens
+
+**Componentes:**
+
+- **NotificationProvider** - Context com refresh automático via SSE
+- **NotificationBell** - Sino com badge e dropdown (últimos 5 alertas)
+- **CriticalAlertManager** - Detecta alertas críticos e abre modal automaticamente
+- **CriticalAlertModal** - Modal visual + som de alerta (Web Audio API) para alertas status=1
+
+### Backend (Next.js API Routes)
+
+**SSE Server-Side:**
+
+- **GET /api/notifications/stream** - Endpoint SSE com gerenciamento de sessões
+  - Map persistente (globalThis) para sessões
+  - Session ID baseado em hash MD5 do token
+  - Debounce de 15s para cleanup (permite navegação)
+  - Buffer de eventos (últimos 30s reenviados em reconexões)
+  - Heartbeat a cada 30s
+- **POST /api/notifications/notify** - Recebe notificações do Laravel
+  - Autenticação via x-api-key
+  - Publica eventos no Event Bus
+
+**Event Bus:**
+
+- **Singleton** - Instância única persistente (globalThis)
+- **Pub/Sub** - EventEmitter do Node.js
+- **Buffer** - Últimos 5 minutos de eventos (max 50)
+- **Limpeza automática** - A cada 1 minuto
+
+### Integração Laravel → Next.js
+
+```
+Laravel cria alerta
+     ↓
+POST /api/notifications/notify
+     ↓
+Event Bus → publish('new-alert')
+     ↓
+Broadcast via SSE → Todas sessões ativas
+     ↓
+SSE Service → emit('new-alert')
+     ↓
+useSSE hook → setLastEvent()
+     ↓
+Componentes React reagem
+```
+
+---
+
+**Última atualização:** 2025-10-17
+**Versão:** 2.0 (Documentação atualizada para refletir implementação final)
+**Autor:** Sistema de Documentação Técnica
