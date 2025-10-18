@@ -1,7 +1,8 @@
+import { createHash } from 'crypto';
 import { cookies } from 'next/headers';
 import { NextRequest } from 'next/server';
-import { createHash } from 'crypto';
 import { eventBus, NotificationEvent, NotificationEventType } from '~/lib/event-bus';
+import { logger } from '~/lib/logger';
 
 // Configuração para Next.js
 export const runtime = 'nodejs';
@@ -29,7 +30,7 @@ const activeSessions: Map<string, SSESession> =
 // Salvar referência global
 globalForSessions.sseSessions = activeSessions;
 
-console.log('[SSE] 🌍 Map inicializado. Sessões existentes:', activeSessions.size);
+logger.debug('[SSE] 🌍 Map inicializado. Sessões existentes:', activeSessions.size);
 
 // Função para gerar session ID estável baseado no token
 function generateSessionId(token: string): string {
@@ -41,26 +42,31 @@ function generateSessionId(token: string): string {
 // Limpeza periódica de sessões inativas (a cada 5 minutos)
 // ⚠️ IMPORTANTE: Só criar se ainda não existe (evita múltiplos intervalos durante HMR)
 if (!globalForSessions.sseCleanupInterval) {
-  console.log('[SSE] 🧹 Inicializando limpeza periódica de sessões inativas');
-  globalForSessions.sseCleanupInterval = setInterval(() => {
-    const now = Date.now();
-    const timeout = 5 * 60 * 1000; // 5 minutos
+  logger.info('[SSE] 🧹 Inicializando limpeza periódica de sessões inativas');
+  globalForSessions.sseCleanupInterval = setInterval(
+    () => {
+      const now = Date.now();
+      const timeout = 5 * 60 * 1000; // 5 minutos
 
-    let cleanedCount = 0;
-    for (const [sessionId, session] of Array.from(activeSessions.entries())) {
-      if (now - session.lastActivity > timeout && !session.cleanupTimeout) {
-        console.log('[SSE] 🧹 Removendo sessão inativa:', sessionId.substring(0, 12) + '...');
-        session.unsubscribeNewAlert();
-        session.unsubscribeHeartbeat();
-        activeSessions.delete(sessionId);
-        cleanedCount++;
+      let cleanedCount = 0;
+      for (const [sessionId, session] of Array.from(activeSessions.entries())) {
+        if (now - session.lastActivity > timeout && !session.cleanupTimeout) {
+          logger.info('[SSE] 🧹 Removendo sessão inativa:', sessionId.substring(0, 12) + '...');
+          session.unsubscribeNewAlert();
+          session.unsubscribeHeartbeat();
+          activeSessions.delete(sessionId);
+          cleanedCount++;
+        }
       }
-    }
 
-    if (cleanedCount > 0) {
-      console.log(`[SSE] 🧹 Limpeza concluída: ${cleanedCount} sessões removidas. Restantes: ${activeSessions.size}`);
-    }
-  }, 5 * 60 * 1000);
+      if (cleanedCount > 0) {
+        logger.info(
+          `[SSE] 🧹 Limpeza concluída: ${cleanedCount} sessões removidas. Restantes: ${activeSessions.size}`,
+        );
+      }
+    },
+    5 * 60 * 1000,
+  );
 }
 
 /**
@@ -70,14 +76,14 @@ if (!globalForSessions.sseCleanupInterval) {
  * Fornece stream de eventos em tempo real para clientes autenticados
  */
 export async function GET(request: NextRequest) {
-  console.log('[SSE] 🔌 Nova conexão recebida');
+  logger.info('[SSE] 🔌 Nova conexão recebida');
 
   // 1. Verificar autenticação
   const cookieStore = await cookies();
   const token = cookieStore.get('token')?.value;
 
   if (!token) {
-    console.log('[SSE] ❌ Conexão rejeitada: token não encontrado');
+    logger.warn('[SSE] ❌ Conexão rejeitada: token não encontrado');
     return new Response('Unauthorized', { status: 401 });
   }
 
@@ -85,20 +91,20 @@ export async function GET(request: NextRequest) {
   const sessionId = generateSessionId(token);
   const sessionIdPreview = sessionId.substring(0, 12) + '...';
 
-  console.log('[SSE] 🔑 Session ID:', sessionIdPreview);
-  console.log('[SSE] 📊 Sessões ativas:', activeSessions.size);
+  logger.debug('[SSE] 🔑 Session ID:', sessionIdPreview);
+  logger.debug('[SSE] 📊 Sessões ativas:', activeSessions.size);
 
   // Verificar se já existe uma sessão ativa
   let session = activeSessions.get(sessionId);
   let isReconnection = false;
 
-  console.log('[SSE] 🔍 Verificando sessão existente...');
-  console.log('[SSE] 📦 Map contém sessionId?', activeSessions.has(sessionId));
+  logger.debug('[SSE] 🔍 Verificando sessão existente...');
+  logger.debug('[SSE] 📦 Map contém sessionId?', activeSessions.has(sessionId));
 
   if (session) {
     // Validar que o token ainda é o mesmo
     if (session.token === token) {
-      console.log('[SSE] ✅ Reconexão detectada para sessão:', sessionIdPreview);
+      logger.info('[SSE] ✅ Reconexão detectada para sessão:', sessionIdPreview);
 
       // Cancelar cleanup pendente
       if (session.cleanupTimeout) {
@@ -110,7 +116,7 @@ export async function GET(request: NextRequest) {
       session.lastActivity = Date.now();
       isReconnection = true;
     } else {
-      console.log('[SSE] ⚠️ Token mudou - limpando sessão antiga:', sessionIdPreview);
+      logger.warn('[SSE] ⚠️ Token mudou - limpando sessão antiga:', sessionIdPreview);
       // Token mudou - limpar sessão antiga
       session.unsubscribeNewAlert();
       session.unsubscribeHeartbeat();
@@ -119,7 +125,7 @@ export async function GET(request: NextRequest) {
       isReconnection = false;
     }
   } else {
-    console.log('[SSE] 🆕 Nova sessão criada:', sessionIdPreview);
+    logger.info('[SSE] 🆕 Nova sessão criada:', sessionIdPreview);
   }
 
   // 2. Criar ReadableStream para SSE
@@ -135,9 +141,9 @@ export async function GET(request: NextRequest) {
         try {
           const sseData = `event: ${event.type}\ndata: ${JSON.stringify(event)}\nid: ${Date.now()}\n\n`;
           controller.enqueue(encoder.encode(sseData));
-          console.log(`[SSE] 📤 Evento enviado: ${event.type} para sessão: ${sessionIdPreview}`);
+          logger.debug(`[SSE] 📤 Evento enviado: ${event.type} para sessão: ${sessionIdPreview}`);
         } catch (error) {
-          console.error('[SSE] ❌ Erro ao enviar evento:', error);
+          logger.error('[SSE] ❌ Erro ao enviar evento:', error);
           isAlive = false;
         }
       };
@@ -149,34 +155,37 @@ export async function GET(request: NextRequest) {
         data: {
           message: 'connected',
           sessionId: sessionIdPreview,
-          isReconnection
+          isReconnection,
         },
       });
 
       // 4 & 5. Subscrever aos eventos
-      let unsubscribeNewAlert: () => void;
-      let unsubscribeHeartbeat: () => void;
-
       // ⚠️ CRÍTICO: SEMPRE criar novos listeners com o sendEvent desta stream
       // Se reutilizássemos, os listeners antigos apontariam para controller fechado
-      console.log('[SSE] 🎯 Criando novos listeners para sessão:', sessionIdPreview);
+      logger.debug('[SSE] 🎯 Criando novos listeners para sessão:', sessionIdPreview);
 
       // Se é reconexão, remover listeners antigos primeiro
       if (isReconnection && session) {
-        console.log('[SSE] 🗑️ Removendo listeners antigos antes de criar novos');
+        logger.debug('[SSE] 🗑️ Removendo listeners antigos antes de criar novos');
         session.unsubscribeNewAlert();
         session.unsubscribeHeartbeat();
       }
 
       // Wrapper que mantém referência ao sendEvent correto desta stream
       const wrapSendEvent = (event: NotificationEvent) => {
-        console.log(`[SSE] 📨 EventBus → Sessão ${sessionIdPreview}: ${event.type}`);
+        logger.debug(`[SSE] 📨 EventBus → Sessão ${sessionIdPreview}: ${event.type}`);
         sendEvent(event);
       };
 
       // Criar novos listeners
-      unsubscribeNewAlert = eventBus.subscribe(NotificationEventType.NEW_ALERT, wrapSendEvent);
-      unsubscribeHeartbeat = eventBus.subscribe(NotificationEventType.HEARTBEAT, wrapSendEvent);
+      const unsubscribeNewAlert = eventBus.subscribe(
+        NotificationEventType.NEW_ALERT,
+        wrapSendEvent,
+      );
+      const unsubscribeHeartbeat = eventBus.subscribe(
+        NotificationEventType.HEARTBEAT,
+        wrapSendEvent,
+      );
 
       // Atualizar ou criar sessão
       session = {
@@ -186,7 +195,7 @@ export async function GET(request: NextRequest) {
         lastActivity: Date.now(),
       };
       activeSessions.set(sessionId, session);
-      console.log('[SSE] ✅ Sessão salva/atualizada no Map. Total:', activeSessions.size);
+      logger.debug('[SSE] ✅ Sessão salva/atualizada no Map. Total:', activeSessions.size);
 
       // 6. Enviar eventos recentes do buffer para cliente que reconectou
       // Busca eventos dos últimos 30 segundos (cobre reconexões rápidas)
@@ -195,20 +204,21 @@ export async function GET(request: NextRequest) {
         setTimeout(() => {
           if (!isAlive) return;
 
-          console.log(`[SSE] Enviando ${recentEvents.length} eventos recentes para novo cliente`);
+          logger.debug(`[SSE] Enviando ${recentEvents.length} eventos recentes para novo cliente`);
 
           // Enviar eventos em ordem cronológica
           recentEvents.forEach((event) => {
-            console.log('[SSE] Reenviando evento do buffer:', {
+            const eventData = event.data as { id?: number };
+            logger.debug('[SSE] Reenviando evento do buffer:', {
               type: event.type,
-              alertId: (event.data as any).id,
+              alertId: eventData.id,
               timestamp: event.timestamp,
             });
             sendEvent(event);
           });
         }, 100); // 100ms de delay para garantir que cliente registrou listeners
       } else {
-        console.log('[SSE] Nenhum evento recente no buffer para enviar');
+        logger.debug('[SSE] Nenhum evento recente no buffer para enviar');
       }
 
       // 7. Heartbeat para manter conexão viva (30 segundos)
@@ -225,20 +235,20 @@ export async function GET(request: NextRequest) {
             data: { message: 'ping' },
           });
         } catch (error) {
-          console.error('[SSE] Erro ao enviar heartbeat:', error);
+          logger.error('[SSE] Erro ao enviar heartbeat:', error);
           clearInterval(heartbeatInterval);
         }
       }, 30000); // 30 segundos
 
       // 8. Cleanup ao fechar conexão (com debounce de 15s)
       const cleanup = () => {
-        console.log(`[SSE] 🔌 Conexão fechada para sessão: ${sessionIdPreview}`);
+        logger.info(`[SSE] 🔌 Conexão fechada para sessão: ${sessionIdPreview}`);
         isAlive = false;
         clearInterval(heartbeatInterval);
 
         try {
           controller.close();
-        } catch (e) {
+        } catch {
           // Ignorar erro se já estiver fechado
         }
 
@@ -246,33 +256,35 @@ export async function GET(request: NextRequest) {
         const currentSession = activeSessions.get(sessionId);
 
         if (currentSession) {
-          console.log(`[SSE] ⏰ Agendando cleanup em 15s para sessão: ${sessionIdPreview}`);
+          logger.debug(`[SSE] ⏰ Agendando cleanup em 15s para sessão: ${sessionIdPreview}`);
 
           // Aumentar debounce para 15 segundos (mais tempo para navegações lentas)
           currentSession.cleanupTimeout = setTimeout(() => {
-            console.log(`[SSE] 🧹 Executando cleanup para sessão: ${sessionIdPreview}`);
+            logger.info(`[SSE] 🧹 Executando cleanup para sessão: ${sessionIdPreview}`);
 
             const sessionToCleanup = activeSessions.get(sessionId);
             if (sessionToCleanup) {
-              console.log(`[SSE] 🗑️ Removendo listeners do EventBus...`);
+              logger.debug(`[SSE] 🗑️ Removendo listeners do EventBus...`);
               sessionToCleanup.unsubscribeNewAlert();
               sessionToCleanup.unsubscribeHeartbeat();
               activeSessions.delete(sessionId);
-              console.log(`[SSE] ✅ Sessão ${sessionIdPreview} removida. Restantes: ${activeSessions.size}`);
+              logger.info(
+                `[SSE] ✅ Sessão ${sessionIdPreview} removida. Restantes: ${activeSessions.size}`,
+              );
             } else {
-              console.log(`[SSE] ⚠️ Sessão já foi removida (reconexão bem-sucedida)`);
+              logger.debug(`[SSE] ⚠️ Sessão já foi removida (reconexão bem-sucedida)`);
             }
           }, 15000); // 15 segundos de debounce
         } else {
-          console.log(`[SSE] ⚠️ Sessão não encontrada no cleanup: ${sessionIdPreview}`);
+          logger.warn(`[SSE] ⚠️ Sessão não encontrada no cleanup: ${sessionIdPreview}`);
         }
       };
 
       // Registrar cleanup em abort
       request.signal.addEventListener('abort', cleanup);
 
-      console.log(`[SSE] ✅ Stream configurado para sessão: ${sessionIdPreview}`);
-      console.log('[SSE] 📊 Total de sessões ativas:', activeSessions.size);
+      logger.debug(`[SSE] ✅ Stream configurado para sessão: ${sessionIdPreview}`);
+      logger.debug('[SSE] 📊 Total de sessões ativas:', activeSessions.size);
     },
   });
 

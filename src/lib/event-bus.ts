@@ -1,5 +1,6 @@
 import { EventEmitter } from 'events';
 import { AlertProps } from '~/interfaces/alerts';
+import { logger } from './logger';
 
 // Tipos de eventos do sistema de notificações
 export enum NotificationEventType {
@@ -16,7 +17,7 @@ export type NotificationEventData =
 export interface NotificationEvent {
   type: NotificationEventType;
   timestamp: number;
-  data: AlertProps | { message: string };
+  data: AlertProps | { message: string; sessionId?: string; isReconnection?: boolean };
 }
 
 // Usar globalThis para persistir Event Bus através de HMR (Hot Module Replacement)
@@ -47,7 +48,7 @@ class NotificationEventBus extends EventEmitter {
     // Limpeza periódica do buffer (a cada minuto)
     // ⚠️ IMPORTANTE: Só criar se ainda não existe (evita múltiplos intervalos durante HMR)
     if (!globalForEventBus.eventBusCleanupInterval) {
-      console.log('[EventBus] 🧹 Inicializando limpeza periódica do buffer');
+      logger.info('[EventBus] 🧹 Inicializando limpeza periódica do buffer');
       globalForEventBus.eventBusCleanupInterval = setInterval(() => this.cleanupBuffer(), 60000);
     }
   }
@@ -57,10 +58,10 @@ class NotificationEventBus extends EventEmitter {
    */
   static getInstance(): NotificationEventBus {
     if (!globalForEventBus.notificationEventBus) {
-      console.log('[EventBus] 🏗️ Criando instância singleton do EventBus');
+      logger.info('[EventBus] 🏗️ Criando instância singleton do EventBus');
       globalForEventBus.notificationEventBus = new NotificationEventBus();
     } else {
-      console.log('[EventBus] ♻️ Reutilizando instância existente do EventBus');
+      logger.info('[EventBus] ♻️ Reutilizando instância existente do EventBus');
     }
     return globalForEventBus.notificationEventBus;
   }
@@ -81,7 +82,7 @@ class NotificationEventBus extends EventEmitter {
         this.eventBuffer.shift(); // Remove o mais antigo
       }
 
-      console.log(`[EventBus] Último alerta armazenado no buffer:`, {
+      logger.debug(`[EventBus] Último alerta armazenado no buffer:`, {
         alertId: (event.data as AlertProps).id,
         timestamp: event.timestamp,
         bufferSize: this.eventBuffer.length,
@@ -89,7 +90,7 @@ class NotificationEventBus extends EventEmitter {
     }
 
     this.emit(event.type, event);
-    console.log(`[EventBus] Evento publicado: ${event.type}`, {
+    logger.info(`[EventBus] Evento publicado: ${event.type}`, {
       timestamp: new Date(event.timestamp).toISOString(),
       dataKeys: Object.keys(event.data || {}),
       listeners: this.getListenerCount(event.type),
@@ -124,7 +125,7 @@ class NotificationEventBus extends EventEmitter {
 
     const removed = before - this.eventBuffer.length;
     if (removed > 0) {
-      console.log(`[EventBus] Buffer limpo: ${removed} eventos antigos removidos`);
+      logger.debug(`[EventBus] Buffer limpo: ${removed} eventos antigos removidos`);
     }
   }
 
@@ -137,14 +138,14 @@ class NotificationEventBus extends EventEmitter {
     listener: (event: NotificationEvent) => void,
   ): () => void {
     this.on(eventType, listener);
-    console.log(
+    logger.debug(
       `[EventBus] Novo listener para: ${eventType} (total: ${this.getListenerCount(eventType)})`,
     );
 
     // Retorna função para cancelar inscrição
     return () => {
       this.off(eventType, listener);
-      console.log(
+      logger.debug(
         `[EventBus] Listener removido: ${eventType} (total: ${this.getListenerCount(eventType)})`,
       );
     };
@@ -171,7 +172,7 @@ class NotificationEventBus extends EventEmitter {
    */
   cleanup(): void {
     this.removeAllListeners();
-    console.log('[EventBus] Todos os listeners removidos');
+    logger.info('[EventBus] Todos os listeners removidos');
   }
 }
 

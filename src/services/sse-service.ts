@@ -1,10 +1,11 @@
 import { EventEmitter } from 'events';
+import { logger } from '~/lib/logger';
 
 export type SSEStatus = 'connecting' | 'connected' | 'disconnected' | 'error';
 
 export interface SSEEvent {
   type: string;
-  data: any;
+  data: unknown;
   timestamp: number;
 }
 
@@ -41,7 +42,7 @@ class SSEService extends EventEmitter {
    */
   public static getInstance(): SSEService {
     if (!SSEService.instance) {
-      console.log('[SSE Service] 🏗️ Criando instância singleton');
+      logger.info('[SSE Service] 🏗️ Criando instância singleton');
       SSEService.instance = new SSEService();
     }
     return SSEService.instance;
@@ -54,14 +55,14 @@ class SSEService extends EventEmitter {
   public connect(url: string): void {
     // Evita múltiplas conexões
     if (this.eventSource && this.eventSource.readyState !== EventSource.CLOSED) {
-      console.log('[SSE Service] ♻️ Conexão já existe, reutilizando');
+      logger.debug('[SSE Service] ♻️ Conexão já existe, reutilizando');
       return;
     }
 
     this.url = url;
     this.updateStatus('connecting');
 
-    console.log('[SSE Service] 🔌 Conectando a:', url);
+    logger.info('[SSE Service] 🔌 Conectando a:', url);
 
     try {
       this.eventSource = new EventSource(url, {
@@ -70,7 +71,7 @@ class SSEService extends EventEmitter {
 
       this.setupEventHandlers();
     } catch (error) {
-      console.error('[SSE Service] ❌ Erro ao criar EventSource:', error);
+      logger.error('[SSE Service] ❌ Erro ao criar EventSource:', error);
       this.handleError();
     }
   }
@@ -83,7 +84,7 @@ class SSEService extends EventEmitter {
 
     // Evento: Conexão estabelecida
     this.eventSource.onopen = () => {
-      console.log('[SSE Service] ✅ Conexão estabelecida com sucesso');
+      logger.info('[SSE Service] ✅ Conexão estabelecida com sucesso');
       this.reconnectAttempts = 0; // Resetar contador de tentativas
       this.updateStatus('connected');
 
@@ -96,21 +97,21 @@ class SSEService extends EventEmitter {
 
     // Evento: Mensagem genérica (não usamos, mas mantemos por compatibilidade)
     this.eventSource.onmessage = (event: MessageEvent) => {
-      console.log('[SSE Service] 📩 Mensagem genérica recebida');
+      logger.debug('[SSE Service] 📩 Mensagem genérica recebida');
       try {
         const data = JSON.parse(event.data);
         this.emit('message', data);
       } catch (error) {
-        console.error('[SSE Service] ⚠️ Erro ao parsear mensagem:', error);
+        logger.error('[SSE Service] ⚠️ Erro ao parsear mensagem:', error);
       }
     };
 
     // Evento customizado: new-alert
     this.eventSource.addEventListener('new-alert', (event: MessageEvent) => {
-      console.log('[SSE Service] 🚨 Evento new-alert recebido');
+      logger.info('[SSE Service] 🚨 Evento new-alert recebido');
       try {
         const eventData = JSON.parse(event.data);
-        console.log('[SSE Service] 📦 Dados do alerta:', {
+        logger.debug('[SSE Service] 📦 Dados do alerta:', {
           id: eventData.data?.id,
           status: eventData.data?.status,
           timestamp: eventData.timestamp,
@@ -119,7 +120,7 @@ class SSEService extends EventEmitter {
         // Emitir evento para todos os listeners
         this.emit('new-alert', eventData);
       } catch (error) {
-        console.error('[SSE Service] ⚠️ Erro ao parsear new-alert:', error);
+        logger.error('[SSE Service] ⚠️ Erro ao parsear new-alert:', error);
       }
     });
 
@@ -127,16 +128,16 @@ class SSEService extends EventEmitter {
     this.eventSource.addEventListener('heartbeat', (event: MessageEvent) => {
       try {
         const eventData = JSON.parse(event.data);
-        console.log('[SSE Service] 💓 Heartbeat recebido');
+        logger.debug('[SSE Service] 💓 Heartbeat recebido');
         this.emit('heartbeat', eventData);
       } catch (error) {
-        console.error('[SSE Service] ⚠️ Erro ao parsear heartbeat:', error);
+        logger.error('[SSE Service] ⚠️ Erro ao parsear heartbeat:', error);
       }
     });
 
     // Evento: Erro de conexão
     this.eventSource.onerror = (event) => {
-      console.error('[SSE Service] 💥 Erro na conexão SSE:', event);
+      logger.error('[SSE Service] 💥 Erro na conexão SSE:', event);
       this.handleError();
     };
   }
@@ -147,7 +148,7 @@ class SSEService extends EventEmitter {
   private updateStatus(newStatus: SSEStatus): void {
     if (this.status !== newStatus) {
       this.status = newStatus;
-      console.log(`[SSE Service] 📊 Status: ${this.status}`);
+      logger.info(`[SSE Service] 📊 Status: ${this.status}`);
       this.emit('status-change', this.status);
     }
   }
@@ -162,8 +163,8 @@ class SSEService extends EventEmitter {
     // Verificar se deve tentar reconectar
     if (this.reconnectAttempts < this.maxReconnectAttempts) {
       this.reconnectAttempts++;
-      console.log(
-        `[SSE Service] 🔄 Tentando reconectar (${this.reconnectAttempts}/${this.maxReconnectAttempts})...`
+      logger.warn(
+        `[SSE Service] 🔄 Tentando reconectar (${this.reconnectAttempts}/${this.maxReconnectAttempts})...`,
       );
 
       // Agendar reconexão
@@ -171,7 +172,7 @@ class SSEService extends EventEmitter {
         this.connect(this.url);
       }, this.reconnectDelay);
     } else {
-      console.error('[SSE Service] 🛑 Máximo de tentativas de reconexão atingido');
+      logger.error('[SSE Service] 🛑 Máximo de tentativas de reconexão atingido');
       this.updateStatus('disconnected');
       this.emit('reconnect-failed');
     }
@@ -184,7 +185,7 @@ class SSEService extends EventEmitter {
    */
   public disconnect(resetReconnectAttempts = true): void {
     if (this.eventSource) {
-      console.log('[SSE Service] 🔌 Desconectando...');
+      logger.info('[SSE Service] 🔌 Desconectando...');
       this.eventSource.close();
       this.eventSource = null;
     }

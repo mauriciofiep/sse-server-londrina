@@ -13,6 +13,7 @@ import { Status } from '~/constants/status';
 import { SSEStatus, useSSE } from '~/hooks/useSSE';
 import { AlertProps } from '~/interfaces/alerts';
 import { NotificationEventType } from '~/lib/event-bus';
+import { logger } from '~/lib/logger';
 
 interface NotificationContextType {
   notifications: AlertProps[];
@@ -62,8 +63,8 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   // 2. Quando receber evento SSE do Laravel: fazer refresh da lista
   useEffect(() => {
     if (lastEvent && lastEvent.type === NotificationEventType.NEW_ALERT) {
-      console.log('[NotificationContext] Novo alerta recebido via SSE');
-      console.log('[NotificationContext] Disparando refresh para buscar dados atualizados...');
+      logger.debug('[NotificationContext] Novo alerta recebido via SSE');
+      logger.debug('[NotificationContext] Disparando refresh para buscar dados atualizados...');
 
       // Fazer refresh da lista de notificações
       fetchNotifications();

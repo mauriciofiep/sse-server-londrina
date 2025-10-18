@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSSE } from '~/hooks/useSSE';
 import { AlertProps } from '~/interfaces/alerts';
+import { logger } from '~/lib/logger';
 import { CriticalAlertModal } from './critical-alert-modal';
 
 /**
@@ -28,19 +29,19 @@ export const CriticalAlertManager = () => {
   useEffect(() => {
     // Ignorar se não houver evento
     if (!lastEvent) {
-      console.log('[CriticalAlertManager] 💤 Nenhum evento ainda');
+      logger.debug('[CriticalAlertManager] 💤 Nenhum evento ainda');
       return;
     }
 
     // Processar apenas eventos de tipo "new-alert"
     if (lastEvent.type !== 'new-alert') {
-      console.log('[CriticalAlertManager] ⏭️ Ignorando evento tipo:', lastEvent.type);
+      logger.debug('[CriticalAlertManager] ⏭️ Ignorando evento tipo:', lastEvent.type);
       return;
     }
 
     const newAlert = lastEvent.data as AlertProps;
 
-    console.log('[CriticalAlertManager] 📩 Processando novo alerta:', {
+    logger.info('[CriticalAlertManager] 📩 Processando novo alerta:', {
       id: newAlert.id,
       status: newAlert.status,
       timestamp: lastEvent.timestamp,
@@ -48,16 +49,20 @@ export const CriticalAlertManager = () => {
 
     // Mostrar modal APENAS se status = 1 (não verificado)
     if (newAlert.status === 1) {
-      console.log('[CriticalAlertManager] ✅ Abrindo modal para alerta crítico ID:', newAlert.id);
+      logger.info('[CriticalAlertManager] ✅ Abrindo modal para alerta crítico ID:', newAlert.id);
       setCriticalAlert(newAlert);
       setModalOpen(true);
     } else {
-      console.log('[CriticalAlertManager] ⏭️ Alerta ignorado - status não é 1 (atual:', newAlert.status, ')');
+      logger.debug(
+        '[CriticalAlertManager] ⏭️ Alerta ignorado - status não é 1 (atual:',
+        newAlert.status,
+        ')',
+      );
     }
   }, [lastEvent]);
 
   const handleClose = () => {
-    console.log('[CriticalAlertManager] 🚪 Modal fechado pelo usuário');
+    logger.debug('[CriticalAlertManager] 🚪 Modal fechado pelo usuário');
     setModalOpen(false);
     setCriticalAlert(null);
   };

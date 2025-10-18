@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useNotifications } from '~/app/(admin)/alerts/context/NotificationContext';
 import { useProfile } from '~/contexts/ProfileContext';
+import { logger } from '~/lib/logger';
 import { getPublicLightingPointAddress } from '~/misc/get-address-public-lighting-point';
 import { hasPermission } from '~/misc/permissions';
 
@@ -28,7 +29,7 @@ export const NotificationBell = ({ permission = 'view_alert' }: { permission?: s
   const handleOpenChange = (isOpen: boolean) => {
     setOpen(isOpen);
     if (isOpen) {
-      console.log('[NotificationBell] Dropdown aberto, disparando refresh...');
+      logger.debug('[NotificationBell] Dropdown aberto, disparando refresh...');
       refreshNotifications();
     }
   };
