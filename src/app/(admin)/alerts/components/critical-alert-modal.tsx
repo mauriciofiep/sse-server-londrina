@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
 import { AlertProps } from '~/interfaces/alerts';
@@ -36,14 +36,13 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
     }
   };
 
-  // Renderizar Dialog sempre, mas só mostrar quando open=true E alert existe
   return (
     <Dialog open={open && alert !== null} onOpenChange={handleOpenChange}>
       <DialogContent
         className="max-w-md"
-        onEscapeKeyDown={(e) => e.preventDefault()} // Desabilita fechar com ESC
-        onPointerDownOutside={(e) => e.preventDefault()} // Desabilita fechar ao clicar fora
-        onInteractOutside={(e) => e.preventDefault()} // Desabilita interações fora do modal
+        onEscapeKeyDown={(e) => e.preventDefault()}
+        onPointerDownOutside={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
       >
         <DialogHeader>
           <div className="flex items-start gap-3">
@@ -58,13 +57,9 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
                 Um novo alerta foi registrado no sistema
               </DialogDescription>
             </div>
-            <button onClick={onClose} className="flex-shrink-0 text-gray-400 hover:text-gray-500">
-              <X className="h-5 w-5" />
-            </button>
           </div>
         </DialogHeader>
 
-        {/* Aviso amarelo */}
         <div className="rounded-md bg-yellow-50 border border-yellow-200 p-3">
           <p className="text-sm text-yellow-800">
             <span className="font-semibold">Atenção:</span> Este alerta requer ação imediata. Clique
@@ -76,7 +71,7 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
           <Button variant="outline" onClick={onClose}>
             Fechar
           </Button>
-          <Button onClick={handleViewDetails} className="bg-red-600 hover:bg-red-700">
+          <Button onClick={handleViewDetails} variant="destructive">
             Ver Detalhes
           </Button>
         </DialogFooter>
