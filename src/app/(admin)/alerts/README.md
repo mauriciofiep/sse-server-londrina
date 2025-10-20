@@ -75,15 +75,15 @@ src/app/(admin)/alerts/
 │                    Admin Layout                             │
 │  ┌───────────────────────────────────────────────────────┐  │
 │  │           NotificationProvider                        │  │
-│  │  • Conecta ao SSE Service via useSSE()               │  │
-│  │  • Refresh automático ao receber evento 'new-alert'  │  │
+│  │  • Conecta ao SSE Service via useSSE()                │  │
+│  │  • Refresh automático ao receber evento 'new-alert'   │  │
 │  │  ┌─────────────────────────────────────────────────┐  │  │
 │  │  │              Header                             │  │  │
 │  │  │  ┌──────────────────────────────────────────┐   │  │  │
 │  │  │  │      NotificationBell                    │   │  │  │
-│  │  │  │  • Exibe últimos 5 alertas             │   │  │  │
-│  │  │  │  • Badge com contagem não verificados  │   │  │  │
-│  │  │  │  • Auto-refresh ao abrir dropdown      │   │  │  │
+│  │  │  │  • Exibe últimos 5 alertas               │   │  │  │
+│  │  │  │  • Badge com contagem não verificados    │   │  │  │
+│  │  │  │  • Auto-refresh ao abrir dropdown        │   │  │  │
 │  │  │  └──────────────────────────────────────────┘   │  │  │
 │  │  └─────────────────────────────────────────────────┘  │  │
 │  │                                                       │  │
@@ -99,40 +99,40 @@ src/app/(admin)/alerts/
 │  ┌───────────────────────────────────────────────────────┐  │
 │  │              Rotas de Alertas                         │  │
 │  │                                                       │  │
-│  │  /alerts                                             │  │
-│  │  ├─ Listagem com filtros                            │  │
-│  │  ├─ Paginação                                        │  │
-│  │  └─ DataTable                                        │  │
+│  │  /alerts                                              │  │
+│  │  ├─ Listagem com filtros                              │  │
+│  │  ├─ Paginação                                         │  │
+│  │  └─ DataTable                                         │  │
 │  │                                                       │  │
-│  │  /alerts/[id]                                        │  │
-│  │  ├─ AlertPageProvider                               │  │
-│  │  ├─ AlertForm (modo completo)                       │  │
-│  │  ├─ GeoServerMap com CQL filter                     │  │
-│  │  └─ Botões de análise                               │  │
+│  │  /alerts/[id]                                         │  │
+│  │  ├─ AlertPageProvider                                 │  │
+│  │  ├─ AlertForm (modo completo)                         │  │
+│  │  ├─ GeoServerMap com CQL filter                       │  │
+│  │  └─ Botões de análise                                 │  │
 │  └───────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────┐
 │                    Mapa (GeoServerMap)                      │
 │  ┌───────────────────────────────────────────────────────┐  │
-│  │  User clica em ponto de alerta                       │  │
+│  │  User clica em ponto de alerta                        │  │
 │  │       ↓                                               │  │
 │  │  ModalAlert abre                                      │  │
 │  │       ↓                                               │  │
-│  │  AlertForm (modo map view)                           │  │
-│  │  • Informações básicas                               │  │
-│  │  • Tabela de pontos                                  │  │
-│  │  • Sem botões de ação                                │  │
+│  │  AlertForm (modo map view)                            │  │
+│  │  • Informações básicas                                │  │
+│  │  • Tabela de pontos                                   │  │
+│  │  • Sem botões de ação                                 │  │
 │  └───────────────────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────────────────┘
 
 ┌─────────────────────────────────────────────────────────────┐
 │                   Backend API (Laravel)                     │
 │                                                             │
-│  GET    /api/alerts              → Listar com filtros      │
-│  GET    /api/alerts/{id}         → Detalhes do alerta      │
-│  PATCH  /api/alerts/{id}/analysis → Atualizar status       │
-│  POST   /api/notifications/notify → Notificar Next.js      │
+│  GET    /api/alerts              → Listar com filtros       │
+│  GET    /api/alerts/{id}         → Detalhes do alerta       │
+│  PATCH  /api/alerts/{id}/analysis → Atualizar status        │
+│  POST   /api/notifications/notify → Notificar Next.js       │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -142,17 +142,17 @@ src/app/(admin)/alerts/
 ┌────────────────────────────────────────────────────────────────┐
 │                     Backend Laravel                            │
 │                                                                │
-│  1. Novo alerta criado (status=1)                             │
-│  2. Laravel envia POST /api/notifications/notify              │
-│     Headers: x-api-key: INTERNAL_API_KEY                      │
-│     Body: { type: 'new-alert', data: AlertProps }             │
+│  1. Novo alerta criado (status=1)                              │
+│  2. Laravel envia POST /api/notifications/notify               │
+│     Headers: x-api-key: INTERNAL_API_KEY                       │
+│     Body: { type: 'new-alert', data: AlertProps }              │
 │         ↓                                                      │
 └────────────────────────────────────────────────────────────────┘
          ↓
 ┌────────────────────────────────────────────────────────────────┐
 │              Frontend Next.js - Event Bus                      │
 │                                                                │
-│  3. POST /api/notifications/notify recebe notificação         │
+│  3. POST /api/notifications/notify recebe notificação          │
 │  4. publishNewAlert(data) → Event Bus                          │
 │  5. Event Bus broadcast para todos os clientes SSE conectados  │
 │         ↓                                                      │
@@ -164,21 +164,21 @@ src/app/(admin)/alerts/
 │  6. EventSource recebe evento via SSE stream                   │
 │  7. useSSE hook atualiza lastEvent                             │
 │         ↓                                                      │
-│  ┌──────────────────────────────────────────────────────┐     │
-│  │  A) NotificationContext                              │     │
-│  │     • Detecta lastEvent.type === 'new-alert'         │     │
-│  │     • Dispara fetchNotifications() → GET /api/alerts │     │
-│  │     • Atualiza lista (últimos 5 alertas)             │     │
-│  │     • NotificationBell atualiza badge                │     │
-│  └──────────────────────────────────────────────────────┘     │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │  A) NotificationContext                              │      │
+│  │     • Detecta lastEvent.type === 'new-alert'         │      │
+│  │     • Dispara fetchNotifications() → GET /api/alerts │      │
+│  │     • Atualiza lista (últimos 5 alertas)             │      │
+│  │     • NotificationBell atualiza badge                │      │
+│  └──────────────────────────────────────────────────────┘      │
 │         ↓                                                      │
-│  ┌──────────────────────────────────────────────────────┐     │
-│  │  B) CriticalAlertManager                             │     │
-│  │     • Detecta lastEvent.type === 'new-alert'         │     │
-│  │     • Se alert.status === 1 (crítico)                │     │
-│  │     • Abre CriticalAlertModal automaticamente        │     │
-│  │     • Usuário vê alerta instantaneamente             │     │
-│  └──────────────────────────────────────────────────────┘     │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │  B) CriticalAlertManager                             │      │
+│  │     • Detecta lastEvent.type === 'new-alert'         │      │
+│  │     • Se alert.status === 1 (crítico)                │      │
+│  │     • Abre CriticalAlertModal automaticamente        │      │
+│  │     • Usuário vê alerta instantaneamente             │      │
+│  └──────────────────────────────────────────────────────┘      │
 └────────────────────────────────────────────────────────────────┘
 ```
 
@@ -503,7 +503,7 @@ interface FilterState {
 
 **Estados de Status:**
 | Status | Label | Cor do Badge |
-|--------|-------|--------------|
+|--------|--------------------|-------------------|
 | 1 | Não verificado | Secondary (cinza) |
 | 2 | Furto mitigado | Primary (azul) |
 | 3 | Furto não mitigado | Danger (vermelho) |
@@ -611,7 +611,7 @@ function MyComponent() {
 
 **Diferença vs Polling:**
 | Aspecto | Polling (Antigo) | SSE (Atual) |
-|---------|------------------|-------------|
+|--------------|--------------------------|------------------------------------------|
 | Latência | ~30s | < 1s |
 | Requisições | 1 a cada 30s | 1 inicial + heartbeat 30s |
 | Conexões | HTTP curtas (múltiplas) | 1 HTTP long-lived (singleton) |
@@ -1393,53 +1393,53 @@ function MyComponent() {
 │    → useSSE('/api/notifications/stream')                        │
 │    → sseService.connect(url) (singleton)                        │
 │    → EventSource criado (1 conexão global)                      │
-│    → Conexão SSE estabelecida                                    │
-│    → Status: 'connected'                                         │
+│    → Conexão SSE estabelecida                                   │
+│    → Status: 'connected'                                        │
 │    → Session ID gerado (hash MD5 do token)                      │
 │    → Sessão armazenada no Map (globalThis)                      │
 └─────────────────────────────────────────────────────────────────┘
          ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ 2. Laravel cria alerta                                          │
-│    → POST /api/notifications/notify                              │
-│    → Headers: x-api-key: INTERNAL_API_KEY                        │
+│    → POST /api/notifications/notify                             │
+│    → Headers: x-api-key: INTERNAL_API_KEY                       │
 │    → Body: { type: 'new-alert', data: AlertProps }              │
 └─────────────────────────────────────────────────────────────────┘
          ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ 3. Event Bus (Next.js)                                          │
 │    → eventBus.publish({ type: 'new-alert', data, timestamp })   │
-│    → eventBus.emit('new-alert', event)                           │
+│    → eventBus.emit('new-alert', event)                          │
 │    → Evento armazenado no buffer (últimos 5 min)                │
-│    → Broadcast para TODOS os clientes conectados via SSE         │
+│    → Broadcast para TODOS os clientes conectados via SSE        │
 └─────────────────────────────────────────────────────────────────┘
          ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ 4. SSE Stream envia para clientes                               │
-│    → Todas sessões ativas recebem evento                         │
-│    → sendEvent() → controller.enqueue(sseData)                   │
+│    → Todas sessões ativas recebem evento                        │
+│    → sendEvent() → controller.enqueue(sseData)                  │
 │    → Formato: event: new-alert\ndata: {...}\nid: timestamp\n\n  │
 └─────────────────────────────────────────────────────────────────┘
          ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ 5. SSE Service (Frontend Singleton)                             │
-│    → EventSource dispara evento 'new-alert'                      │
-│    → sseService.emit('new-alert', eventData)                     │
-│    → Todos listeners registrados recebem evento                  │
+│    → EventSource dispara evento 'new-alert'                     │
+│    → sseService.emit('new-alert', eventData)                    │
+│    → Todos listeners registrados recebem evento                 │
 └─────────────────────────────────────────────────────────────────┘
          ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ 6. useSSE hook atualiza estado                                  │
-│    → handleNewAlert(eventData) executado                         │
+│    → handleNewAlert(eventData) executado                        │
 │    → setLastEvent({ type: 'new-alert', data, timestamp })       │
-│    → Componente re-renderiza                                     │
+│    → Componente re-renderiza                                    │
 └─────────────────────────────────────────────────────────────────┘
          ↓
 ┌─────────────────────────────────────────────────────────────────┐
 │ 7. Componentes React reagem                                     │
-│    → NotificationContext: fetchNotifications() (refresh lista)   │
+│    → NotificationContext: fetchNotifications() (refresh lista)  │
 │    → CriticalAlertManager: Abre modal se status=1               │
-│    → NotificationBell: Badge atualiza automaticamente            │
+│    → NotificationBell: Badge atualiza automaticamente           │
 └─────────────────────────────────────────────────────────────────┘
 ```
 

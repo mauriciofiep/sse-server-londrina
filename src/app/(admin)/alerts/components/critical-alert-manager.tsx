@@ -22,18 +22,14 @@ export const CriticalAlertManager = () => {
   const [criticalAlert, setCriticalAlert] = useState<AlertProps | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
-  // Conectar ao SSE Service e escutar eventos
   const { lastEvent, status, isConnected } = useSSE('/api/notifications/stream');
 
-  // Processar eventos recebidos via SSE
   useEffect(() => {
-    // Ignorar se não houver evento
     if (!lastEvent) {
       logger.debug('[CriticalAlertManager] 💤 Nenhum evento ainda');
       return;
     }
 
-    // Processar apenas eventos de tipo "new-alert"
     if (lastEvent.type !== 'new-alert') {
       logger.debug('[CriticalAlertManager] ⏭️ Ignorando evento tipo:', lastEvent.type);
       return;
@@ -47,7 +43,6 @@ export const CriticalAlertManager = () => {
       timestamp: lastEvent.timestamp,
     });
 
-    // Mostrar modal APENAS se status = 1 (não verificado)
     if (newAlert.status === 1) {
       logger.info('[CriticalAlertManager] ✅ Abrindo modal para alerta crítico ID:', newAlert.id);
       setCriticalAlert(newAlert);
@@ -69,7 +64,6 @@ export const CriticalAlertManager = () => {
 
   return (
     <>
-      {/* Indicador de status da conexão (apenas em desenvolvimento) */}
       {process.env.NODE_ENV === 'development' && !isConnected && (
         <div
           className="fixed bottom-4 right-4 bg-yellow-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2"
@@ -85,7 +79,6 @@ export const CriticalAlertManager = () => {
         </div>
       )}
 
-      {/* Modal de alerta crítico */}
       <CriticalAlertModal alert={criticalAlert} open={modalOpen} onClose={handleClose} />
     </>
   );

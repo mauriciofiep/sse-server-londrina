@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { logger } from '~/lib/logger';
 import { sseService, SSEStatus } from '~/services/sse-service';
 
-// Re-exportar SSEStatus para outros módulos
 export type { SSEStatus } from '~/services/sse-service';
 
 export interface NotificationEvent {
@@ -67,23 +66,14 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
 
     logger.debug('[useSSE] 🎯 Conectando ao SSE Service...');
 
-    // ═══════════════════════════════════════════════════════════
-    // CONECTAR AO SERVIÇO (singleton - só conecta uma vez)
-    // ═══════════════════════════════════════════════════════════
     sseService.connect(url);
 
-    // ═══════════════════════════════════════════════════════════
-    // REGISTRAR LISTENERS
-    // ═══════════════════════════════════════════════════════════
-
-    // Listener: mudança de status (connecting, connected, error, disconnected)
     const handleStatusChange = (newStatus: SSEStatus) => {
       logger.debug('[useSSE] 📊 Status mudou para:', newStatus);
       setStatus(newStatus);
       setError(null); // Limpar erro ao mudar status
     };
 
-    // Listener: novo alerta
     const handleNewAlert = (eventData: unknown) => {
       const data = eventData as { data?: { id?: number; status?: number }; timestamp?: number };
       logger.debug('[useSSE] 🚨 Novo alerta recebido no hook:', {
@@ -98,7 +88,6 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
       });
     };
 
-    // Listener: heartbeat (keep-alive)
     const handleHeartbeat = (eventData: unknown) => {
       const data = eventData as { data?: unknown; timestamp?: number };
       logger.debug('[useSSE] 💓 Heartbeat recebido');
@@ -110,33 +99,23 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
       });
     };
 
-    // Listener: falha ao reconectar (após todas tentativas)
     const handleReconnectFailed = () => {
       logger.error('[useSSE] 🛑 Falha ao reconectar após todas tentativas');
       setError('Não foi possível reconectar ao servidor. Verifique sua conexão.');
       setStatus('error');
     };
 
-    // ═══════════════════════════════════════════════════════════
-    // ADICIONAR LISTENERS AO SERVIÇO
-    // ═══════════════════════════════════════════════════════════
-
     sseService.on('status-change', handleStatusChange);
     sseService.on('new-alert', handleNewAlert);
     sseService.on('heartbeat', handleHeartbeat);
     sseService.on('reconnect-failed', handleReconnectFailed);
 
-    // Atualizar status inicial
     setStatus(sseService.getStatus());
 
     logger.debug(
       '[useSSE] ✅ Listeners registrados. Total de listeners:',
       sseService.getListenerCount(),
     );
-
-    // ═══════════════════════════════════════════════════════════
-    // CLEANUP: REMOVER LISTENERS (NÃO DESCONECTAR!)
-    // ═══════════════════════════════════════════════════════════
 
     return () => {
       logger.debug('[useSSE] 🧹 Removendo listeners do componente...');

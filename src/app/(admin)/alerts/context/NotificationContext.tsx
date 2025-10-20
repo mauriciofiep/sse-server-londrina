@@ -54,32 +54,27 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
     }
   }, []);
 
-  // 1. Buscar notificações iniciais apenas uma vez (quando usuário entra no sistema)
   useEffect(() => {
     fetchNotifications();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // Dependências vazias = executa apenas no mount
+  }, []);
 
-  // 2. Quando receber evento SSE do Laravel: fazer refresh da lista
   useEffect(() => {
     if (lastEvent && lastEvent.type === NotificationEventType.NEW_ALERT) {
       logger.debug('[NotificationContext] Novo alerta recebido via SSE');
       logger.debug('[NotificationContext] Disparando refresh para buscar dados atualizados...');
 
-      // Fazer refresh da lista de notificações
       fetchNotifications();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastEvent]); // Apenas lastEvent como dependência
+  }, [lastEvent]);
 
-  // Atualizar erro se houver problema no SSE
   useEffect(() => {
     if (sseError) {
       setError(sseError);
     }
   }, [sseError]);
 
-  // 3. Refresh manual: quando usuário clica no sino
   const refreshNotifications = () => {
     fetchNotifications();
   };

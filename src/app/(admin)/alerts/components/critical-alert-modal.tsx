@@ -33,7 +33,6 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
    */
   const playAlertSound = () => {
     try {
-      // Criar AudioContext se ainda não existe
       if (!audioContextRef.current) {
         const AudioContextClass =
           window.AudioContext ||
@@ -45,14 +44,12 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
       const audioContext = audioContextRef.current;
       const currentTime = audioContext.currentTime;
 
-      // Configuração dos beeps
       const beepCount = 3;
       const beepDuration = 0.1; // 100ms
       const beepFrequency = 800; // Hz (tom médio-alto)
       const beepGap = 0.15; // 150ms entre beeps
 
       for (let i = 0; i < beepCount; i++) {
-        // Criar oscilador (gera o som)
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
 
@@ -82,9 +79,6 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
     }
   };
 
-  /**
-   * Tocar som quando modal abrir (apenas uma vez por alerta)
-   */
   useEffect(() => {
     if (open && alert && !hasPlayedRef.current) {
       logger.debug('[CriticalAlertModal] 🔔 Modal aberto, tocando som...');
@@ -92,15 +86,11 @@ export const CriticalAlertModal = ({ alert, open, onClose }: CriticalAlertModalP
       hasPlayedRef.current = true;
     }
 
-    // Reset quando modal fechar
     if (!open) {
       hasPlayedRef.current = false;
     }
   }, [open, alert]);
 
-  /**
-   * Cleanup: fechar AudioContext quando componente desmontar
-   */
   useEffect(() => {
     return () => {
       if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
