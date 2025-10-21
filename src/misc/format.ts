@@ -48,9 +48,9 @@ export function formatMacAddress(mac: string): string {
 }
 
 /**
- * Limpa o valor do MAC, removendo caracteres especiais e deixando apenas os 12 caracteres hexadecimais.
+ * Limpa o valor do MAC, removendo caracteres especiais e deixando apenas os caracteres hexadecimais.
  * @param mac Valor do MAC (pode conter :, -, ou apenas caracteres hexadecimais).
- * @returns String com 12 caracteres hexadecimais.
+ * @returns String com caracteres hexadecimais (suporta 12 ou 16 caracteres).
  */
 export function cleanMacAddress(mac: string): string {
   // Remove qualquer caractere que não seja hexadecimal (0-9, A-F, a-f)

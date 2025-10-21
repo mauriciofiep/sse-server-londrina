@@ -10,8 +10,8 @@ interface InputMACFieldProps
 export const InputMACField: React.FC<InputMACFieldProps> = ({
   value,
   onChange,
-  placeholder = '00:00:00:00:00:00',
-  maxLength = 17,
+  placeholder = '00:00:00:00:00:00:00:00',
+  maxLength = 23,
   ...props
 }) => {
   // Normaliza o valor (remove ":" se existirem e depois formata)
