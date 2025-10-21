@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useProfile } from '~/contexts/ProfileContext';
 import { useSSE } from '~/hooks/useSSE';
 import { AlertProps } from '~/interfaces/alerts';
 import { logger } from '~/lib/logger';
+import { hasPermission } from '~/misc/permissions';
 import { CriticalAlertModal } from './critical-alert-modal';
 
 /**
@@ -19,6 +21,7 @@ import { CriticalAlertModal } from './critical-alert-modal';
  * - Remontagem deste componente
  */
 export const CriticalAlertManager = () => {
+  const profile = useProfile();
   const [criticalAlert, setCriticalAlert] = useState<AlertProps | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -32,6 +35,10 @@ export const CriticalAlertManager = () => {
 
     if (lastEvent.type !== 'new-alert') {
       logger.debug('[CriticalAlertManager] ⏭️ Ignorando evento tipo:', lastEvent.type);
+      return;
+    }
+
+    if (!profile || !hasPermission(profile, 'view_alert')) {
       return;
     }
 
@@ -54,7 +61,7 @@ export const CriticalAlertManager = () => {
         ')',
       );
     }
-  }, [lastEvent]);
+  }, [lastEvent, profile]);
 
   const handleClose = () => {
     logger.debug('[CriticalAlertManager] 🚪 Modal fechado pelo usuário');

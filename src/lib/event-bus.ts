@@ -5,12 +5,14 @@ import { logger } from './logger';
 // Tipos de eventos do sistema de notificações
 export enum NotificationEventType {
   NEW_ALERT = 'new-alert',
+  UPDATE_ALERT = 'update-alert',
   HEARTBEAT = 'heartbeat',
 }
 
 // Tipos de dados específicos para cada evento
 export type NotificationEventData =
   | { type: NotificationEventType.NEW_ALERT; data: AlertNotificationData }
+  | { type: NotificationEventType.UPDATE_ALERT; data: AlertNotificationData }
   | { type: NotificationEventType.HEARTBEAT; data: { message: string } };
 
 // Interface de evento genérico

@@ -10,10 +10,12 @@ import React, {
 } from 'react';
 import { getAlertsAction } from '~/app/actions/alerts';
 import { Status } from '~/constants/status';
+import { useProfile } from '~/contexts/ProfileContext';
 import { SSEStatus, useSSE } from '~/hooks/useSSE';
 import { AlertProps } from '~/interfaces/alerts';
 import { NotificationEventType } from '~/lib/event-bus';
 import { logger } from '~/lib/logger';
+import { hasPermission } from '~/misc/permissions';
 
 interface NotificationContextType {
   notifications: AlertProps[];
@@ -30,6 +32,7 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider: React.FC<NotificationProviderProps> = ({ children }) => {
+  const profile = useProfile();
   const [notifications, setNotifications] = useState<AlertProps[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -60,14 +63,28 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
   }, []);
 
   useEffect(() => {
-    if (lastEvent && lastEvent.type === NotificationEventType.NEW_ALERT) {
-      logger.debug('[NotificationContext] Novo alerta recebido via SSE');
+    if (!profile || !hasPermission(profile, 'view_alert')) {
+      return;
+    }
+
+    if (!lastEvent) {
+      return;
+    }
+
+    const isNewAlert = lastEvent.type === NotificationEventType.NEW_ALERT;
+    const isUpdateAlert = lastEvent.type === NotificationEventType.UPDATE_ALERT;
+
+    if (isNewAlert || isUpdateAlert) {
+      logger.debug('[NotificationContext] Evento de alerta recebido via SSE', {
+        type: lastEvent.type,
+        timestamp: lastEvent.timestamp,
+      });
       logger.debug('[NotificationContext] Disparando refresh para buscar dados atualizados...');
 
       fetchNotifications();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lastEvent]);
+  }, [lastEvent, profile]);
 
   useEffect(() => {
     if (sseError) {

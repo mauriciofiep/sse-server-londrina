@@ -1,12 +1,12 @@
 import { timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { publishNewAlert } from '~/lib/notification-events';
+import { publishNewAlert, publishUpdateAlert } from '~/lib/notification-events';
 
 export const dynamic = 'force-dynamic';
 
 const NotifyPayloadSchema = z.object({
-  type: z.enum(['new-alert']),
+  type: z.enum(['new-alert', 'update-alert']),
   data: z.object({
     id: z.number(),
     date_time_registration: z.string(),
@@ -57,6 +57,12 @@ export async function POST(request: NextRequest) {
     if (type === 'new-alert') {
       publishNewAlert(data);
       console.log('[Notifier] Evento new-alert publicado com sucesso');
+      return NextResponse.json({ success: true });
+    }
+
+    if (type === 'update-alert') {
+      publishUpdateAlert(data);
+      console.log('[Notifier] Evento update-alert publicado com sucesso');
       return NextResponse.json({ success: true });
     }
 

@@ -88,6 +88,20 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
       });
     };
 
+    const handleUpdateAlert = (eventData: unknown) => {
+      const data = eventData as { data?: { id?: number; status?: number }; timestamp?: number };
+      logger.debug('[useSSE] 🔄 Alerta atualizado recebido no hook:', {
+        id: data.data?.id,
+        status: data.data?.status,
+      });
+
+      setLastEvent({
+        type: 'update-alert',
+        timestamp: data.timestamp || Date.now(),
+        data: data.data || eventData,
+      });
+    };
+
     const handleHeartbeat = (eventData: unknown) => {
       const data = eventData as { data?: unknown; timestamp?: number };
       logger.debug('[useSSE] 💓 Heartbeat recebido');
@@ -107,6 +121,7 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
 
     sseService.on('status-change', handleStatusChange);
     sseService.on('new-alert', handleNewAlert);
+    sseService.on('update-alert', handleUpdateAlert);
     sseService.on('heartbeat', handleHeartbeat);
     sseService.on('reconnect-failed', handleReconnectFailed);
 
@@ -122,6 +137,7 @@ export function useSSE(url: string, enabled = true): UseSSEReturn {
 
       sseService.off('status-change', handleStatusChange);
       sseService.off('new-alert', handleNewAlert);
+      sseService.off('update-alert', handleUpdateAlert);
       sseService.off('heartbeat', handleHeartbeat);
       sseService.off('reconnect-failed', handleReconnectFailed);
 

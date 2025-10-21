@@ -124,6 +124,24 @@ class SSEService extends EventEmitter {
       }
     });
 
+    // Evento customizado: update-alert
+    this.eventSource.addEventListener('update-alert', (event: MessageEvent) => {
+      logger.info('[SSE Service] 🔄 Evento update-alert recebido');
+      try {
+        const eventData = JSON.parse(event.data);
+        logger.debug('[SSE Service] 📦 Dados do alerta atualizado:', {
+          id: eventData.data?.id,
+          status: eventData.data?.status,
+          timestamp: eventData.timestamp,
+        });
+
+        // Emitir evento para todos os listeners
+        this.emit('update-alert', eventData);
+      } catch (error) {
+        logger.error('[SSE Service] ⚠️ Erro ao parsear update-alert:', error);
+      }
+    });
+
     // Evento customizado: heartbeat
     this.eventSource.addEventListener('heartbeat', (event: MessageEvent) => {
       try {
@@ -221,7 +239,11 @@ class SSEService extends EventEmitter {
    * Retorna número de listeners ativos
    */
   public getListenerCount(): number {
-    return this.listenerCount('new-alert') + this.listenerCount('heartbeat');
+    return (
+      this.listenerCount('new-alert') +
+      this.listenerCount('update-alert') +
+      this.listenerCount('heartbeat')
+    );
   }
 }
 

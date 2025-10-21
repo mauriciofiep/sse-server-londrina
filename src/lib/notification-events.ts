@@ -15,6 +15,19 @@ export function publishNewAlert(alert: AlertNotificationData): void {
 }
 
 /**
+ * Helper para publicar evento de atualização de alerta
+ */
+export function publishUpdateAlert(alert: AlertNotificationData): void {
+  const event: NotificationEvent = {
+    type: NotificationEventType.UPDATE_ALERT,
+    timestamp: Date.now(),
+    data: alert,
+  };
+
+  eventBus.publish(event);
+}
+
+/**
  * Helper para publicar heartbeat (keep-alive)
  */
 export function publishHeartbeat(): void {
