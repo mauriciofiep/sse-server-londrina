@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import { AlertProps } from '~/interfaces/alerts';
+import { AlertNotificationData } from '~/interfaces/alerts';
 import { logger } from './logger';
 
 // Tipos de eventos do sistema de notificações
@@ -10,14 +10,14 @@ export enum NotificationEventType {
 
 // Tipos de dados específicos para cada evento
 export type NotificationEventData =
-  | { type: NotificationEventType.NEW_ALERT; data: AlertProps }
+  | { type: NotificationEventType.NEW_ALERT; data: AlertNotificationData }
   | { type: NotificationEventType.HEARTBEAT; data: { message: string } };
 
 // Interface de evento genérico
 export interface NotificationEvent {
   type: NotificationEventType;
   timestamp: number;
-  data: AlertProps | { message: string; sessionId?: string; isReconnection?: boolean };
+  data: AlertNotificationData | { message: string; sessionId?: string; isReconnection?: boolean };
 }
 
 // Usar globalThis para persistir Event Bus através de HMR (Hot Module Replacement)
@@ -83,7 +83,7 @@ class NotificationEventBus extends EventEmitter {
       }
 
       logger.debug(`[EventBus] Último alerta armazenado no buffer:`, {
-        alertId: (event.data as AlertProps).id,
+        alertId: (event.data as AlertNotificationData).id,
         timestamp: event.timestamp,
         bufferSize: this.eventBuffer.length,
       });

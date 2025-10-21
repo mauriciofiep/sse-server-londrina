@@ -1,10 +1,10 @@
-import { AlertProps } from '~/interfaces/alerts';
+import { AlertNotificationData } from '~/interfaces/alerts';
 import { eventBus, NotificationEvent, NotificationEventType } from './event-bus';
 
 /**
  * Helper para publicar evento de novo alerta
  */
-export function publishNewAlert(alert: AlertProps): void {
+export function publishNewAlert(alert: AlertNotificationData): void {
   const event: NotificationEvent = {
     type: NotificationEventType.NEW_ALERT,
     timestamp: Date.now(),
