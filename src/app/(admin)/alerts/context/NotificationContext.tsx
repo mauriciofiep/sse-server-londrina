@@ -10,13 +10,19 @@ import React, {
 } from 'react';
 import { getAlertsAction } from '~/app/actions/alerts';
 import { Status } from '~/constants/status';
+import { useProfile } from '~/contexts/ProfileContext';
+import { SSEStatus, useSSE } from '~/hooks/useSSE';
 import { AlertProps } from '~/interfaces/alerts';
+import { NotificationEventType } from '~/lib/event-bus';
+import { logger } from '~/lib/logger';
+import { hasPermission } from '~/misc/permissions';
 
 interface NotificationContextType {
   notifications: AlertProps[];
   loading: boolean;
   error: string | null;
   refreshNotifications: () => void;
+  sseStatus: SSEStatus;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -26,9 +32,13 @@ interface NotificationProviderProps {
 }
 
 export const NotificationProvider: React.FC<NotificationProviderProps> = ({ children }) => {
+  const profile = useProfile();
   const [notifications, setNotifications] = useState<AlertProps[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Hook SSE para receber notificações em tempo real
+  const { status: sseStatus, lastEvent, error: sseError } = useSSE('/api/notifications/stream');
 
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
@@ -49,21 +59,47 @@ export const NotificationProvider: React.FC<NotificationProviderProps> = ({ chil
 
   useEffect(() => {
     fetchNotifications();
-    const intervalTime = Number(process.env.NEXT_PUBLIC_NOTIFICATIONS_INTERVAL_MS) || 30000;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    const interval = setInterval(() => {
+  useEffect(() => {
+    if (!profile || !hasPermission(profile, 'view_alert')) {
+      return;
+    }
+
+    if (!lastEvent) {
+      return;
+    }
+
+    const isNewAlert = lastEvent.type === NotificationEventType.NEW_ALERT;
+    const isUpdateAlert = lastEvent.type === NotificationEventType.UPDATE_ALERT;
+
+    if (isNewAlert || isUpdateAlert) {
+      logger.debug('[NotificationContext] Evento de alerta recebido via SSE', {
+        type: lastEvent.type,
+        timestamp: lastEvent.timestamp,
+      });
+      logger.debug('[NotificationContext] Disparando refresh para buscar dados atualizados...');
+
       fetchNotifications();
-    }, intervalTime); // atualiza a cada 3seg
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastEvent, profile]);
 
-    return () => clearInterval(interval);
-  }, [fetchNotifications]);
+  useEffect(() => {
+    if (sseError) {
+      setError(sseError);
+    }
+  }, [sseError]);
 
   const refreshNotifications = () => {
     fetchNotifications();
   };
 
   return (
-    <NotificationContext.Provider value={{ notifications, loading, error, refreshNotifications }}>
+    <NotificationContext.Provider
+      value={{ notifications, loading, error, refreshNotifications, sseStatus }}
+    >
       {children}
     </NotificationContext.Provider>
   );
