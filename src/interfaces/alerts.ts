@@ -11,6 +11,17 @@ export interface AlertPublicLightingPoint
   };
 }
 
+/**
+ * Payload parcial de alerta recebido via SSE
+ * Contém apenas dados essenciais (sem public_lighting_point)
+ */
+export interface AlertNotificationData {
+  id: number;
+  date_time_registration: string;
+  status: number;
+  status_label: string;
+}
+
 export interface AlertProps {
   id: number;
   date_time_registration: string;

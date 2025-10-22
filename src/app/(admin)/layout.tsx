@@ -1,16 +1,17 @@
 // app/(admin)/layout.tsx
 
-import { ReactNode } from 'react';
 import { SidebarProvider } from '@/components/ui';
+import { redirect } from 'next/navigation';
+import { ReactNode } from 'react';
+import { CriticalAlertManager } from '~/app/(admin)/alerts/components/critical-alert-manager';
+import { NotificationProvider } from '~/app/(admin)/alerts/context/NotificationContext';
+import { showAction as getProfileAction } from '~/app/actions/profiles';
+import { showAction as getUserMeAction } from '~/app/actions/user-me';
 import { AppSidebar } from '~/components/layout/app-sidebar';
 import { DynamicBreadcrumb } from '~/components/layout/breadcrumb-dynamic';
 import { Header } from '~/components/layout/header';
-import { showAction as getUserMeAction } from '~/app/actions/user-me';
-import { showAction as getProfileAction } from '~/app/actions/profiles';
-import { ProfileProvider } from '~/contexts/ProfileContext';
-import { redirect } from 'next/navigation';
 import { ROUTES } from '~/configs/routes';
-import { NotificationProvider } from '~/app/(admin)/alerts/context/NotificationContext';
+import { ProfileProvider } from '~/contexts/ProfileContext';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const responseUser = await getUserMeAction();
@@ -45,23 +46,24 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <ProfileProvider profile={profile}>
-      <div className="flex h-screen overflow-hidden">
-        <SidebarProvider>
-          <AppSidebar />
-          <div className="flex flex-col w-full">
-            {/* Cabeçalho */}
-            <NotificationProvider>
+      <NotificationProvider>
+        <div className="flex h-screen overflow-hidden">
+          <SidebarProvider>
+            <AppSidebar />
+            <div className="flex flex-col w-full">
+              {/* Cabeçalho */}
               <Header user={user} />
-            </NotificationProvider>
+              <CriticalAlertManager />
 
-            {/* Conteúdo principal */}
-            <main className="min-h-[calc(100vh-65px)] w-full overflow-y-auto text-[0.9rem] bg-bg-main transition-all duration-300 ease-in-out px-4 pt-2">
-              <DynamicBreadcrumb />
-              <div className="w-full max-w-full pb-3 pt-2">{children}</div>
-            </main>
-          </div>
-        </SidebarProvider>
-      </div>
+              {/* Conteúdo principal */}
+              <main className="min-h-[calc(100vh-65px)] w-full overflow-y-auto text-[0.9rem] bg-bg-main transition-all duration-300 ease-in-out px-4 pt-2">
+                <DynamicBreadcrumb />
+                <div className="w-full max-w-full pb-3 pt-2">{children}</div>
+              </main>
+            </div>
+          </SidebarProvider>
+        </div>
+      </NotificationProvider>
     </ProfileProvider>
   );
 }
