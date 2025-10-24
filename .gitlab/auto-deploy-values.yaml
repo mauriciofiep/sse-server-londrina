@@ -1,5 +1,19 @@
 deploymentApiVersion: apps/v1
 
+# Configuração crítica do Ingress para SSE
+ingress:
+  enabled: true
+  annotations:
+    # ⚠️ CRÍTICO: Desabilitar buffering para SSE funcionar via HTTPS
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-cache: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-http-version: "1.1"
+    nginx.ingress.kubernetes.io/proxy-set-headers: "ingress-nginx/custom-headers"
+    # Desabilitar redirecionamento SSL automático (se necessário)
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
 livenessProbe:
   path: '/health'
   initialDelaySeconds: 15
