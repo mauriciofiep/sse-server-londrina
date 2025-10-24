@@ -1,48 +1,26 @@
-# Etapa 1: Imagem base para construção
-FROM node:20-alpine AS builder
+FROM node:20-alpine
 
-# Instalando Python para executar scripts .py
-RUN apk add --no-cache python3 py3-pip
-
-# Definindo o diretório de trabalho dentro do container
 WORKDIR /app
 
-# Copiando apenas os arquivos essenciais para instalar as dependências
-COPY package.json package-lock.json ./
+# Copiar arquivos de dependências
+COPY package*.json ./
 
-# Instalando todas as dependências (incluindo as de desenvolvimento)
-RUN npm cache clean --force && npm install
+# Instalar APENAS dependências de produção
+RUN npm ci --only=production
 
-# Copiando o restante dos arquivos para o diretório de trabalho
-COPY . .
-RUN mv .env.example .env
+# Copiar código fonte
+COPY src ./src
 
-# Build do Next.js para o ambiente de produção
-RUN npm run build
-
-# Etapa 2: Imagem final para o ambiente de produção
-FROM node:20-alpine AS production
-
-# Instalando Python para executar scripts .py
-RUN apk add --no-cache python3 py3-pip
-
-# Definindo o diretório de trabalho dentro do container
-WORKDIR /app
-
-# Copiando apenas as dependências de produção e o build da aplicação
-COPY --from=builder /app/package*.json ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/scripts ./scripts
-
-# Variáveis de ambiente para o Next.js
+# Variáveis de ambiente
 ENV NODE_ENV=production
 ENV PORT=5000
 
-# Expõe a nova porta do Next.js
+# Expor porta
 EXPOSE 5000
 
-# Comando para iniciar o servidor Next.js no ambiente de produção
-CMD ["npm", "start"]
+# Health check
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD node -e "require('http').get('http://localhost:5000/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"
 
+# Iniciar servidor
+CMD ["npm", "start"]
